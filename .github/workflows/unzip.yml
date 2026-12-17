@@ -10,15 +10,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Extract zip file
+      - name: Extract RojgarPitara zip
         run: |
-          unzip -o website.zip
-          rm website.zip
+          unzip -o "RojgarPitara-site (1).zip"
+          rm "RojgarPitara-site (1).zip"
       - name: Push extracted files
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
-          git add .
-          git commit -m "Extracted website.zip"
+          git add -A
+          git diff-index --quiet HEAD || git commit -m "Extracted RojgarPitara site files"
           git push
           
