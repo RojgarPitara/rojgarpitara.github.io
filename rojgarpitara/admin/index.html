@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#2f63c6">
+<title>Admin | RojgarPitara</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body class="admin-page">
+<header class="site-head2 admin-head"><div class="wrap topbar"><a class="brand" href="/" aria-label="वेबसाइट पर जाएँ"><img src="/assets/logo.svg" alt="" width="34" height="34"><span class="brand-name">Rojgar<b>Pitara</b> <small class="adm-tag">Admin</small></span></a><div class="bar-ic"><a class="adm-site" href="/" target="_blank" rel="noopener">🌐 Site</a><button id="logout" class="adm-out" type="button" hidden>Logout</button></div></div></header>
+<main class="wrap">
+  <div class="admin-box">
+    <div id="msg" aria-live="polite"></div>
+
+    <form id="login" class="login-card" hidden>
+      <h1>🔐 Admin Login</h1>
+      <p class="muted">सिर्फ़ साइट के मालिक के लिए।</p>
+      <label for="email">ईमेल</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label for="pw">पासवर्ड</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit">Login</button>
+    </form>
+
+    <section id="panel" hidden>
+      <div id="ov" class="ov" aria-label="एक नज़र में"></div>
+
+      <nav class="atabs" aria-label="Admin मेन्यू">
+        <button id="tab-new" class="atab on" type="button"><i>✍️</i><span>New Post</span></button>
+        <button id="tab-tg" class="atab" type="button"><i>📣</i><span>Telegram</span></button>
+        <button id="tab-mg" class="atab" type="button"><i>🗂️</i><span>Manage</span></button>
+        <button id="tab-st" class="atab" type="button"><i>📊</i><span>Visitors</span></button>
+      </nav>
+
+      <div id="panel-new">
+        <form id="newpost" class="afrm" autocomplete="off">
+          <div id="draftnote" class="msg info" hidden></div>
+
+          <details class="paste tool-box">
+            <summary>🤖 AI ने पूरी .md फ़ाइल दी है? यहाँ paste करो, खाने अपने-आप भर जाएँगे</summary>
+            <textarea id="paste" rows="7" placeholder="---&#10;title: ...&#10;section: cg-jobs&#10;...&#10;---&#10;पोस्ट का टेक्स्ट"></textarea>
+            <button id="parse" class="btn btn-sm" type="button">⚡ Auto-fill</button>
+          </details>
+
+          <section class="tool-box fs">
+            <h2><b>1</b> पोस्ट की जानकारी</h2>
+            <label for="f-section">सेक्शन</label>
+            <select id="f-section"></select>
+
+            <label for="f-title">शीर्षक <small id="tc" class="muted"></small></label>
+            <input id="f-title" type="text" required placeholder="जैसे CG Vyapam Patwari Recruitment 2026: 1000 पदों पर भर्ती">
+
+            <label for="f-org">विभाग / संस्था</label>
+            <input id="f-org" type="text" placeholder="जैसे CG Vyapam">
+
+            <div id="row-vac"><label for="f-vac">कुल पद</label><input id="f-vac" type="text" placeholder="जैसे 1000"></div>
+            <div id="row-ben" hidden><label for="f-ben">मुख्य लाभ</label><input id="f-ben" type="text" placeholder="जैसे ₹1,000 प्रति माह"></div>
+          </section>
+
+          <section class="tool-box fs">
+            <h2><b>2</b> तारीख और लिंक</h2>
+            <div class="two">
+              <div><label for="f-date">पोस्ट की तारीख</label><input id="f-date" type="date" required></div>
+              <div><label for="f-lastdate">आखिरी तारीख <small class="muted">(नहीं है तो खाली)</small></label><input id="f-lastdate" type="date"></div>
+            </div>
+            <label for="f-source">आधिकारिक लिंक (https://…)</label>
+            <input id="f-source" type="url" required placeholder="https://" inputmode="url">
+
+            <label for="f-summary">छोटा सार, 1-2 लाइन <small id="sc" class="muted"></small></label>
+            <textarea id="f-summary" rows="3" required></textarea>
+          </section>
+
+          <section class="tool-box fs">
+            <h2><b>3</b> पूरी पोस्ट (Markdown) <small id="wc" class="muted"></small></h2>
+            <textarea id="f-body" rows="16" required placeholder="## पदों का विवरण&#10;..."></textarea>
+          </section>
+
+          <section class="tool-box fs">
+            <h2><b>4</b> प्रकाशन</h2>
+            <label for="f-slug">फ़ाइल का नाम <small class="muted">(अंग्रेज़ी, खाली छोड़ो तो अपने-आप)</small></label>
+            <input id="f-slug" type="text" placeholder="जैसे cg-vyapam-patwari-2026" autocapitalize="none" spellcheck="false">
+            <p id="slug-hint" class="muted hint"></p>
+            <label class="chk-l"><input id="f-draft" type="checkbox"> ड्राफ़्ट रखो (साइट पर नहीं दिखेगी)</label>
+            <label class="chk-l"><input id="f-over" type="checkbox"> पुरानी पोस्ट बदलनी है (इसी नाम की)</label>
+
+            <div class="pv-box"><small class="muted">साइट पर ऐसी दिखेगी:</small>
+              <div class="pv-row"><span class="pv-d" id="pv-d">—</span><span class="pv-t" id="pv-t">शीर्षक यहाँ दिखेगा</span><span class="pv-v">View</span></div>
+            </div>
+            <div id="chk" class="chk" aria-live="polite"></div>
+          </section>
+
+          <div class="savebar">
+            <button id="save" class="btn" type="submit">💾 Save &amp; Publish</button>
+            <button id="clearform" class="btn btn-ghost" type="button">🧹 Clear</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="panel-tg" hidden>
+        <h1 class="ah">📣 Telegram पर भेजें</h1>
+        <p class="muted ap">बटन तभी काम करेगा जब पोस्ट वेबसाइट पर लाइव हो चुकी हो। हर पोस्ट सिर्फ़ एक बार जाएगी।</p>
+        <div class="toolbar">
+          <div class="chips" id="tg-filter" role="group" aria-label="फ़िल्टर">
+            <button type="button" class="chip-b on" data-f="all">All</button>
+            <button type="button" class="chip-b" data-f="todo">Pending</button>
+            <button type="button" class="chip-b" data-f="done">Sent</button>
+          </div>
+          <button id="tg-refresh" class="btn btn-sm btn-ghost" type="button">🔄 Refresh</button>
+        </div>
+        <div id="list"></div>
+      </div>
+
+      <div id="panel-mg" hidden>
+        <h1 class="ah">🗂️ पोस्ट सँभालो</h1>
+        <p class="muted ap"><strong>Hide</strong> = साइट से हटेगी पर फ़ाइल बची रहेगी, "Show" से वापस आ सकती है। <strong>Delete</strong> = हमेशा के लिए (GitHub में इतिहास रहता है)। बदलाव 1-2 मिनट में साइट पर दिखता है।</p>
+        <div class="toolbar"><input id="mg-q" type="search" class="srch" placeholder="🔍 पोस्ट खोजो…" aria-label="पोस्ट खोजो"><button id="mg-refresh" class="btn btn-sm btn-ghost" type="button">🔄</button></div>
+        <div id="mglist"></div>
+      </div>
+
+      <div id="panel-st" hidden>
+        <h1 class="ah">📊 कितने लोग आए</h1>
+        <p class="muted ap">"विज़िटर" = अलग-अलग फ़ोन/ब्राउज़र। "व्यू" = पेज कुल कितनी बार खुला। (आपके खुद के admin पेज की गिनती नहीं होती।)</p>
+        <div id="stats"></div>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/admin/config.js"></script>
+<script src="/admin/admin.js"></script>
+</body>
+</html>

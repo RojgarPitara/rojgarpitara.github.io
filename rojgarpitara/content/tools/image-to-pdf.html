@@ -1,0 +1,53 @@
+---
+title: फ़ोटो से PDF बनाएँ (इमेज टू PDF)
+h1: फ़ोटो से PDF बनाएँ: कई फ़ोटो को एक PDF में जोड़ें
+desc: मार्कशीट, आधार या सर्टिफ़िकेट की फ़ोटो को एक PDF फ़ाइल में बदलें। फ़ाइल कहीं अपलोड नहीं होती।
+icon: 📄
+blurb: दस्तावेज़ की फ़ोटो को एक PDF में जोड़ें
+---
+<p>कई फ़ॉर्म में मार्कशीट, प्रमाण पत्र या आधार को एक PDF के रूप में अपलोड करना होता है। यहाँ आप कई फ़ोटो चुनकर, क्रम ठीक करके एक PDF बना सकते हैं। हर फ़ोटो अलग पेज बनती है, और सारी फ़ोटो मिलकर <strong>एक ही PDF</strong> बनती हैं।</p>
+<p><strong>फ़ोन में एक साथ कई फ़ोटो न चुन पाएँ तो:</strong> एक फ़ोटो चुनें, फिर "➕ Add More Photos" दबाकर अगली चुनें। हर बार फ़ोटो नीचे लिस्ट में जुड़ती जाएगी।</p>
+
+<div class="tool-box" data-tool="pdf">
+  <label for="pdf-file">1. फ़ोटो चुनें (एक साथ कई चुन सकते हैं)</label>
+  <input id="pdf-file" name="file" type="file" accept="image/*" multiple>
+  <div class="tool-add">
+    <button type="button" class="btn btn-sm btn-ghost" data-add hidden>➕ Add More Photos</button>
+    <label class="btn btn-sm btn-ghost">📷 Use Camera<input type="file" accept="image/*" capture="environment" data-cam hidden></label>
+    <button type="button" class="btn btn-sm btn-ghost" data-clear hidden>🗑️ Clear All</button>
+  </div>
+  <p data-count class="tool-count" aria-live="polite"></p>
+  <div data-list class="tool-list"></div>
+
+  <label for="pdf-q">2. क्वालिटी</label>
+  <select id="pdf-q" name="q">
+    <option value="0.6">छोटी फ़ाइल (कम साइज़)</option>
+    <option value="0.8" selected>संतुलित (सुझाया गया)</option>
+    <option value="0.92">बढ़िया क्वालिटी (बड़ी फ़ाइल)</option>
+  </select>
+
+  <button type="button" class="btn" data-go>Create PDF</button>
+  <div data-msg></div>
+  <div data-out class="tool-out"></div>
+</div>
+
+<h2>इस्तेमाल कैसे करें</h2>
+<ol>
+  <li>दस्तावेज़ों की साफ़ फ़ोटो चुनें। एक बार में कई चुन सकते हैं, या "➕ Add More Photos" से एक-एक करके जोड़ सकते हैं।</li>
+  <li>ऊपर-नीचे के तीर से पेज का क्रम ठीक करें और ✕ से गलत फ़ोटो हटाएँ।</li>
+  <li>क्वालिटी चुनकर "Create PDF" दबाएँ और फ़ाइल Download कर लें।</li>
+</ol>
+
+<h2>काम की बातें</h2>
+<ul>
+  <li>अगर फ़ॉर्म में PDF की साइज़ सीमा है (जैसे 200 KB), तो "छोटी फ़ाइल" चुनें। फिर भी ज़्यादा आए तो कम फ़ोटो जोड़ें या दस्तावेज़ की फ़ोटो पास से, सीधी और कम बैकग्राउंड के साथ खींचें।</li>
+  <li>चौड़ी फ़ोटो अपने आप आड़े (landscape) पेज पर लगती है।</li>
+  <li>बहुत बड़ी फ़ोटो को टूल अपने आप छोटा कर देता है, ताकि PDF हल्की रहे।</li>
+</ul>
+
+<h2>आपके दस्तावेज़ सुरक्षित हैं</h2>
+<p>PDF आपके ब्राउज़र में ही बनती है। आपकी फ़ोटो या PDF हमारे सर्वर पर नहीं जाती।</p>
+
+<h2>अक्सर पूछे जाने वाले सवाल</h2>
+<p><strong>क्या मौजूदा PDF को छोटा किया जा सकता है?</strong><br>यह टूल फ़ोटो से नई PDF बनाता है। पुरानी PDF को छोटा करने के लिए उसके पेज की फ़ोटो लेकर यहाँ दोबारा "छोटी फ़ाइल" क्वालिटी में बना सकते हैं।</p>
+<p><strong>कितनी फ़ोटो जोड़ सकते हैं?</strong><br>कोई तय सीमा नहीं है, पर बहुत ज़्यादा फ़ोटो होने पर फ़ोन धीमा पड़ सकता है। 10-15 तक आराम से चलती हैं।</p>

@@ -1,0 +1,7 @@
+# Sirf tab kaam aata hai jab Supabase CLI se deploy karo.
+# Dashboard se deploy karte ho to dono functions banate waqt "Verify JWT" OFF karna.
+[functions.telegram-post]
+verify_jwt = false
+
+[functions.publish-post]
+verify_jwt = false
