@@ -1,10 +1,10 @@
 {
   "name": "RojgarPitara",
   "domain": "rojgarpitara.in",
-  "url": "https://rojgarpitara.in",
+  "url": "https://rojgarpitara.github.io/RojgarPitara",
   "tagline": "CG & Central Govt Jobs और सरकारी योजना",
   "description": "छत्तीसगढ़ और केंद्र सरकार की नई भर्ती, सरकारी योजना, पात्रता, दस्तावेज़ और आवेदन की पूरी जानकारी, आधिकारिक लिंक के साथ।",
-  "contactEmail": "CHANGE_ME@gmail.com",
+  "contactEmail": "rojgarpitara0@gmail.com",
   "telegramUrl": "",
   "whatsappUrl": "",
   "supabase": {
