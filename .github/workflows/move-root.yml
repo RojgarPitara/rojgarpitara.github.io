@@ -10,17 +10,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Merge inner folder contents to root
+      - name: Copy non-workflow files to root
         run: |
-          # ./rojgarpitara ke andar ki saari files aur folders (hidden samet) ko root mein merge karein
-          cp -a ./rojgarpitara/. .
-          # Purana khali/extra subfolder hata dein
-          rm -rf ./rojgarpitara
+          # .github ko chhodkar baaki sab root mein copy karein
+          for item in ./rojgarpitara/* ./rojgarpitara/.*; do
+            base=$(basename "$item")
+            if [ "$base" = "." ] || [ "$base" = ".." ] || [ "$base" = ".github" ]; then
+              continue
+            fi
+            cp -a "$item" .
+          done
       - name: Push changes
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
           git add -A
-          git diff-index --quiet HEAD || git commit -m "Merged rojgarpitara files to repository root"
+          git diff-index --quiet HEAD || git commit -m "Moved rojgarpitara files to root (excluding .github)"
           git push
           
