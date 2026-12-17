@@ -1,0 +1,54 @@
+---
+title: फ़ोटो और सिग्नेचर रीसाइज़र (KB और px में)
+h1: फ़ोटो / सिग्नेचर रीसाइज़र: ऑनलाइन फ़ॉर्म के लिए KB और px में छोटा करें
+desc: सरकारी भर्ती फ़ॉर्म के लिए फ़ोटो और सिग्नेचर को तय KB और px साइज़ में बदलें। फ़ाइल कहीं अपलोड नहीं होती, सब कुछ आपके फ़ोन में होता है।
+icon: 🖼️
+blurb: फ़ोटो या सिग्नेचर को 20 KB, 50 KB जैसे साइज़ में बदलें
+---
+<p>सरकारी भर्ती और योजना के फ़ॉर्म में अक्सर लिखा होता है कि फ़ोटो 20-50 KB की हो या सिग्नेचर 140×60 px का। यह टूल आपकी फ़ोटो को उसी साइज़ में बदल देता है और JPG फ़ाइल डाउनलोड करने देता है।</p>
+
+<div class="tool-box" data-tool="photo">
+  <label for="ph-file">1. फ़ोटो चुनें (JPG या PNG)</label>
+  <input id="ph-file" name="file" type="file" accept="image/*">
+
+  <p class="tool-label">2. साइज़ भरें (नोटिफिकेशन में जो लिखा हो वही डालें)</p>
+  <div class="tool-presets">
+    <button type="button" class="btn btn-sm btn-ghost" data-preset=",,20">≤ 20 KB</button>
+    <button type="button" class="btn btn-sm btn-ghost" data-preset=",,50">≤ 50 KB</button>
+    <button type="button" class="btn btn-sm btn-ghost" data-preset=",,100">≤ 100 KB</button>
+    <button type="button" class="btn btn-sm btn-ghost" data-preset=",,200">≤ 200 KB</button>
+    <button type="button" class="btn btn-sm btn-ghost" data-preset="140,60,20">Signature 140×60, ≤ 20 KB</button>
+  </div>
+  <div class="tool-grid">
+    <div><label for="ph-w">चौड़ाई (px)</label><input id="ph-w" name="w" type="number" min="1" max="6000" inputmode="numeric" placeholder="खाली = अपने आप"></div>
+    <div><label for="ph-h">ऊँचाई (px)</label><input id="ph-h" name="h" type="number" min="1" max="6000" inputmode="numeric" placeholder="खाली = अपने आप"></div>
+    <div><label for="ph-kb">अधिकतम साइज़ (KB)</label><input id="ph-kb" name="kb" type="number" min="1" step="any" inputmode="decimal" placeholder="जैसे 50"></div>
+  </div>
+  <button type="button" class="btn" data-go>Resize Photo</button>
+  <div data-msg></div>
+  <div data-out class="tool-out"></div>
+</div>
+
+<h2>इस्तेमाल कैसे करें</h2>
+<ol>
+  <li>अपनी फ़ोटो या सिग्नेचर की फ़ोटो चुनें।</li>
+  <li>फ़ॉर्म के नोटिफिकेशन में जो साइज़ लिखा हो, वही KB और px में भरें। चाहें तो ऊपर के बटन से जल्दी भर सकते हैं।</li>
+  <li>"Resize Photo" दबाएँ, Preview देखें और JPG Download कर लें।</li>
+</ol>
+
+<h2>ध्यान रखने वाली बातें</h2>
+<ul>
+  <li>चौड़ाई और ऊँचाई दोनों भरने पर फ़ोटो बीच से काटकर ठीक उसी नाप की बनती है। सिर्फ़ एक भरने पर अनुपात वही रहता है।</li>
+  <li>KB की सीमा भरने पर टूल सबसे अच्छी क्वालिटी चुनता है जो उस सीमा के भीतर आए। इसलिए साइज़ अक्सर सीमा के पास आता है।</li>
+  <li>अगर फ़ॉर्म में "कम से कम" साइज़ भी माँगा है (जैसे 20-50 KB), तो ऊपर की सीमा 50 रखें और नतीजा देखें। साइज़ बहुत कम आए तो बड़ी नाप (px) रखकर दोबारा बनाएँ।</li>
+  <li>सिग्नेचर की फ़ोटो सफ़ेद कागज़ पर काली या नीली स्याही से बनाएँ, और साफ़ रोशनी में खींचें।</li>
+  <li>हर परीक्षा के नियम अलग होते हैं। यहाँ के बटन सिर्फ़ उदाहरण हैं, इसलिए हमेशा आधिकारिक नोटिफिकेशन का साइज़ ही डालें।</li>
+</ul>
+
+<h2>आपकी फ़ोटो सुरक्षित है</h2>
+<p>यह टूल पूरी तरह आपके ब्राउज़र में चलता है। आपकी फ़ोटो हमारे सर्वर या किसी और जगह अपलोड नहीं होती, इसलिए आधार जैसे दस्तावेज़ों की फ़ोटो पर भी इसे बेफ़िक्र इस्तेमाल कर सकते हैं।</p>
+
+<h2>अक्सर पूछे जाने वाले सवाल</h2>
+<p><strong>आउटपुट किस फ़ॉर्मेट में मिलता है?</strong><br>JPG, जो लगभग हर सरकारी फ़ॉर्म में चलता है।</p>
+<p><strong>PNG या मोबाइल की फ़ोटो चलेगी?</strong><br>हाँ। iPhone की HEIC फ़ोटो न खुले तो उसे पहले JPG में सेव कर लें।</p>
+<p><strong>साइज़ फिर भी ज़्यादा आ रहा है, क्या करें?</strong><br>नाप (px) घटाएँ, या KB की सीमा थोड़ी बढ़ाएँ, क्योंकि बहुत छोटे नाप में बहुत कम KB की माँग पूरी नहीं हो पाती।</p>

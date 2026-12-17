@@ -1,0 +1,11 @@
+{
+  "name": "rojgarpitara",
+  "version": "1.0.0",
+  "private": true,
+  "description": "RojgarPitara.in static site (CG + Central jobs and yojana)",
+  "scripts": {
+    "build": "node build.js",
+    "preview": "node build.js --drafts && node -e \"console.log('dist/ folder me jao aur chalao: python3 -m http.server 8000')\""
+  },
+  "engines": { "node": ">=18" }
+}
