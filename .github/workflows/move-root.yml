@@ -10,25 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Move inner folder contents to root
+      - name: Merge inner folder contents to root
         run: |
-          # Wo folder dhundhein jiske andar build.js hai
-          TARGET_DIR=$(find . -mindepth 2 -maxdepth 2 -name "build.js" -printf '%h\n' | head -n 1)
-          if [ -z "$TARGET_DIR" ]; then
-            echo "Subfolder mein build.js nahi mila!"
-            exit 1
-          fi
-          echo "Moving files from $TARGET_DIR to root..."
-          # Hidden files (.github, .gitignore) samet sab kuch bahar move karein
-          shopt -s dotglob
-          mv "$TARGET_DIR"/* .
-          shopt -u dotglob
-          rmdir "$TARGET_DIR" || true
+          # ./rojgarpitara ke andar ki saari files aur folders (hidden samet) ko root mein merge karein
+          cp -a ./rojgarpitara/. .
+          # Purana khali/extra subfolder hata dein
+          rm -rf ./rojgarpitara
       - name: Push changes
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@github.com"
           git add -A
-          git diff-index --quiet HEAD || git commit -m "Moved site files to repository root"
+          git diff-index --quiet HEAD || git commit -m "Merged rojgarpitara files to repository root"
           git push
           
