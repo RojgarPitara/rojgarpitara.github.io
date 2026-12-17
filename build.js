@@ -22,6 +22,14 @@ const OUT = path.resolve(ROOT, outArg ? outArg.slice(6) : 'dist');
 
 const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'site.config.json'), 'utf8'));
 const SITE = cfg.url.replace(/\/$/, '');
+const BASE = (() => {
+  if (PREVIEW) return '';
+  try {
+    return new URL(SITE).pathname.replace(/\/$/, '');
+  } catch {
+    return '';
+  }
+})();
 const SECTIONS = cfg.sections;
 const SEC = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
 const PER_PAGE = 20;
@@ -48,6 +56,9 @@ const TODAY = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' 
 const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
 const writeOut = (rel, content) => {
+  if (BASE && rel.endsWith('.html')) {
+    content = content.replace(/\b(href|src|action)="\/(?!\/)/g, `$1="${BASE}/`);
+  }
   const p = path.join(OUT, rel);
   fs.mkdirSync(path.dirname(p), { recursive: true });
   fs.writeFileSync(p, content);
