@@ -1,0 +1,24 @@
+name: Extract ZIP
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unzip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract zip file
+        run: |
+          unzip -o website.zip
+          rm website.zip
+      - name: Push extracted files
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@github.com"
+          git add .
+          git commit -m "Extracted website.zip"
+          git push
+          
