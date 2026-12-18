@@ -1,0 +1,222 @@
+---
+title: Hdghj
+section: cg-jobs
+date: 2026-12-18
+updated: 2026-12-18
+org: Fgjkk
+vacancies: 13.
+lastdate: 2026-12-31
+source: https://rojgarpitara.github.io/admin/
+summary: Ghhb
+draft: true
+---
+
+// Supabase Edge Function: publish-post
+// Admin page ke "नई पोस्ट" form se chalta hai.
+//  1) Sirf admin email ko allow karta hai
+//  2) Post ko build.js jaise hi niyam se check karta hai (taaki galat post se site ka build na toote)
+//  3) content/posts/<slug>.md ko GitHub repo me commit karta hai
+//  4) Commit se deploy workflow chalta hai, aur 1-2 minute me post live ho jati hai
+//
+// Secrets (Dashboard -> Edge Functions -> Secrets):
+//   ADMIN_EMAIL, GITHUB_TOKEN, GITHUB_REPO (jaise "username/rojgarpitara"), GITHUB_BRANCH (optional, default "main")
+//   (SITE_URL telegram-post wala hi use hota hai, yahan sirf CORS ke liye)
+//
+// GITHUB_TOKEN: GitHub -> Settings -> Developer settings -> Fine-grained tokens.
+//   Sirf isi ek repo par, Permission: "Contents: Read and write". Aur kuch nahi.
+//
+// Deploy karte waqt "Verify JWT" OFF rakho (token neeche khud verify hota hai).
+
+import { createClient } from "npm:@supabase/supabase-js@2";
+
+const SITE_URL = (Deno.env.get("SITE_URL") ?? "").replace(/\/$/, "");
+const ADMIN_EMAIL = (Deno.env.get("ADMIN_EMAIL") ?? "").trim().toLowerCase();
+const GH_TOKEN = Deno.env.get("GITHUB_TOKEN") ?? "";
+const GH_REPO = (Deno.env.get("GITHUB_REPO") ?? "").trim();
+const GH_BRANCH = (Deno.env.get("GITHUB_BRANCH") ?? "main").trim();
+
+const SECTIONS = ["cg-jobs", "central-jobs", "cg-yojana", "central-yojana"];
+const MAX_BYTES = 100_000;
+
+const cors = {
+  "Access-Control-Allow-Origin": SITE_URL || "*",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Vary": "Origin",
+};
+const reply = (status: number, ok: boolean, message: string, extra: Record<string, unknown> = {}) =>
+  new Response(JSON.stringify({ ok, message, ...extra }), {
+    status,
+    headers: { ...cors, "Content-Type": "application/json" },
+  });
+
+const isDate = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(Date.parse(s));
+
+function parseFrontMatter(raw: string): Record<string, string> | null {
+  const m = raw.replace(/^﻿/, "").replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+  if (!m) return null;
+  const meta: Record<string, string> = {};
+  for (const line of m[1].split("\n")) {
+    if (line.trim().startsWith("#")) continue;
+    const i = line.indexOf(":");
+    if (i < 1) continue;
+    let v = line.slice(i + 1).trim();
+    if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) v = v.slice(1, -1);
+    meta[line.slice(0, i).trim()] = v;
+  }
+  return meta;
+}
+
+// Same rules as build.js. Returns a list of problems (empty = fine).
+function validate(slug: string, content: string): string[] {
+  const errs: string[] = [];
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) errs.push("फ़ाइल का नाम (slug) सिर्फ़ अंग्रेज़ी छोटे अक्षर, अंक और - में होना चाहिए।");
+  const meta = parseFrontMatter(content);
+  if (!meta) return [...errs, "पोस्ट के ऊपर --- वाला front matter नहीं मिला।"];
+  const draft = /^(true|yes|1)$/i.test(meta.draft ?? "");
+  if (!meta.title) errs.push("title नहीं है।");
+  if (!SECTIONS.includes(meta.section ?? "")) errs.push(`section गलत है। इनमें से एक चुनो: ${SECTIONS.join(", ")}`);
+  if (!isDate(meta.date ?? "")) errs.push("date गलत या खाली है (YYYY-MM-DD)।");
+  if (meta.updated && !isDate(meta.updated)) errs.push("updated की तारीख गलत है (YYYY-MM-DD)।");
+  if (meta.lastdate && !isDate(meta.lastdate)) errs.push("lastdate की तारीख गलत है (YYYY-MM-DD) या उसे खाली छोड़ो।");
+  if (!/^https:\/\/\S+$/.test(meta.source ?? "")) errs.push("source में आधिकारिक https लिंक होना ज़रूरी है।");
+  if (!meta.summary) errs.push("summary नहीं है।");
+  if (!draft && /\[[^\]]*\]/.test(meta.title ?? "")) errs.push("title में [ ] वाला टेम्पलेट टेक्स्ट बचा है।");
+  return errs;
+}
+
+const toBase64 = (s: string) => {
+  const bytes = new TextEncoder().encode(s);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+};
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (req.method !== "POST") return reply(405, false, "सिर्फ़ POST चलेगा।");
+
+  if (!ADMIN_EMAIL || !GH_TOKEN || !GH_REPO) {
+    return reply(500, false, "सर्वर की सेटिंग (Secrets) पूरी नहीं हैं: ADMIN_EMAIL, GITHUB_TOKEN, GITHUB_REPO।");
+  }
+
+  // 1) Sirf admin
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+  const token = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
+  const { data: auth, error: authErr } = await sb.auth.getUser(token);
+  if (authErr || (auth?.user?.email ?? "").toLowerCase() !== ADMIN_EMAIL) {
+    return reply(403, false, "यह काम सिर्फ़ एडमिन कर सकता है।");
+  }
+
+  let slug = "", content = "", overwrite = false, action = "save", hide = false;
+  try {
+    const b = await req.json();
+    action = String(b?.action ?? "save");
+    slug = String(b?.slug ?? "");
+    content = String(b?.content ?? "");
+    overwrite = b?.overwrite === true;
+    hide = b?.hide === true;
+  } catch {
+    return reply(400, false, "अनुरोध सही नहीं है।");
+  }
+
+  const ghHeaders = {
+    Authorization: `Bearer ${GH_TOKEN}`,
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "rojgarpitara-admin",
+  };
+
+  // ---- Post sambhalna: list / hide / show / delete ----
+  if (action === "list") {
+    try {
+      const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/content/posts?ref=${encodeURIComponent(GH_BRANCH)}`, { headers: ghHeaders });
+      if (!r.ok) return reply(502, false, `GitHub से सूची नहीं मिली (${r.status})।`);
+      const files = (await r.json()) as { name: string }[];
+      return reply(200, true, "ok", { slugs: files.filter((f) => f.name.endsWith(".md")).map((f) => f.name.slice(0, -3)) });
+    } catch {
+      return reply(502, false, "GitHub तक पहुँच नहीं हो पाई।");
+    }
+  }
+  if (action === "hide" || action === "delete") {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return reply(400, false, "slug सही नहीं है।");
+    const fileUrl = `https://api.github.com/repos/${GH_REPO}/contents/content/posts/${slug}.md`;
+    try {
+      const g = await fetch(`${fileUrl}?ref=${encodeURIComponent(GH_BRANCH)}`, { headers: ghHeaders });
+      if (g.status === 404) return reply(404, false, "यह पोस्ट GitHub में नहीं मिली।");
+      if (!g.ok) return reply(502, false, `GitHub से जाँच नहीं हो पाई (${g.status})।`);
+      const file = await g.json();
+      if (action === "delete") {
+        const d = await fetch(fileUrl, {
+          method: "DELETE",
+          headers: { ...ghHeaders, "Content-Type": "application/json" },
+          body: JSON.stringify({ message: `Delete post: ${slug}`, sha: file.sha, branch: GH_BRANCH }),
+        });
+        if (!d.ok) return reply(502, false, `हट नहीं पाई (${d.status})।`);
+        return reply(200, true, "पोस्ट हटा दी ✅ साइट दोबारा बन रही है, 1-2 मिनट में दिखना बंद होगी।");
+      }
+      // hide / show: front matter ki draft line badlo
+      const raw = new TextDecoder().decode(Uint8Array.from(atob(String(file.content).replace(/\n/g, "")), (c) => c.charCodeAt(0)));
+      const m = raw.replace(/\r\n/g, "\n").match(/^(---\n)([\s\S]*?)(\n---\n?[\s\S]*)$/);
+      if (!m) return reply(400, false, "पोस्ट का front matter पढ़ नहीं पाया।");
+      const lines = m[2].split("\n").filter((l) => !/^draft\s*:/i.test(l));
+      if (hide) lines.push("draft: true");
+      const updated = m[1] + lines.join("\n") + m[3];
+      const p = await fetch(fileUrl, {
+        method: "PUT",
+        headers: { ...ghHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify({ message: `${hide ? "Hide" : "Show"} post: ${slug}`, content: toBase64(updated), sha: file.sha, branch: GH_BRANCH }),
+      });
+      if (!p.ok) return reply(502, false, `बदलाव save नहीं हुआ (${p.status})।`);
+      return reply(200, true, hide ? "पोस्ट छुपा दी ✅ 1-2 मिनट में साइट से हटेगी।" : "पोस्ट फिर दिखाई जा रही है ✅ 1-2 मिनट में live।");
+    } catch {
+      return reply(502, false, "GitHub तक पहुँच नहीं हो पाई।");
+    }
+  }
+  if (action !== "save") return reply(400, false, "अनजान action।");
+  if (new TextEncoder().encode(content).length > MAX_BYTES) return reply(400, false, "पोस्ट बहुत बड़ी है (100 KB से ज़्यादा)।");
+
+  // 2) Validate
+  const problems = validate(slug, content);
+  if (problems.length) return reply(400, false, "पोस्ट में गलती है:\n- " + problems.join("\n- "));
+
+  // 3) Commit to GitHub
+  const path = `content/posts/${slug}.md`;
+  const url = `https://api.github.com/repos/${GH_REPO}/contents/${path}`;
+  const headers = {
+    Authorization: `Bearer ${GH_TOKEN}`,
+    Accept: "application/vnd.github+json",
+    "X-GitHub-Api-Version": "2022-11-28",
+    "User-Agent": "rojgarpitara-admin",
+  };
+
+  let sha: string | undefined;
+  try {
+    const g = await fetch(`${url}?ref=${encodeURIComponent(GH_BRANCH)}`, { headers });
+    if (g.status === 200) {
+      if (!overwrite) return reply(409, false, "इस नाम की पोस्ट पहले से है। नया नाम (slug) दो, या 'पुरानी पोस्ट बदलनी है' टिक करो।");
+      sha = (await g.json()).sha;
+    } else if (g.status !== 404) {
+      return reply(502, false, `GitHub से जाँच नहीं हो पाई (${g.status})। GITHUB_REPO और token की permission देखो।`);
+    }
+
+    const put = await fetch(url, {
+      method: "PUT",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: `${sha ? "Update" : "Add"} post: ${slug}`,
+        content: toBase64(content.replace(/\r\n/g, "\n")),
+        branch: GH_BRANCH,
+        ...(sha ? { sha } : {}),
+      }),
+    });
+    if (!put.ok) {
+      const err = await put.json().catch(() => ({}));
+      return reply(502, false, `GitHub ने save नहीं किया (${put.status}): ${err.message ?? "अज्ञात गलती"}`);
+    }
+  } catch {
+    return reply(502, false, "GitHub तक पहुँच नहीं हो पाई। थोड़ी देर बाद कोशिश करो।");
+  }
+
+  return reply(200, true, "Save हो गई ✅ साइट दोबारा बन रही है, 1-2 मिनट में पोस्ट live होगी।", { slug });
+});
