@@ -665,7 +665,19 @@ function buildFeeds() {
     ...tools.map((t) => ({ t: t.title, u: t.url, s: 'Tool', k: 'tool', d: TODAY, x: t.blurb })),
   ]));
   // used by the admin page and by the Telegram function's "is it live?" check
-  writeOut('posts.json', JSON.stringify(pub.map((p) => ({ slug: p.slug, title: p.title, section: p.section, sectionName: SEC[p.section].name, url: p.url, date: p.date, lastdate: p.lastdate || null }))));
+  writeOut('posts.json', JSON.stringify(pub.map((p) => ({
+    slug: p.slug,
+    title: p.title,
+    section: p.section,
+    sectionName: SEC[p.section].name,
+    url: p.url,
+    date: p.date,
+    lastdate: p.lastdate || null,
+    org: p.org || '',
+    vacancies: p.vacancies || '',
+    benefit: p.benefit || '',
+    summary: p.summary || ''
+  }))));
 }
 
 function buildAdmin() {
