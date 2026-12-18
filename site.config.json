@@ -8,8 +8,8 @@
   "telegramUrl": "",
   "whatsappUrl": "",
   "supabase": {
-    "url": "",
-    "anonKey": ""
+    "url": "https://vyqdxgflrsdzenssuasp.supabase.co",
+    "anonKey": "sb_publishable_hAuNQD1NhxoPmJ1BS7Pang_XSA1aJPg"
   },
   "adsense": {
     "client": "",
