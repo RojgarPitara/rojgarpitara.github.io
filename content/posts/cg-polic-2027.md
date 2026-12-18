@@ -8,7 +8,6 @@ vacancies: 13.
 lastdate: 2026-12-31
 source: https://rojgarpitara.github.io/admin/
 summary: Ghhb
-draft: true
 ---
 
 // Supabase Edge Function: publish-post
