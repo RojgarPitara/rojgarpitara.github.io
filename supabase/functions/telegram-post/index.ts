@@ -3,18 +3,17 @@
 //  1) Sirf admin email ko allow karta hai
 //  2) Check karta hai ki post website par sach me LIVE hai (posts.json + page 200)
 //  3) Double-post rokta hai (telegram_posts table me slug unique)
-//  4) Chhota message + sahi link Telegram par bhejta hai
+//  4) Achhe format me message + usi post ka poora clickable link Telegram par bhejta hai
 //
 // Secrets (Dashboard -> Edge Functions -> Secrets):
 //   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, ADMIN_EMAIL, SITE_URL
 // (SUPABASE_URL aur SUPABASE_SERVICE_ROLE_KEY Supabase khud deta hai.)
 //
-// Deploy karte waqt "Verify JWT" OFF rakho: hum token khud neeche verify kar rahe hain
-// (isse browser ka CORS preflight bhi bina dikkat chalta hai).
+// Deploy karte waqt "Verify JWT" OFF rakho: hum token khud neeche verify kar rahe hain.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const SITE_URL = (Deno.env.get("SITE_URL") ?? "").replace(/\/$/, "");
+const SITE_URL = (Deno.env.get("SITE_URL") ?? "").replace(/\/+$/, "");
 const ADMIN_EMAIL = (Deno.env.get("ADMIN_EMAIL") ?? "").trim().toLowerCase();
 const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const CHAT_ID = Deno.env.get("TELEGRAM_CHAT_ID") ?? "";
@@ -33,12 +32,29 @@ const reply = (status: number, ok: boolean, message: string) =>
   });
 
 const escHtml = (s: string) =>
-  s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  String(s || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 
 const MONTHS = ["जनवरी", "फ़रवरी", "मार्च", "अप्रैल", "मई", "जून", "जुलाई", "अगस्त", "सितंबर", "अक्टूबर", "नवंबर", "दिसंबर"];
 const fmtDate = (iso: string) => {
   const [y, m, d] = iso.split("-").map(Number);
   return `${d} ${MONTHS[m - 1]} ${y}`;
+};
+
+type PostItem = {
+  slug: string;
+  title: string;
+  section?: string;
+  sectionName: string;
+  url: string;
+  lastdate: string | null;
+  org?: string;
+  vacancies?: string;
+  benefit?: string;
+  summary?: string;
 };
 
 Deno.serve(async (req) => {
@@ -72,19 +88,23 @@ Deno.serve(async (req) => {
 
   // 2) Live check: posts.json me hai aur page 200 de raha hai
   const bust = `?t=${Date.now()}`;
-  let post: { slug: string; title: string; sectionName: string; url: string; lastdate: string | null } | undefined;
+  let post: PostItem | undefined;
   try {
     const list = await fetch(`${SITE_URL}/posts.json${bust}`, { headers: { "Cache-Control": "no-cache" } });
     if (!list.ok) return reply(409, false, `वेबसाइट अभी नहीं खुल रही (${list.status})। DNS या डिप्लॉय जाँचो।`);
-    const posts = await list.json();
-    post = posts.find((p: { slug: string }) => p.slug === slug);
+    const posts: PostItem[] = await list.json();
+    post = posts.find((p) => p.slug === slug);
   } catch {
     return reply(409, false, "वेबसाइट तक पहुँच नहीं हो पाई। थोड़ी देर बाद कोशिश करो।");
   }
   if (!post) return reply(409, false, "यह पोस्ट अभी वेबसाइट पर लाइव नहीं हुई। 1-2 मिनट रुककर दोबारा बटन दबाओ (GitHub को डिप्लॉय करने में समय लगता है)।");
 
+  // Exact post URL ek hi line mein (bina kisi space/linebreak ke)
+  const postPath = String(post.url || "").trim();
+  const fullUrl = `${SITE_URL}${postPath.startsWith("/") ? "" : "/"}${postPath}`;
+
   try {
-    const page = await fetch(`${SITE_URL}${post.url}${bust}`, { headers: { "Cache-Control": "no-cache" } });
+    const page = await fetch(`${fullUrl}${bust}`, { headers: { "Cache-Control": "no-cache" } });
     if (page.status !== 200) return reply(409, false, `पोस्ट का पेज अभी नहीं खुल रहा (${page.status})। थोड़ी देर बाद कोशिश करो।`);
   } catch {
     return reply(409, false, "पोस्ट का पेज जाँच नहीं पाया। थोड़ी देर बाद कोशिश करो।");
@@ -105,18 +125,38 @@ Deno.serve(async (req) => {
     if (insErr) return reply(500, false, "डेटाबेस में लिखने में दिक्कत: " + insErr.message);
   }
 
-  // 4) Telegram message (chhota + sahi link)
-  const text =
-    `📢 <b>${escHtml(post.title)}</b>\n\n` +
-    `🗂 ${escHtml(post.sectionName)}` +
-    (post.lastdate ? `\n📅 अंतिम तिथि: ${escHtml(fmtDate(post.lastdate))}` : "") +
-    `\n\n👉 पूरी जानकारी: ${SITE_URL}${post.url}`;
+  // 4) Telegram message (badhiya format + direct clickable post link)
+  const lines = [
+    `📢 <b>${escHtml(post.title)}</b>`,
+    ``,
+    `🗂 <b>श्रेणी:</b> ${escHtml(post.sectionName)}`,
+  ];
+
+  if (post.org) lines.push(`🏢 <b>विभाग:</b> ${escHtml(post.org)}`);
+  if (post.vacancies) lines.push(`🔢 <b>कुल पद:</b> ${escHtml(String(post.vacancies))}`);
+  if (post.benefit) lines.push(`💰 <b>लाभ:</b> ${escHtml(post.benefit)}`);
+  if (post.lastdate) lines.push(`📅 <b>अंतिम तिथि:</b> ${escHtml(fmtDate(post.lastdate))}`);
+  if (post.summary) {
+    lines.push(``);
+    lines.push(`📝 ${escHtml(post.summary)}`);
+  }
+
+  lines.push(``);
+  lines.push(`👉 <a href="${escHtml(fullUrl)}"><b>पूरी जानकारी और अप्लाई लिंक यहाँ देखें</b></a>`);
+  lines.push(escHtml(fullUrl));
+
+  const text = lines.join("\n");
 
   try {
     const tg = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: CHAT_ID, text, parse_mode: "HTML" }),
+      body: JSON.stringify({
+        chat_id: CHAT_ID,
+        text,
+        parse_mode: "HTML",
+        disable_web_page_preview: false,
+      }),
     });
     const res = await tg.json();
     if (!res.ok) {
