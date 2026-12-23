@@ -208,7 +208,7 @@ function adSlot(name) {
 }
 
 /* ---------- layout ---------- */
-function layout({ title, desc, p, body, type = 'website', ld = [], noindex = false, active = '', extraJs = '' }) {
+function layout({ title, desc, p, body, type = 'website', ld = [], noindex = false, active = '', extraHead = '', extraJs = '' }) {
   const canon = SITE + p;
   const fullTitle = title === cfg.name ? title : `${title} | ${cfg.name}`;
   const nav =
@@ -241,6 +241,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robot
 ${ldJson}
 ${ADS ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(cfg.adsense.client)}" crossorigin="anonymous"></script>` : ''}
 ${cfg.gaId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(cfg.gaId)}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${esc(cfg.gaId)}');</script>` : ''}
+${extraHead}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -709,10 +710,13 @@ ${introHtml}${qs}`;
 </form>`;
       }
       const url = SITE + p.url;
+      const katexHead = `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">`;
+      const katexJs = `<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script><script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});"></script>`;
       writeOut(`${s.dir}/${p.slug}/index.html`, layout({
         title: type === 'mock' && p.fromPaper ? `${p.title} - Mock Test` : p.title,
         desc: p.summary, p: p.url, active: s.dir, type: 'article', noindex: p.draft || !!p.fromPaper,
-        extraJs: type === 'mock' ? `<script src="/assets/quiz.js?v=${QUIZ_V}" defer></script>` : '',
+        extraHead: katexHead,
+        extraJs: (type === 'mock' ? `<script src="/assets/quiz.js?v=${QUIZ_V}" defer></script>` : '') + katexJs,
         body: `<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <a href="/${s.dir}/">${s.name}</a> › <span>${esc(p.title)}</span></nav>
 <article class="post">
 <header><div class="post-tags"><span class="chip chip-job">${esc(PLEVEL[p.level])}</span></div><h1>${esc(p.title)}</h1><p class="post-sum">${esc(p.summary)}</p></header>
