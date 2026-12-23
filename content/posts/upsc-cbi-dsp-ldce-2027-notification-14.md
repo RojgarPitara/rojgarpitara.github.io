@@ -4,7 +4,10 @@ section: cg-jobs
 date: 2026-12-16
 updated: 2026-12-19
 source: https://www.upsc.gov.in/uploads/2026/11/Notif-CBI-DSP-LDCE-2027-Engl-161226.pdf?hl=hi-IN
-summary: Apko ye kaisa laga
+summary: UPSC ने CBI में DSP के 14 पदों के लिए LDCE 2027 का नोटिफिकेशन जारी किया है। सिर्फ़ CBI के पात्र विभागीय कर्मचारी 05 जनवरी 2027 तक ऑनलाइन आवेदन कर सकते हैं।
+org: UPSC / CBI
+vacancies: 14
+lastdate: 2027-01-05
 ---
 
 **संघ लोक सेवा आयोग (UPSC)** ने केंद्रीय जांच ब्यूरो (CBI) में **डिप्टी सुपरिंटेंडेंट ऑफ पुलिस (DSP)** के पदों पर भर्ती के लिए **Limited Departmental Competitive Examination (LDCE), 2027** का नोटिफिकेशन जारी किया है। यह परीक्षा केवल CBI के पात्र विभागीय उम्मीदवारों (Departmental Candidates) के लिए आयोजित की जाएगी।

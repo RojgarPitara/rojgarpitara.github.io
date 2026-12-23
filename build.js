@@ -12,6 +12,8 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
+const RPQuiz = require('./assets/quiz-parse.js');
+
 const ROOT = __dirname;
 const args = process.argv.slice(2);
 const DRAFTS = args.includes('--drafts');
@@ -187,6 +189,14 @@ const hashFile = (p) => crypto.createHash('md5').update(fs.readFileSync(p)).dige
 const CSS_V = hashFile(path.join(ROOT, 'assets', 'style.css'));
 const JS_V = hashFile(path.join(ROOT, 'assets', 'app.js'));
 const TOOLS_V = hashFile(path.join(ROOT, 'assets', 'tools.js'));
+const QUIZ_V = hashFile(path.join(ROOT, 'assets', 'quiz.js'));
+
+/* Question papers aur mock test */
+const PSEC = {
+  paper: { dir: 'question-papers', name: 'Question Papers', icon: '📄', h1: 'Previous Year Question Papers (CG और Central)', intro: 'छत्तीसगढ़ और केंद्र की भर्ती परीक्षाओं के प्रश्न पत्र, उत्तर और व्याख्या के साथ।' },
+  mock: { dir: 'mock-test', name: 'Mock Test', icon: '📝', h1: 'Free Mock Test (CG और Central)', intro: 'टाइमर के साथ टेस्ट दो और तुरंत अपना स्कोर देखो। कोई लॉगिन नहीं।' },
+};
+const PLEVEL = { cg: 'CG Exams', central: 'Central Exams' };
 
 /* ---------- ads / analytics ---------- */
 const ADS = cfg.adsense && cfg.adsense.client;
@@ -204,7 +214,7 @@ function layout({ title, desc, p, body, type = 'website', ld = [], noindex = fal
   const nav =
     SECTIONS.map(
       (s) => `<a href="/${s.id}/"${active === s.id ? ' class="on" aria-current="page"' : ''}>${esc(s.name)}</a>`
-    ).join('') + `<a href="/tools/"${active === 'tools' ? ' class="on" aria-current="page"' : ''}>Student Tools</a>`;
+    ).join('') + Object.values(PSEC).map((s) => `<a href="/${s.dir}/"${active === s.dir ? ' class="on" aria-current="page"' : ''}>${s.name}</a>`).join('') + `<a href="/tools/"${active === 'tools' ? ' class="on" aria-current="page"' : ''}>Student Tools</a>`;
   const ldJson = ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('');
   const tg = cfg.telegramUrl ? `<a class="foot-tg" href="${esc(cfg.telegramUrl)}" target="_blank" rel="noopener">Telegram Channel</a>` : '';
   return `<!doctype html>
@@ -237,7 +247,7 @@ ${cfg.gaId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${e
 <header class="site-head2">
   <div class="wrap topbar">
     <a class="brand" href="/" aria-label="${esc(cfg.name)} Home"><img src="/assets/logo.svg" alt="" width="38" height="38"><span class="brand-name">Rojgar<b>Pitara</b></span></a>
-    <form class="head-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search: भर्ती या योजना" aria-label="Search"><button type="submit" aria-label="Search">🔍</button></form>
+    <form class="head-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search: भर्ती या पेपर" aria-label="Search"><button type="submit" aria-label="Search">🔍</button></form>
     <div class="bar-ic"><a class="ic-search" href="/search/" aria-label="Search">🔍</a><button id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainnav">☰</button></div>
   </div>
   <nav id="mainnav" class="navbar" aria-label="Main menu"><div class="wrap nav"><a href="/"${active === 'home' ? ' class="on"' : ''}>Home</a>${nav}</div></nav>
@@ -248,15 +258,15 @@ ${body}
 <footer class="site-foot">
   <div class="wrap">
     <div class="foot-cols">
-      <div><h3>Categories</h3><ul>${SECTIONS.map((s) => `<li><a href="/${s.id}/">${esc(s.name)}</a></li>`).join('')}<li><a href="/tools/">Student Tools</a></li></ul></div>
+      <div><h3>Categories</h3><ul>${SECTIONS.map((s) => `<li><a href="/${s.id}/">${esc(s.name)}</a></li>`).join('')}${Object.values(PSEC).map((s) => `<li><a href="/${s.dir}/">${s.name}</a></li>`).join('')}<li><a href="/tools/">Student Tools</a></li></ul></div>
       <div><h3>Quick Links</h3><ul><li><a href="/about/">About Us</a></li><li><a href="/contact/">Contact Us</a></li><li><a href="/privacy-policy/">Privacy Policy</a></li><li><a href="/disclaimer/">Disclaimer</a></li><li><a href="/terms/">Terms &amp; Conditions</a></li></ul></div>
       <div><h3>Contact</h3><ul>${cfg.contactEmail ? `<li>✉️ <a href="mailto:${esc(cfg.contactEmail)}">${esc(cfg.contactEmail)}</a></li>` : ''}${cfg.whatsappUrl ? `<li>💬 <a href="${esc(cfg.whatsappUrl)}" target="_blank" rel="noopener">WhatsApp Channel</a></li>` : ''}${cfg.telegramUrl ? `<li>📢 <a href="${esc(cfg.telegramUrl)}" target="_blank" rel="noopener">Telegram Channel</a></li>` : ''}<li>🌐 ${esc(cfg.domain)}</li></ul></div>
     </div>
-    <p class="foot-note">${esc(cfg.name)} एक सूचना पोर्टल है। हम किसी सरकारी विभाग से जुड़े नहीं हैं और नौकरी या योजना के नाम पर कोई पैसा नहीं लेते। आवेदन हमेशा आधिकारिक वेबसाइट पर ही करें।</p>
+    <p class="foot-note">${esc(cfg.name)} एक सूचना पोर्टल है। हम किसी सरकारी विभाग से जुड़े नहीं हैं और नौकरी के नाम पर कोई पैसा नहीं लेते। आवेदन हमेशा आधिकारिक वेबसाइट पर ही करें।</p>
     <p class="foot-copy">© ${new Date().getFullYear()} ${esc(cfg.name)} · ${esc(cfg.domain)}</p>
   </div>
 </footer>
-<nav class="bottom-nav" aria-label="Quick menu"><a href="/"${active === 'home' ? ' class="on"' : ''}><i>🏠</i>Home</a><a href="/cg-jobs/"${/jobs/.test(active) ? ' class="on"' : ''}><i>💼</i>Jobs</a><a href="/cg-yojana/"${/yojana/.test(active) ? ' class="on"' : ''}><i>🌾</i>Yojana</a><a href="/tools/"${active === 'tools' ? ' class="on"' : ''}><i>🛠️</i>Tools</a><a href="/search/"><i>🔍</i>Search</a></nav>
+<nav class="bottom-nav" aria-label="Quick menu"><a href="/"${active === 'home' ? ' class="on"' : ''}><i>🏠</i>Home</a><a href="/cg-jobs/"${/jobs/.test(active) ? ' class="on"' : ''}><i>💼</i>Jobs</a><a href="/question-papers/"${active === 'question-papers' ? ' class="on"' : ''}><i>📄</i>Papers</a><a href="/mock-test/"${active === 'mock-test' ? ' class="on"' : ''}><i>📝</i>Mock Test</a><a href="/tools/"${active === 'tools' ? ' class="on"' : ''}><i>🛠️</i>Tools</a></nav>
 ${cfg.supabase && cfg.supabase.url && cfg.supabase.anonKey ? `<script>window.RP_PUB=${JSON.stringify({ u: cfg.supabase.url, k: cfg.supabase.anonKey })};</script>` : ''}
 <script src="/assets/app.js?v=${JS_V}" defer></script>
 ${extraJs}
@@ -286,6 +296,7 @@ for (const file of fs.existsSync(postsDir) ? fs.readdirSync(postsDir).sort() : [
   if (meta.lastdate && !isDate(meta.lastdate)) err('lastdate की तारीख गलत है (YYYY-MM-DD) या उसे खाली छोड़ दो');
   if (!/^https:\/\/\S+$/.test(meta.source || '')) err('source में आधिकारिक https लिंक होना ज़रूरी है');
   if (!meta.summary) err('summary नहीं है');
+  if (!isDraft && /^https:\/\/(www\.)?rojgarpitara\./.test(meta.source || '')) warnings.push(`[${file}] source में अपनी ही साइट का लिंक है। आधिकारिक लिंक डालो (तब तक "Official" बटन छुपा रहेगा)।`);
   if (/\[[^\]]*\]/.test(meta.title || '') && !isDraft) err('title में अभी भी [ ] वाला टेम्पलेट टेक्स्ट बचा है');
 
   const words = countWords(body);
@@ -313,6 +324,55 @@ for (const file of fs.existsSync(postsDir) ? fs.readdirSync(postsDir).sort() : [
 posts.sort((a, b) => (b.date + b.updated).localeCompare(a.date + a.updated));
 const bySection = (id) => posts.filter((p) => p.section === id);
 
+/* ---------- load question papers / mock tests ---------- */
+// Galat paper sirf chhoda jata hai (chetavni ke saath), poori site ka build nahi rukta.
+const papers = [];
+{
+  const dir = path.join(ROOT, 'content', 'papers');
+  for (const file of fs.existsSync(dir) ? fs.readdirSync(dir).sort() : []) {
+    if (!file.endsWith('.md') || file.startsWith('_')) continue;
+    const slug = file.replace(/\.md$/, '');
+    const { meta, body } = parseFM(fs.readFileSync(path.join(dir, file), 'utf8'));
+    const draft = /^(true|yes|1)$/i.test(meta.draft || '');
+    if (draft && !DRAFTS) continue;
+    const q = RPQuiz.parse(body);
+    const type = meta.type || 'paper';
+    const bad = [];
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) bad.push('फ़ाइल का नाम गलत है');
+    if (!meta.title) bad.push('title नहीं है');
+    if (!PSEC[type]) bad.push('type: paper या mock लिखो');
+    if (!PLEVEL[meta.level]) bad.push('level: cg या central लिखो');
+    if (!isDate(meta.date)) bad.push('date गलत है');
+    if (!meta.summary) bad.push('summary नहीं है');
+    if (meta.pdf && !/^https:\/\/\S+$/.test(meta.pdf)) bad.push('pdf का लिंक https:// से शुरू हो');
+    if (meta.source && !/^https:\/\/\S+$/.test(meta.source)) bad.push('source का लिंक https:// से शुरू हो');
+    if (type === 'mock' && !q.questions.length) bad.push('mock में कोई सवाल नहीं मिला');
+    if (type === 'paper' && !q.questions.length && !meta.pdf) bad.push('सवाल या pdf लिंक, दोनों में से एक चाहिए');
+    bad.push(...q.errors.slice(0, 5));
+    if (bad.length) { warnings.push(`[papers/${file}] साइट पर नहीं जोड़ा: ${bad.join('; ')}`); continue; }
+    papers.push({
+      slug, type, draft, title: meta.title, level: meta.level, exam: meta.exam || '', year: meta.year || '',
+      date: meta.date, summary: meta.summary, pdf: meta.pdf || '', source: meta.source || '',
+      duration: Math.max(0, parseInt(meta.duration, 10) || 0), negative: Math.max(0, parseFloat(meta.negative) || 0),
+      intro: q.intro, questions: q.questions, url: `/${PSEC[type].dir}/${slug}/`,
+    });
+  }
+  papers.sort((a, b) => b.date.localeCompare(a.date));
+}
+// jis paper me sawaal hain, wo Mock Test tab me bhi aata hai
+const mocks = papers.filter((p) => p.questions.length).map((p) => (p.type === 'mock' ? p : { ...p, url: `/mock-test/${p.slug}/`, fromPaper: true }));
+const paperList = { paper: papers.filter((p) => p.type === 'paper'), mock: mocks };
+const paperCard = (p, type) => `<a class="card" href="${p.url}">
+<div class="card-top"><span class="chip chip-job">${esc(PLEVEL[p.level])}</span></div>
+<h3>${esc(p.title)}</h3>
+<p class="card-sum">${esc(p.summary)}</p>
+<div class="card-meta">${p.exam ? `<span>${esc(p.exam)}</span>` : ''}${p.year ? `<span>${esc(p.year)}</span>` : ''}${p.questions.length ? `<span>${p.questions.length} सवाल</span>` : ''}${type === 'mock' && p.duration ? `<span>${p.duration} मिनट</span>` : ''}${type === 'paper' && p.pdf ? '<span>PDF</span>' : ''}</div>
+</a>`;
+const paperBlock = (type) => {
+  const s = PSEC[type], l = paperList[type].slice(0, 4);
+  return `<section class="block"><div class="block-head"><h2>${s.icon} ${s.name}</h2><a class="more" href="/${s.dir}/">View All →</a></div>${l.length ? `<div class="cards">${l.map((p) => paperCard(p, type)).join('')}</div>` : `<div class="empty">${s.name} जल्द आ रहे हैं।</div>`}</section>`;
+};
+
 /* ---------- load student tools ---------- */
 const tools = [];
 {
@@ -335,6 +395,8 @@ const toolsBlock = () => (tools.length
   : '');
 
 /* ---------- components ---------- */
+const OWN_HOSTS = [cfg.domain, (() => { try { return new URL(SITE).hostname; } catch { return ''; } })()];
+const hasOfficial = (u) => { try { return !OWN_HOSTS.includes(new URL(u).hostname.replace(/^www\./, '')); } catch { return false; } };
 function lastBadge(p) {
   if (!p.lastdate) return '';
   const left = dayDiff(TODAY, p.lastdate);
@@ -404,13 +466,11 @@ function latestSide(exclude) {
 }
 /* ---------- pages ---------- */
 // Home
-const SEC_ICON = { 'cg-jobs': '💼', 'central-jobs': '🏛️', 'cg-yojana': '🌾', 'central-yojana': '🇮🇳' };
-const SEC_TONE = { 'cg-jobs': 'a', 'central-jobs': 'b', 'cg-yojana': 'c', 'central-yojana': 'd' };
 function buildHome() {
   const live = posts.filter((p) => !isExpired(p));
   const sorted = posts.slice().sort((a, b) => (b.updated || b.date).localeCompare(a.updated || a.date));
-  const ICON = { 'cg-jobs': '💼', 'central-jobs': '🏛️', 'cg-yojana': '🌾', 'central-yojana': '🇮🇳' };
-  const qs = SECTIONS.map((s) => [`/${s.id}/`, ICON[s.id] || '📄', s.name]).concat(tools.map((t) => [`/tools/${t.slug}/`, t.icon || '🛠️', (t.title || t.h1).replace(/\s*\(.*?\)/g, '')]));
+  const ICON = { 'cg-jobs': '💼', 'central-jobs': '🏛️' };
+  const qs = SECTIONS.map((s) => [`/${s.id}/`, ICON[s.id] || '📄', s.name]).concat(Object.values(PSEC).map((s) => [`/${s.dir}/`, s.icon, s.name])).concat(tools.map((t) => [`/tools/${t.slug}/`, t.icon || '🛠️', (t.title || t.h1).replace(/\s*\(.*?\)/g, '')]));
   const qHtml = `<nav class="qgrid" aria-label="Quick links">${qs.map(([u, i, n]) => `<a href="${u}"><span class="qi">${i}</span><span class="qn">${esc(n)}</span></a>`).join('')}</nav>`;
   const soon = live.filter((p) => p.lastdate && dayDiff(TODAY, p.lastdate) <= 10).sort((a, b) => dayDiff(TODAY, a.lastdate) - dayDiff(TODAY, b.lastdate)).slice(0, 8);
   const soonHtml = soon.length
@@ -419,14 +479,14 @@ function buildHome() {
         return `<a class="urgent" href="${p.url}"><span class="urgent-days">${left === 0 ? 'आज' : left + ' दिन'}</span><strong>${esc(p.title)}</strong><small>${esc(SEC[p.section].short)}</small></a>`;
       }).join('')}</div></section>`
     : '';
-  const tgBlock = (cfg.telegramUrl || cfg.whatsappUrl) ? `<section class="cta"><h2>📢 हमारे Channel से जुड़ें</h2><p>हर नई भर्ती और योजना का छोटा अपडेट और लिंक सबसे पहले पाएँ।</p>${joinRow()}</section>` : '';
+  const tgBlock = (cfg.telegramUrl || cfg.whatsappUrl) ? `<section class="cta"><h2>📢 हमारे Channel से जुड़ें</h2><p>हर नई भर्ती, प्रश्न पत्र और टेस्ट का छोटा अपडेट और लिंक सबसे पहले पाएँ।</p>${joinRow()}</section>` : '';
   const sec = (id, title) => { const l = bySection(id).slice(0, 5); return l.length ? ptable(l, title, `/${id}/`) : `<section class="ptable"><div class="pt-head"><h2>${title}</h2><a href="/${id}/">View All →</a></div>${emptyBox(SEC[id])}</section>`; };
   const body = `
 <section class="banner">
   <div class="banner-in">
     <h1>${esc(cfg.tagline)}</h1>
-    <p>भर्ती, पात्रता, दस्तावेज़ और आवेदन की पूरी जानकारी, आधिकारिक लिंक के साथ</p>
-    <form class="hero-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search: पटवारी, रेलवे, महतारी वंदन" aria-label="Search"><button type="submit">Search</button></form>
+    <p>भर्ती, प्रश्न पत्र, मॉक टेस्ट और आवेदन की पूरी जानकारी, आधिकारिक लिंक के साथ</p>
+    <form class="hero-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search: पटवारी, रेलवे, व्यापम" aria-label="Search"><button type="submit">Search</button></form>
   </div>
 </section>
 ${tickerHtml('home')}
@@ -439,8 +499,8 @@ ${sorted.length ? ptable(sorted.slice(0, 12), 'Latest Posts') : '<div class="emp
 ${tgBlock}
 ${sec('cg-jobs', 'CG Govt Jobs (सरकारी नौकरी)')}
 ${sec('central-jobs', 'Central Govt Jobs (केंद्र सरकार)')}
-${sec('cg-yojana', 'CG Yojana (छत्तीसगढ़ योजनाएँ)')}
-${sec('central-yojana', 'Central Yojana (केंद्रीय योजनाएँ)')}
+${paperBlock('paper')}
+${paperBlock('mock')}
 ${toolsBlock()}
 ${adSlot('bottom')}
 </div>`;
@@ -509,6 +569,7 @@ function buildPost(p) {
   const related = bySection(p.section).filter((x) => x.slug !== p.slug).slice(0, 4);
   const sourceHost = (() => { try { return new URL(p.source).hostname; } catch { return ''; } })();
 
+  const official = hasOfficial(p.source);
   const body = `
 <nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <a href="/${s.id}/">${esc(s.name)}</a> › <span>${esc(p.title)}</span></nav>
 <article class="post">
@@ -520,21 +581,21 @@ function buildPost(p) {
     <p class="post-sum">${esc(p.summary)}</p>
   </header>
   ${quickHtml}
-  <a class="btn btn-official" href="${esc(p.source)}" target="_blank" rel="noopener nofollow">Open Official Notification / Website ↗</a>
+  ${official ? `<a class="btn btn-official" href="${esc(p.source)}" target="_blank" rel="noopener nofollow">Open Official Notification / Website ↗</a>` : ''}
   ${adSlot('top')}
   ${tocHtml}
   <div class="content">
 ${html}
   </div>
   <section class="implinks"><h2>Important Links (महत्वपूर्ण लिंक)</h2><ul>
-    <li><strong>Official Notification / Website:</strong> <a href="${esc(p.source)}" target="_blank" rel="noopener nofollow">Click Here</a></li>
+    ${official ? `<li><strong>Official Notification / Website:</strong> <a href="${esc(p.source)}" target="_blank" rel="noopener nofollow">Click Here</a></li>` : ''}
     ${cfg.whatsappUrl ? `<li><strong>WhatsApp Channel:</strong> <a href="${esc(cfg.whatsappUrl)}" target="_blank" rel="noopener">Join Now</a></li>` : ''}
     ${cfg.telegramUrl ? `<li><strong>Telegram Channel:</strong> <a href="${esc(cfg.telegramUrl)}" target="_blank" rel="noopener">Join Now</a></li>` : ''}
     <li><strong>${esc(s.name)}:</strong> <a href="/${s.id}/">View All Posts</a></li>
   </ul></section>
   <aside class="srcbox">
     <strong>स्रोत और सूचना</strong>
-    <p>यह जानकारी आधिकारिक स्रोत (<a href="${esc(p.source)}" target="_blank" rel="noopener nofollow">${esc(sourceHost || 'आधिकारिक लिंक')}</a>) के आधार पर सरल भाषा में लिखी गई है। आवेदन से पहले पात्रता, तारीख और शुल्क आधिकारिक नोटिफिकेशन में दोबारा ज़रूर जाँच लें। ${esc(cfg.name)} कोई सरकारी वेबसाइट नहीं है और इसके नाम पर कोई शुल्क नहीं लिया जाता।</p>
+    <p>यह जानकारी ${official ? `आधिकारिक स्रोत (<a href="${esc(p.source)}" target="_blank" rel="noopener nofollow">${esc(sourceHost || 'आधिकारिक लिंक')}</a>)` : 'विभागीय विज्ञापन'} के आधार पर सरल भाषा में लिखी गई है। आवेदन से पहले पात्रता, तारीख और शुल्क आधिकारिक नोटिफिकेशन में दोबारा ज़रूर जाँच लें। ${esc(cfg.name)} कोई सरकारी वेबसाइट नहीं है और इसके नाम पर कोई शुल्क नहीं लिया जाता।</p>
     <p>कोई गलती दिखे तो <a href="/contact/">हमें बताएँ</a>।</p>
   </aside>
   <div class="share">
@@ -542,7 +603,7 @@ ${html}
     <a class="btn btn-sm btn-wa" href="https://wa.me/?text=${shareText}" target="_blank" rel="noopener">WhatsApp</a>
     <a class="btn btn-sm btn-tgs" href="https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(p.title)}" target="_blank" rel="noopener">Telegram</a>
   </div>
-  ${(cfg.telegramUrl || cfg.whatsappUrl) ? `<div class="cta cta-sm"><p>नई भर्ती और योजना की सूचना सबसे पहले पाएँ।</p>${joinRow()}</div>` : ''}
+  ${(cfg.telegramUrl || cfg.whatsappUrl) ? `<div class="cta cta-sm"><p>नई भर्ती और टेस्ट की सूचना सबसे पहले पाएँ।</p>${joinRow()}</div>` : ''}
   ${adSlot('bottom')}
 </article>
 ${related.length ? `${ptable(related, 'Related Posts: ' + esc(s.name))}` : ''}
@@ -610,6 +671,63 @@ ${t.body}
   }
 }
 
+// Question papers + mock tests
+const multiline = (t) => t.split('\n').map(inline).join('<br>');
+function buildPapers() {
+  for (const [type, s] of Object.entries(PSEC)) {
+    const list = paperList[type];
+    const groups = Object.entries(PLEVEL).map(([lv, name]) => {
+      const l = list.filter((p) => p.level === lv);
+      return `<section class="block"><div class="block-head"><h2>${name}</h2></div>${l.length ? `<div class="cards">${l.map((p) => paperCard(p, type)).join('')}</div>` : '<div class="empty">जल्द आ रहे हैं।</div>'}</section>`;
+    }).join('');
+    writeOut(`${s.dir}/index.html`, layout({
+      title: s.h1, desc: s.intro, p: `/${s.dir}/`, active: s.dir,
+      body: `<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <span>${s.name}</span></nav>
+<header class="page-head"><h1>${s.h1}</h1><p>${s.intro}</p></header>
+${adSlot('top')}${groups}${adSlot('bottom')}`,
+    }));
+    for (const p of list) {
+      const official = p.source && hasOfficial(p.source);
+      const introHtml = p.intro ? `<div class="content">${renderMarkdown(p.intro).parts.map((x) => x.html).join('\n')}</div>` : '';
+      let main;
+      if (type === 'paper') {
+        const qs = p.questions.map((q, i) => `<div class="qq"><p class="qt"><b>Q${i + 1}.</b> ${multiline(q.q)}</p><ol class="qlist" type="A">${q.o.map((o) => `<li>${inline(o)}</li>`).join('')}</ol><details><summary>उत्तर देखें</summary><p><strong>सही उत्तर: ${'ABCDE'[q.a]}) ${inline(q.o[q.a])}</strong></p>${q.e ? `<p>${inline(q.e)}</p>` : ''}</details></div>`).join('');
+        main = `${p.pdf ? `<a class="btn btn-official" href="${esc(p.pdf)}" target="_blank" rel="noopener nofollow">📥 PDF Download / देखें</a>` : ''}
+${p.questions.length ? `<a class="btn btn-official" href="/mock-test/${p.slug}/">📝 इसी पेपर का Mock Test दो</a>` : ''}
+${introHtml}${qs}`;
+      } else {
+        const qs = p.questions.map((q, i) => `<fieldset class="qq" data-a="${q.a}"><p class="qt"><b>Q${i + 1}.</b> ${multiline(q.q)}</p>${q.o.map((o, j) => `<label class="qo"><input type="radio" name="q${i}" value="${j}"> <span>${'ABCDE'[j]}) ${inline(o)}</span></label>`).join('')}${q.e ? `<p class="qexp" hidden>💡 ${inline(q.e)}</p>` : ''}</fieldset>`).join('');
+        main = `${introHtml}
+<dl class="quick"><div><dt>कुल सवाल</dt><dd>${p.questions.length}</dd></div><div><dt>समय</dt><dd>${p.duration ? p.duration + ' मिनट' : 'कोई सीमा नहीं'}</dd></div><div><dt>Negative Marking</dt><dd>${p.negative || 'नहीं'}</dd></div></dl>
+<form id="quiz" data-min="${p.duration}" data-neg="${p.negative}">
+<button id="q-start" class="btn btn-official" type="button" hidden>▶ Test शुरू करो</button>
+<noscript><p>Mock Test के लिए JavaScript चालू करें।</p></noscript>
+<div id="q-area" hidden><div id="q-timer" class="qtimer" hidden></div>${qs}
+<div id="q-result" class="qresult" hidden></div>
+<button id="q-submit" class="btn btn-official" type="submit">✅ Submit करो</button>
+<button id="q-again" class="btn btn-official" type="button" hidden>🔁 दोबारा दो</button></div>
+</form>`;
+      }
+      const url = SITE + p.url;
+      writeOut(`${s.dir}/${p.slug}/index.html`, layout({
+        title: type === 'mock' && p.fromPaper ? `${p.title} - Mock Test` : p.title,
+        desc: p.summary, p: p.url, active: s.dir, type: 'article', noindex: p.draft || !!p.fromPaper,
+        extraJs: type === 'mock' ? `<script src="/assets/quiz.js?v=${QUIZ_V}" defer></script>` : '',
+        body: `<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <a href="/${s.dir}/">${s.name}</a> › <span>${esc(p.title)}</span></nav>
+<article class="post">
+<header><div class="post-tags"><span class="chip chip-job">${esc(PLEVEL[p.level])}</span></div><h1>${esc(p.title)}</h1><p class="post-sum">${esc(p.summary)}</p></header>
+${joinRow()}
+${adSlot('top')}
+${main}
+${official ? `<p><a href="${esc(p.source)}" target="_blank" rel="noopener nofollow">आधिकारिक स्रोत ↗</a></p>` : ''}
+<div class="share"><span>Share:</span><a class="btn btn-sm btn-wa" href="https://wa.me/?text=${encodeURIComponent(p.title + ' - ' + url)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn btn-sm btn-tgs" href="https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(p.title)}" target="_blank" rel="noopener">Telegram</a></div>
+${adSlot('bottom')}
+</article>`,
+      }));
+    }
+  }
+}
+
 // Static pages (about, privacy ...)
 const staticPages = [];
 function buildStaticPages() {
@@ -634,11 +752,11 @@ function buildSearch() {
   const body = `
 <nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <span>Search</span></nav>
 <header class="page-head"><h1>Search</h1></header>
-<form class="hero-search" action="/search/" method="get" role="search"><input id="q" type="search" name="q" placeholder="भर्ती या योजना का नाम लिखें" aria-label="Search" autofocus><button type="submit">Search</button></form>
+<form class="hero-search" action="/search/" method="get" role="search"><input id="q" type="search" name="q" placeholder="भर्ती, परीक्षा या पेपर का नाम लिखें" aria-label="Search" autofocus><button type="submit">Search</button></form>
 <p id="search-status" class="muted"></p>
 <div id="results" class="cards"></div>
 <noscript><p>खोज के लिए JavaScript चालू करें, या ऊपर के मेन्यू से सेक्शन खोलें।</p></noscript>`;
-  writeOut('search/index.html', layout({ title: 'Search', desc: `${cfg.name} पर भर्ती और योजना खोजें।`, p: '/search/', body, noindex: true }));
+  writeOut('search/index.html', layout({ title: 'Search', desc: `${cfg.name} पर भर्ती, प्रश्न पत्र और मॉक टेस्ट खोजें।`, p: '/search/', body, noindex: true }));
 }
 
 function build404() {
@@ -652,6 +770,8 @@ function buildFeeds() {
     { loc: '/', lastmod: posts[0] ? posts[0].updated : TODAY },
     ...SECTIONS.map((s) => ({ loc: `/${s.id}/`, lastmod: (bySection(s.id)[0] || {}).updated || TODAY })),
     ...posts.filter((p) => !p.draft).map((p) => ({ loc: p.url, lastmod: p.updated })),
+    ...Object.values(PSEC).map((x) => ({ loc: `/${x.dir}/`, lastmod: (papers[0] || {}).date || TODAY })),
+    ...papers.filter((p) => !p.draft).map((p) => ({ loc: p.url, lastmod: p.date })),
     ...(tools.length ? [{ loc: '/tools/', lastmod: TODAY }, ...tools.map((t) => ({ loc: t.url, lastmod: TODAY }))] : []),
     ...staticPages.map((u) => ({ loc: u, lastmod: TODAY })),
   ];
@@ -662,10 +782,17 @@ function buildFeeds() {
   const pub = posts.filter((p) => !p.draft);
   writeOut('search-index.json', JSON.stringify([
     ...pub.map((p) => ({ t: p.title, u: p.url, s: SEC[p.section].short, k: SEC[p.section].kind, d: p.updated, x: [p.org, p.summary, p.benefit].filter(Boolean).join(' ') })),
+    ...papers.filter((p) => !p.draft).map((p) => ({ t: p.title, u: p.url, s: PSEC[p.type].name, k: 'job', d: p.date, x: [p.exam, p.year, p.summary].filter(Boolean).join(' ') })),
     ...tools.map((t) => ({ t: t.title, u: t.url, s: 'Tool', k: 'tool', d: TODAY, x: t.blurb })),
   ]));
   // used by the admin page and by the Telegram function's "is it live?" check
+  const paperFeed = [...paperList.paper, ...paperList.mock].filter((p) => !p.draft).map((p) => {
+    const kind = p.url.startsWith('/mock-test/') ? 'mock' : 'paper';
+    return { key: `${kind}:${p.slug}`, slug: p.slug, kind, title: p.title, sectionName: PSEC[kind].name, url: p.url, date: p.date, exam: p.exam, year: p.year, questions: p.questions.length, duration: p.duration };
+  });
   writeOut('posts.json', JSON.stringify(pub.map((p) => ({
+    key: p.slug,
+    kind: 'job',
     slug: p.slug,
     title: p.title,
     section: p.section,
@@ -677,12 +804,19 @@ function buildFeeds() {
     vacancies: p.vacancies || '',
     benefit: p.benefit || '',
     summary: p.summary || ''
-  }))));
+  })).concat(paperFeed)));
 }
 
 function buildAdmin() {
   copyDir(path.join(ROOT, 'admin'), path.join(OUT, 'admin'));
+  fs.copyFileSync(path.join(ROOT, 'content', '_templates', 'question-paper-template.md'), path.join(OUT, 'admin', 'question-paper-template.md'));
+  // admin.js ka version, taaki update ke baad phone purana cache na chalaye
+  const av = hashFile(path.join(ROOT, 'admin', 'admin.js'));
+  const ah = path.join(OUT, 'admin', 'index.html');
+  fs.writeFileSync(ah, fs.readFileSync(ah, 'utf8').replace('/admin/admin.js', `/admin/admin.js?v=${av}`).replace('/assets/style.css', `/assets/style.css?v=${CSS_V}`));
   const conf = { supabaseUrl: cfg.supabase.url, supabaseAnonKey: cfg.supabase.anonKey, siteUrl: SITE };
+  conf.telegramUrl = cfg.telegramUrl || '';
+  conf.whatsappUrl = cfg.whatsappUrl || '';
   conf.sections = SECTIONS.map((s) => ({ id: s.id, name: s.name, kind: s.kind }));
   if (PREVIEW) conf.demo = true; // preview build only: fake login + fake Telegram button
   writeOut('admin/config.js', `window.RP_CONFIG=${JSON.stringify(conf)};\n`);
@@ -698,6 +832,7 @@ if (!errors.length) {
   buildHome();
   SECTIONS.forEach(buildSection);
   posts.forEach(buildPost);
+  buildPapers();
   buildTools();
   buildStaticPages();
   buildSearch();

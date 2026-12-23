@@ -16,20 +16,19 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const SITE_URL = (Deno.env.get("SITE_URL") ?? "").replace(/\/$/, "");
 const ADMIN_EMAIL = (Deno.env.get("ADMIN_EMAIL") ?? "").trim().toLowerCase();
 const GH_TOKEN = Deno.env.get("GITHUB_TOKEN") ?? "";
 const GH_REPO = (Deno.env.get("GITHUB_REPO") ?? "").trim();
 const GH_BRANCH = (Deno.env.get("GITHUB_BRANCH") ?? "main").trim();
 
-const SECTIONS = ["cg-jobs", "central-jobs", "cg-yojana", "central-yojana"];
+const SECTIONS = ["cg-jobs", "central-jobs"];
 const MAX_BYTES = 100_000;
+const MAX_PAPER_BYTES = 400_000;
 
 const cors = {
-  "Access-Control-Allow-Origin": SITE_URL || "*",
+  "Access-Control-Allow-Origin": "*", // suraksha login token se hai; domain badalne par CORS na atke
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Vary": "Origin",
 };
 const reply = (status: number, ok: boolean, message: string, extra: Record<string, unknown> = {}) =>
   new Response(JSON.stringify({ ok, message, ...extra }), {
@@ -68,9 +67,26 @@ function validate(slug: string, content: string): string[] {
   if (meta.lastdate && !isDate(meta.lastdate)) errs.push("lastdate की तारीख गलत है (YYYY-MM-DD) या उसे खाली छोड़ो।");
   if (!/^https:\/\/\S+$/.test(meta.source ?? "")) errs.push("source में आधिकारिक https लिंक होना ज़रूरी है।");
   if (!meta.summary) errs.push("summary नहीं है।");
+  if (/^https:\/\/(www\.)?rojgarpitara\./.test(meta.source ?? "")) errs.push("source में विभाग का आधिकारिक लिंक डालो, अपनी साइट का नहीं।");
   if (!draft && /\[[^\]]*\]/.test(meta.title ?? "")) errs.push("title में [ ] वाला टेम्पलेट टेक्स्ट बचा है।");
   return errs;
 }
+
+// Paper/mock: sawaalon ki poori jaanch admin page aur build.js karte hain.
+function validatePaper(slug: string, content: string): string[] {
+  const errs: string[] = [];
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) errs.push("फ़ाइल का नाम सिर्फ़ अंग्रेज़ी छोटे अक्षर, अंक और - में होना चाहिए।");
+  const meta = parseFrontMatter(content);
+  if (!meta) return [...errs, "ऊपर --- वाला front matter नहीं मिला।"];
+  if (!meta.title) errs.push("title नहीं है।");
+  if (!["paper", "mock"].includes(meta.type || "paper")) errs.push("type: paper या mock लिखो।");
+  if (!["cg", "central"].includes(meta.level ?? "")) errs.push("level: cg या central लिखो।");
+  if (!isDate(meta.date ?? "")) errs.push("date गलत है (YYYY-MM-DD)।");
+  if (!meta.summary) errs.push("summary नहीं है।");
+  return errs;
+}
+
+const fromBase64 = (s: string) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), (c) => c.charCodeAt(0)));
 
 const toBase64 = (s: string) => {
   const bytes = new TextEncoder().encode(s);
@@ -95,7 +111,8 @@ Deno.serve(async (req) => {
     return reply(403, false, "यह काम सिर्फ़ एडमिन कर सकता है।");
   }
 
-  let slug = "", content = "", overwrite = false, action = "save", hide = false;
+  let slug = "", content = "", overwrite = false, action = "save", hide = false, type = "post";
+  let telegramUrl = "", whatsappUrl = "";
   try {
     const b = await req.json();
     action = String(b?.action ?? "save");
@@ -103,6 +120,9 @@ Deno.serve(async (req) => {
     content = String(b?.content ?? "");
     overwrite = b?.overwrite === true;
     hide = b?.hide === true;
+    type = b?.type === "paper" ? "paper" : "post";
+    telegramUrl = String(b?.telegramUrl ?? "").trim();
+    whatsappUrl = String(b?.whatsappUrl ?? "").trim();
   } catch {
     return reply(400, false, "अनुरोध सही नहीं है।");
   }
@@ -114,10 +134,38 @@ Deno.serve(async (req) => {
     "User-Agent": "rojgarpitara-admin",
   };
 
+  const dir = type === "paper" ? "content/papers" : "content/posts";
+
+  // ---- Channel links: site.config.json me ----
+  if (action === "get-settings" || action === "save-settings") {
+    const fileUrl = `https://api.github.com/repos/${GH_REPO}/contents/site.config.json`;
+    try {
+      const g = await fetch(`${fileUrl}?ref=${encodeURIComponent(GH_BRANCH)}`, { headers: ghHeaders });
+      if (!g.ok) return reply(502, false, `site.config.json नहीं मिली (${g.status})।`);
+      const file = await g.json();
+      const cfg = JSON.parse(fromBase64(String(file.content)));
+      if (action === "get-settings") return reply(200, true, "ok", { telegramUrl: cfg.telegramUrl ?? "", whatsappUrl: cfg.whatsappUrl ?? "" });
+      if (telegramUrl && !/^https:\/\/(t\.me|telegram\.me)\/\S+$/.test(telegramUrl)) return reply(400, false, "Telegram लिंक https://t.me/... जैसा होना चाहिए।");
+      if (whatsappUrl && !/^https:\/\/((www\.)?whatsapp\.com\/channel|chat\.whatsapp\.com|wa\.me)\/\S+$/.test(whatsappUrl)) return reply(400, false, "WhatsApp लिंक https://whatsapp.com/channel/... या https://chat.whatsapp.com/... जैसा होना चाहिए।");
+      cfg.telegramUrl = telegramUrl;
+      cfg.whatsappUrl = whatsappUrl;
+      const p = await fetch(fileUrl, {
+        method: "PUT",
+        headers: { ...ghHeaders, "Content-Type": "application/json" },
+        body: JSON.stringify({ message: "Update channel links", content: toBase64(JSON.stringify(cfg, null, 2) + "\n"), sha: file.sha, branch: GH_BRANCH }),
+      });
+      if (!p.ok) return reply(502, false, `लिंक save नहीं हुए (${p.status})।`);
+      return reply(200, true, "लिंक save हो गए ✅ 1-2 मिनट में साइट पर दिखेंगे।");
+    } catch {
+      return reply(502, false, "GitHub तक पहुँच नहीं हो पाई।");
+    }
+  }
+
   // ---- Post sambhalna: list / hide / show / delete ----
   if (action === "list") {
     try {
-      const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/content/posts?ref=${encodeURIComponent(GH_BRANCH)}`, { headers: ghHeaders });
+      const r = await fetch(`https://api.github.com/repos/${GH_REPO}/contents/${dir}?ref=${encodeURIComponent(GH_BRANCH)}`, { headers: ghHeaders });
+      if (r.status === 404) return reply(200, true, "ok", { slugs: [] });
       if (!r.ok) return reply(502, false, `GitHub से सूची नहीं मिली (${r.status})।`);
       const files = (await r.json()) as { name: string }[];
       return reply(200, true, "ok", { slugs: files.filter((f) => f.name.endsWith(".md")).map((f) => f.name.slice(0, -3)) });
@@ -127,7 +175,7 @@ Deno.serve(async (req) => {
   }
   if (action === "hide" || action === "delete") {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return reply(400, false, "slug सही नहीं है।");
-    const fileUrl = `https://api.github.com/repos/${GH_REPO}/contents/content/posts/${slug}.md`;
+    const fileUrl = `https://api.github.com/repos/${GH_REPO}/contents/${dir}/${slug}.md`;
     try {
       const g = await fetch(`${fileUrl}?ref=${encodeURIComponent(GH_BRANCH)}`, { headers: ghHeaders });
       if (g.status === 404) return reply(404, false, "यह पोस्ट GitHub में नहीं मिली।");
@@ -161,14 +209,14 @@ Deno.serve(async (req) => {
     }
   }
   if (action !== "save") return reply(400, false, "अनजान action।");
-  if (new TextEncoder().encode(content).length > MAX_BYTES) return reply(400, false, "पोस्ट बहुत बड़ी है (100 KB से ज़्यादा)।");
+  if (new TextEncoder().encode(content).length > (type === "paper" ? MAX_PAPER_BYTES : MAX_BYTES)) return reply(400, false, "फ़ाइल बहुत बड़ी है।");
 
   // 2) Validate
-  const problems = validate(slug, content);
+  const problems = type === "paper" ? validatePaper(slug, content) : validate(slug, content);
   if (problems.length) return reply(400, false, "पोस्ट में गलती है:\n- " + problems.join("\n- "));
 
   // 3) Commit to GitHub
-  const path = `content/posts/${slug}.md`;
+  const path = `${dir}/${slug}.md`;
   const url = `https://api.github.com/repos/${GH_REPO}/contents/${path}`;
   const headers = {
     Authorization: `Bearer ${GH_TOKEN}`,

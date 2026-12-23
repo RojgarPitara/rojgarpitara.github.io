@@ -1,3 +1,25 @@
+# RojgarPitara: नया अपडेट (Question Paper, Mock Test, Links)
+
+## अपलोड के बाद ये 3 काम ज़रूरी हैं
+1. **Supabase → Edge Functions** में `telegram-post` और `publish-post` दोनों का नया code paste करके **दोबारा Deploy** करो (Verify JWT = OFF)। इसके बिना नए बटन काम नहीं करेंगे।
+2. **`.github/workflows/deploy.yml`** को GitHub पर हाथ से बदलो ("Unzip to Root" `.github` फ़ोल्डर को छोड़ देता है)।
+3. Zip अपलोड करने से `site.config.json` बदल जाती है। अगर GitHub वाली फ़ाइल में कुछ अलग भरा था, तो Admin → Links से दोबारा भर लो।
+
+## Question Paper / Mock Test कैसे डालें
+Admin → **Paper/Test** → `.md` फ़ाइल चुनो → हरा ✅ आए तो **Save & Publish**।
+- `type: paper` + सवाल = Question Papers में दिखेगा **और** Mock Test भी अपने-आप बनेगा।
+- `type: paper` + सिर्फ़ `pdf:` लिंक = सिर्फ़ PDF वाला पेपर।
+- `type: mock` = सिर्फ़ Mock Test में।
+- नमूना: `content/_templates/question-paper-template.md`। AI वाला prompt: `PROMPT_FOR_AI.md`।
+
+## Channel के लिंक
+Admin → **Links**। ये सिर्फ़ website के Join बटन बदलता है। बॉट किस चैनल में पोस्ट करेगा, वो Supabase Secret `TELEGRAM_CHAT_ID` से तय होता है।
+
+## Auto Telegram
+Save करते समय "Live होते ही Telegram पर भी भेजो" टिक रहे तो पेज 2-3 मिनट खुला रखो। पेज बंद हो गया तो Telegram टैब से भेज दो।
+
+---
+
 # RojgarPitara.in: setup aur roz ka kaam
 
 Ye ek **static website** hai (GitHub Pages par free). Posts `.md` files me likhte ho, site apne aap ban jaati hai.
@@ -7,7 +29,7 @@ Scanner nahi hai. Telegram par post sirf admin page ke **button** se jaati hai, 
 content/posts/        <- aapki posts (.md)
 content/pages/        <- About, Contact, Privacy, Disclaimer, Terms
 content/tools/        <- Student tools ke pages
-content/_templates/   <- job aur yojana post ke namune
+content/_templates/   <- job post aur question paper ke namune
 PROMPT_FOR_AI.md      <- PDF ke saath AI ko dene wala prompt
 site.config.json      <- site ka naam, email, Telegram link, AdSense, Supabase
 build.js              <- site banata hai (sirf Node.js chahiye, kuch install nahi)
@@ -51,7 +73,7 @@ supabase/             <- schema.sql + telegram-post function
 
 1. Official PDF download karo. `PROMPT_FOR_AI.md` ka prompt + PDF AI ko do.
 2. AI jo `.md` file de, use `content/posts/` me save karo. Naam English chhote akshar me: `cg-vyapam-patwari-2026.md`.
-3. Upar `section:` me inme se ek rakho: `cg-jobs`, `central-jobs`, `cg-yojana`, `central-yojana`.
+3. Upar `section:` me inme se ek rakho: `cg-jobs`, `central-jobs`.
 4. **PDF se tarikh, pad, shulk khud ek baar match karo**, phir GitHub par upload/commit karo.
 5. 1-2 minute baad post live. Fir admin page se Telegram par bhejo.
 

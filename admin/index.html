@@ -30,9 +30,11 @@
 
       <nav class="atabs" aria-label="Admin मेन्यू">
         <button id="tab-new" class="atab on" type="button"><i>✍️</i><span>New Post</span></button>
+        <button id="tab-qp" class="atab" type="button"><i>📝</i><span>Paper/Test</span></button>
         <button id="tab-tg" class="atab" type="button"><i>📣</i><span>Telegram</span></button>
         <button id="tab-mg" class="atab" type="button"><i>🗂️</i><span>Manage</span></button>
         <button id="tab-st" class="atab" type="button"><i>📊</i><span>Visitors</span></button>
+        <button id="tab-ln" class="atab" type="button"><i>🔗</i><span>Links</span></button>
       </nav>
 
       <div id="panel-new">
@@ -90,12 +92,46 @@
               <div class="pv-row"><span class="pv-d" id="pv-d">—</span><span class="pv-t" id="pv-t">शीर्षक यहाँ दिखेगा</span><span class="pv-v">View</span></div>
             </div>
             <div id="chk" class="chk" aria-live="polite"></div>
+            <label class="chk-l"><input id="f-tg" type="checkbox" checked> Live होते ही Telegram पर भी भेजो</label>
           </section>
 
           <div class="savebar">
             <button id="save" class="btn" type="submit">💾 Save &amp; Publish</button>
             <button id="clearform" class="btn btn-ghost" type="button">🧹 Clear</button>
           </div>
+        </form>
+      </div>
+
+      <div id="panel-qp" hidden>
+        <form id="qpform" class="afrm" autocomplete="off">
+          <section class="tool-box fs">
+            <h2><b>1</b> .md फ़ाइल चुनो</h2>
+            <p class="muted">Question paper या mock test, दोनों इसी से। <a href="/admin/question-paper-template.md" download>⬇ नमूना फ़ाइल</a></p>
+            <input id="qp-file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain">
+            <label for="qp-md">या पूरा टेक्स्ट यहाँ paste करो</label>
+            <textarea id="qp-md" rows="14" spellcheck="false"></textarea>
+            <div id="qp-chk" class="chk" aria-live="polite"></div>
+          </section>
+          <section class="tool-box fs">
+            <h2><b>2</b> प्रकाशन</h2>
+            <label for="qp-slug">फ़ाइल का नाम <small class="muted">(अंग्रेज़ी)</small></label>
+            <input id="qp-slug" type="text" placeholder="जैसे cg-patwari-paper-2024" autocapitalize="none" spellcheck="false">
+            <label class="chk-l"><input id="qp-over" type="checkbox"> पुरानी फ़ाइल बदलनी है (इसी नाम की)</label>
+            <label class="chk-l"><input id="qp-tg" type="checkbox" checked> Live होते ही Telegram पर भी भेजो</label>
+          </section>
+          <div class="savebar"><button id="qp-save" class="btn" type="submit">💾 Save &amp; Publish</button></div>
+        </form>
+      </div>
+
+      <div id="panel-ln" hidden>
+        <h1 class="ah">🔗 Channel के लिंक</h1>
+        <p class="muted ap">ये लिंक website के "Join" बटनों में दिखते हैं। खाली छोड़ोगे तो बटन छुप जाएगा। बदलाव 1-2 मिनट में दिखता है।</p>
+        <form id="lnform" class="tool-box">
+          <label for="ln-tg">Telegram Channel लिंक</label>
+          <input id="ln-tg" type="url" placeholder="https://t.me/rojgar_pitara">
+          <label for="ln-wa">WhatsApp Channel / Group लिंक</label>
+          <input id="ln-wa" type="url" placeholder="https://whatsapp.com/channel/...">
+          <button id="ln-save" class="btn" type="submit">💾 लिंक Save करो</button>
         </form>
       </div>
 
@@ -129,6 +165,7 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/assets/quiz-parse.js"></script>
 <script src="/admin/config.js"></script>
 <script src="/admin/admin.js"></script>
 </body>

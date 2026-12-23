@@ -16,10 +16,8 @@
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var demoSent = { 'demo-already-sent': 'sent' };
   var demoPosts = [
-    { slug: 'demo-new-job', title: 'डेमो पोस्ट: CG भर्ती 2026 (नकली, सिर्फ़ दिखाने के लिए)', sectionName: 'CG जॉब्स', url: '../cg-jobs/sample-cg-job/index.html' },
-    { slug: 'demo-new-yojana', title: 'डेमो पोस्ट: CG योजना 2026 (नकली, सिर्फ़ दिखाने के लिए)', sectionName: 'CG योजना', url: '../cg-yojana/sample-cg-yojana/index.html' },
-    { slug: 'demo-not-live', title: 'डेमो पोस्ट: अभी deploy हो रही पोस्ट (इसे दबाकर "लाइव नहीं" वाला संदेश देखो)', sectionName: 'Central जॉब्स', url: '../central-jobs/index.html' },
-    { slug: 'demo-already-sent', title: 'डेमो पोस्ट: पहले भेजी जा चुकी पोस्ट', sectionName: 'Central योजना', url: '../central-yojana/index.html' }
+    { slug: 'demo-new-job', key: 'demo-new-job', kind: 'job', title: 'डेमो पोस्ट: CG भर्ती (नकली)', sectionName: 'CG Jobs', url: '../cg-jobs/index.html' },
+    { slug: 'demo-already-sent', key: 'demo-already-sent', kind: 'job', title: 'डेमो पोस्ट: पहले भेजी जा चुकी', sectionName: 'Central Jobs', url: '../central-jobs/index.html' }
   ];
 
   var demoStats = (function () {
@@ -33,12 +31,12 @@
       top: [
         { path: '/', views: 1200, visitors: 900 },
         { path: '/cg-jobs/sample-cg-job/', views: 640, visitors: 410 },
-        { path: '/cg-yojana/sample-cg-yojana/', views: 380, visitors: 260 },
+        { path: '/mock-test/', views: 380, visitors: 260 },
         { path: '/tools/photo-resize/', views: 210, visitors: 150 }
       ] };
   })();
 
-  var demoViews = { 'demo-new-job': 410, 'demo-new-yojana': 260 };
+  var demoViews = { 'demo-new-job': 410, 'demo-already-sent': 260 };
 
   var sb;
   if (DEMO) {
@@ -88,11 +86,12 @@
       (q.data || []).forEach(function (x) { sent[x.slug] = x.status; });
 
       if (!posts.length) { list.innerHTML = '<p class="muted">अभी कोई पोस्ट प्रकाशित नहीं है।</p>'; return; }
-      list.innerHTML = posts.slice(0, 60).map(function (p) {
-        var done = sent[p.slug] === 'sent';
-        return '<div class="admin-row" data-state="' + (done ? 'done' : 'todo') + '" data-slug="' + esc(p.slug) + '">' +
+      list.innerHTML = posts.slice(0, 100).map(function (p) {
+        var key = p.key || p.slug;
+        var done = sent[key] === 'sent';
+        return '<div class="admin-row" data-state="' + (done ? 'done' : 'todo') + '" data-slug="' + esc(key) + '">' +
           '<div class="t"><strong>' + esc(p.title) + '</strong><small>' + esc(p.sectionName) + (views[p.url] != null ? ' · 👁 ' + fmt(views[p.url]) + ' लोग' : (DEMO && demoViews[p.slug] ? ' · 👁 ' + demoViews[p.slug] + ' लोग' : '')) + ' · <a href="' + esc(p.url) + '" target="_blank" rel="noopener">पोस्ट खोलें</a></small></div>' +
-          (done ? '<span class="sent">✅ Sent</span>' : '<button class="btn" data-send="' + esc(p.slug) + '">Send to Telegram</button>') +
+          (done ? '<span class="sent">✅ Sent</span>' : '<button class="btn" data-send="' + esc(key) + '">Send to Telegram</button>') +
           '</div>';
       }).join('');
       applyTgFilter();
@@ -128,34 +127,52 @@
   });
   $('tg-refresh').addEventListener('click', function () { say(''); loadList(); });
 
-  async function sendPost(slug, btn) {
-    if (!DEMO && !confirm('यह पोस्ट Telegram चैनल पर भेजें?\n\n' + slug)) return;
+  async function getToken() {
+    var cur = await sb.auth.getSession();
+    var token = cur.data.session && cur.data.session.access_token;
+    if (!token) throw new Error('लॉगिन की अवधि खत्म हो गई, दोबारा लॉगिन करो।');
+    return token;
+  }
+  async function callTelegram(key) {
+    var res = await fetch(C.supabaseUrl + '/functions/v1/telegram-post', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (await getToken()), apikey: C.supabaseAnonKey },
+      body: JSON.stringify({ slug: key })
+    });
+    var data = await res.json().catch(function () { return {}; });
+    return { ok: res.ok && !!data.ok, status: res.status, message: data.message || ('गड़बड़ी (' + res.status + ')') };
+  }
+  async function sendPost(key, btn) {
+    if (!DEMO && !confirm('यह पोस्ट Telegram चैनल पर भेजें?\n\n' + key)) return;
     btn.disabled = true;
     btn.textContent = 'Checking…';
     say('वेबसाइट पर पोस्ट लाइव है या नहीं, जाँच रहा हूँ…', 'info');
     try {
-      if (DEMO) {
-        await sleep(700);
-        if (slug === 'demo-not-live') say('यह पोस्ट अभी वेबसाइट पर लाइव नहीं हुई। 1-2 मिनट रुककर दोबारा बटन दबाओ (GitHub को डिप्लॉय करने में समय लगता है)।', 'info');
-        else { demoSent[slug] = 'sent'; say('Telegram पर भेज दिया ✅ (डेमो: असल में चैनल पर छोटा संदेश + पोस्ट का लिंक जाता)', 'ok'); }
-        loadList();
-        return;
+      if (DEMO) { await sleep(500); demoSent[key] = 'sent'; say('Telegram पर भेज दिया ✅ (डेमो)', 'ok'); }
+      else {
+        var r = await callTelegram(key);
+        say(r.message, r.ok ? 'ok' : r.status === 409 ? 'info' : 'err');
       }
-      var cur = await sb.auth.getSession();
-      var token = cur.data.session && cur.data.session.access_token;
-      if (!token) throw new Error('लॉगिन की अवधि खत्म हो गई, दोबारा लॉगिन करो।');
-      var res = await fetch(C.supabaseUrl + '/functions/v1/telegram-post', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, apikey: C.supabaseAnonKey },
-        body: JSON.stringify({ slug: slug })
-      });
-      var data = await res.json().catch(function () { return {}; });
-      if (res.ok && data.ok) say(data.message || 'Telegram पर भेज दिया।', 'ok');
-      else say(data.message || ('गड़बड़ी (' + res.status + ')'), res.status === 409 ? 'info' : 'err');
     } catch (e) {
       say(e.message || 'नेटवर्क की दिक्कत। दोबारा कोशिश करो।', 'err');
     }
     loadList();
+  }
+  // Save ke baad: site par live hone ka intezaar, phir apne-aap Telegram.
+  async function autoSend(key) {
+    var later = ' "📣 Telegram" टैब से बाद में भेज सकते हो।';
+    for (var i = 0; i < 24; i++) {
+      say('Save हो गई ✅ साइट बन रही है, live होते ही Telegram पर जाएगी। यह पेज 2-3 मिनट खुला रखो…', 'info');
+      await sleep(15000);
+      try {
+        var list = await (await fetch('/posts.json?t=' + Date.now(), { cache: 'no-store' })).json();
+        if (!list.some(function (p) { return (p.key || p.slug) === key; })) continue;
+        var r = await callTelegram(key);
+        if (r.ok) return say('Live भी हो गई और Telegram पर भी चली गई ✅', 'ok');
+        if (r.status !== 409) return say('Save हो गई, पर Telegram नहीं गया: ' + r.message + later, 'err');
+      } catch (e) { /* network atka, dobara koshish */ }
+    }
+    say('Save हो गई, पर 6 मिनट में live नहीं दिखी। GitHub के Actions tab में build देखो।' + later, 'err');
   }
 
 
@@ -215,17 +232,27 @@
                       : await (await fetch('/posts.json?t=' + Date.now(), { cache: 'no-store' })).json();
       var all = DEMO ? demoPosts.map(function (p) { return p.slug; }).concat(['demo-hidden-post']).filter(function (x) { return demoRemoved.indexOf(x) === -1; })
                      : (await callPublish({ action: 'list' })).slugs;
+      var papersAll = DEMO ? [] : (await callPublish({ action: 'list', type: 'paper' })).slugs;
+      var livePapers = {};
+      live.forEach(function (p) { if (p.kind && p.kind !== 'job' && !livePapers[p.slug]) livePapers[p.slug] = p; });
+      live = live.filter(function (p) { return !p.kind || p.kind === 'job'; });
       var liveSlugs = {}; live.forEach(function (p) { liveSlugs[p.slug] = 1; });
       var hidden = all.filter(function (x) { return !liveSlugs[x]; });
-      var row = function (title, sub, slug, isHidden) {
+      var row = function (title, sub, slug, isHidden, type) {
+        var t = ' data-type="' + (type || 'post') + '"';
         return '<div class="admin-row" data-slug="' + esc(slug) + '"><div class="t"><strong>' + esc(title) + '</strong><small>' + esc(sub) + '</small></div>' +
-          '<div class="row-btns"><button class="btn btn-sm btn-ghost" data-mg="' + (isHidden ? 'show' : 'hide') + '" data-slug="' + esc(slug) + '">' + (isHidden ? '👁 Show' : '🙈 Hide') + '</button>' +
-          '<button class="btn btn-sm btn-danger" data-mg="delete" data-slug="' + esc(slug) + '">🗑 Delete</button></div></div>';
+          '<div class="row-btns"><button class="btn btn-sm btn-ghost" data-mg="' + (isHidden ? 'show' : 'hide') + '"' + t + ' data-slug="' + esc(slug) + '">' + (isHidden ? '👁 Show' : '🙈 Hide') + '</button>' +
+          '<button class="btn btn-sm btn-danger" data-mg="delete"' + t + ' data-slug="' + esc(slug) + '">🗑 Delete</button></div></div>';
       };
       var html = '<h2 style="font-size:19px;margin:10px 0 6px">साइट पर दिख रही (' + live.length + ')</h2>' +
         (live.length ? live.slice(0, 100).map(function (p) { return row(p.title, p.sectionName, p.slug, false); }).join('') : '<p class="muted">कोई नहीं।</p>') +
         '<h2 style="font-size:19px;margin:22px 0 6px">छुपी हुई / ड्राफ़्ट (' + hidden.length + ')</h2>' +
         (hidden.length ? hidden.map(function (x) { return row(x, 'फ़ाइल: ' + x + '.md (साइट पर नहीं दिखती)', x, true); }).join('') : '<p class="muted">कोई नहीं।</p>');
+      html += '<h2 style="font-size:19px;margin:22px 0 6px">Question Paper / Mock Test (' + papersAll.length + ')</h2>' +
+        (papersAll.length ? papersAll.map(function (x) {
+          var p = livePapers[x];
+          return row(p ? p.title : x, p ? p.sectionName : 'फ़ाइल: ' + x + '.md (साइट पर नहीं दिखती)', x, !p, 'paper');
+        }).join('') : '<p class="muted">कोई नहीं।</p>');
       box.innerHTML = html;
       filterMg();
     } catch (e) { box.innerHTML = ''; say(e.message || 'सूची नहीं मिली।', 'err'); }
@@ -253,7 +280,8 @@
         else demoHidden = demoHidden.filter(function (x) { return x !== slug; });
         say('हो गया ✅ (डेमो: असल में GitHub में बदलाव होता और 1-2 मिनट में साइट बदलती)', 'ok');
       } else {
-        var r = await callPublish(act === 'delete' ? { action: 'delete', slug: slug } : { action: 'hide', slug: slug, hide: act === 'hide' });
+        var type = b.getAttribute('data-type');
+        var r = await callPublish(act === 'delete' ? { action: 'delete', slug: slug, type: type } : { action: 'hide', slug: slug, type: type, hide: act === 'hide' });
         say(r.message, 'ok');
       }
     } catch (err) { say(err.message, 'err'); }
@@ -262,7 +290,7 @@
 
   // ---------- Tabs ----------
   function tab(which) {
-    var ids = ['new', 'tg', 'mg', 'st'];
+    var ids = ['new', 'qp', 'tg', 'mg', 'st', 'ln'];
     ids.forEach(function (k) {
       $('panel-' + k).hidden = k !== which;
       $('tab-' + k).className = 'atab' + (k === which ? ' on' : '');
@@ -271,16 +299,100 @@
     if (which === 'tg') loadList();
     if (which === 'mg') loadManage();
     if (which === 'st') loadStats();
+    if (which === 'ln') loadLinks();
   }
   $('tab-new').addEventListener('click', function () { tab('new'); });
   $('tab-tg').addEventListener('click', function () { tab('tg'); });
   $('tab-st').addEventListener('click', function () { tab('st'); });
   $('tab-mg').addEventListener('click', function () { tab('mg'); });
+  $('tab-qp').addEventListener('click', function () { tab('qp'); });
+  $('tab-ln').addEventListener('click', function () { tab('ln'); });
+
+  // ---------- Channel links ----------
+  var linksLoaded = false;
+  async function loadLinks() {
+    linksLoaded = false;
+    $('ln-save').disabled = true;
+    try {
+      var r = DEMO ? { telegramUrl: C.telegramUrl, whatsappUrl: C.whatsappUrl } : await callPublish({ action: 'get-settings' });
+      $('ln-tg').value = r.telegramUrl || ''; $('ln-wa').value = r.whatsappUrl || '';
+      linksLoaded = true; $('ln-save').disabled = false;
+    } catch (e) { say('लिंक लोड नहीं हुए: ' + e.message + ' (publish-post function दोबारा Deploy किया?)', 'err'); }
+  }
+  $('lnform').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    if (!linksLoaded) return;
+    $('ln-save').disabled = true;
+    try {
+      var r = DEMO ? { message: 'Save हो गया ✅ (डेमो)' } : await callPublish({ action: 'save-settings', telegramUrl: $('ln-tg').value.trim(), whatsappUrl: $('ln-wa').value.trim() });
+      say(r.message, 'ok');
+    } catch (err) { say(err.message, 'err'); }
+    $('ln-save').disabled = false;
+  });
+
+  // ---------- Question paper / mock test upload ----------
+  function qpCheck() {
+    var raw = $('qp-md').value;
+    if (!raw.trim()) return { errs: ['फ़ाइल चुनो या टेक्स्ट paste करो।'] };
+    var r = parseMd(raw);
+    if (!r) return { errs: ['ऊपर --- वाला front matter नहीं मिला। नमूना फ़ाइल देखो।'] };
+    var m = r.meta, q = window.RPQuiz.parse(r.body), errs = [];
+    var type = m.type || 'paper';
+    if (!m.title) errs.push('title नहीं है।');
+    if (type !== 'paper' && type !== 'mock') errs.push('type: paper या mock लिखो।');
+    if (m.level !== 'cg' && m.level !== 'central') errs.push('level: cg या central लिखो।');
+    if (!isoDate(m.date || '')) errs.push('date: YYYY-MM-DD लिखो।');
+    if (!m.summary) errs.push('summary नहीं है।');
+    ['pdf', 'source'].forEach(function (k) { if (m[k] && !/^https:\/\/\S+$/.test(m[k])) errs.push(k + ' का लिंक https:// से शुरू हो।'); });
+    if (type === 'mock' && !q.questions.length) errs.push('कोई सवाल नहीं मिला। हर सवाल "Q1." से शुरू करो।');
+    if (type === 'paper' && !q.questions.length && !m.pdf) errs.push('सवाल या pdf लिंक, दोनों में से एक चाहिए।');
+    return { errs: errs.concat(q.errors.slice(0, 8)), type: type, n: q.questions.length, draft: /^(true|yes|1)$/i.test(m.draft || ''), title: m.title };
+  }
+  function qpShow() {
+    if (!$('qp-md').value.trim()) { $('qp-chk').innerHTML = ''; return; }
+    var r = qpCheck();
+    $('qp-chk').innerHTML = r.errs.length
+      ? r.errs.map(function (x) { return '<span class="no">⚠️ ' + esc(x) + '</span>'; }).join('')
+      : '<span class="ok">✅ ' + (r.type === 'mock' ? 'Mock Test' : 'Question Paper') + ' · ' + r.n + ' सवाल · सब ठीक</span>';
+  }
+  $('qp-md').addEventListener('input', qpShow);
+  $('qp-file').addEventListener('change', function () {
+    var f = this.files[0];
+    if (!f) return;
+    var rd = new FileReader();
+    rd.onload = function () {
+      $('qp-md').value = String(rd.result);
+      $('qp-slug').value = f.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      qpShow();
+    };
+    rd.readAsText(f, 'utf-8');
+  });
+  $('qpform').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var r = qpCheck();
+    qpShow();
+    if (r.errs.length) return say('पहले ये ठीक करो: ' + r.errs[0], 'err');
+    var slug = $('qp-slug').value.trim().toLowerCase() || slugFrom(r.title);
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return say('फ़ाइल का नाम अंग्रेज़ी छोटे अक्षर, अंक और - में लिखो।', 'err');
+    var over = $('qp-over').checked, send = $('qp-tg').checked && !over && !r.draft;
+    var btn = $('qp-save');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      if (DEMO) { await sleep(500); say('Save हो गई ✅ (डेमो)', 'ok'); }
+      else {
+        var d = await callPublish({ action: 'save', type: 'paper', slug: slug, content: $('qp-md').value, overwrite: over });
+        say(d.message, 'ok');
+      }
+      $('qpform').reset(); $('qp-chk').innerHTML = '';
+      window.scrollTo(0, 0);
+      if (send && !DEMO) await autoSend((r.type === 'mock' ? 'mock:' : 'paper:') + slug);
+    } catch (err) { say(err.message, 'err'); window.scrollTo(0, 0); }
+    btn.disabled = false; btn.textContent = '💾 Save & Publish';
+  });
 
   // ---------- नई पोस्ट form ----------
   var SECTIONS = C.sections && C.sections.length ? C.sections : [
-    { id: 'cg-jobs', name: 'CG जॉब्स', kind: 'job' }, { id: 'central-jobs', name: 'Central जॉब्स', kind: 'job' },
-    { id: 'cg-yojana', name: 'CG योजना', kind: 'yojana' }, { id: 'central-yojana', name: 'Central योजना', kind: 'yojana' }
+    { id: 'cg-jobs', name: 'CG जॉब्स', kind: 'job' }, { id: 'central-jobs', name: 'Central जॉब्स', kind: 'job' }
   ];
   var secSel = $('f-section');
   secSel.innerHTML = SECTIONS.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
@@ -396,6 +508,7 @@
     if (!isoDate(date)) errs.push('तारीख गलत है।');
     if (last && !isoDate(last)) errs.push('आखिरी तारीख गलत है।');
     if (!/^https:\/\/\S+$/.test(src)) errs.push('आधिकारिक लिंक https:// से शुरू होना चाहिए।');
+    if (/^https:\/\/(www\.)?rojgarpitara\./.test(src)) errs.push('आधिकारिक लिंक में अपनी साइट नहीं, विभाग की वेबसाइट / PDF का लिंक डालो।');
     if (!sum) errs.push('सार खाली है।');
     if (!body) errs.push('पोस्ट का टेक्स्ट खाली है।');
     if (!draft && /\[[^\]]*\]/.test(title)) errs.push('शीर्षक में [ ] वाला टेम्पलेट टेक्स्ट बचा है।');
@@ -438,7 +551,12 @@
         var data = await res.json().catch(function () { return {}; });
         if (res.ok && data.ok) say((data.message || 'Save हो गई ✅') + ' फिर "Telegram पर भेजें" टैब से भेजो।', 'ok');
         else say(data.message || ('गड़बड़ी (' + res.status + ')'), res.status === 409 ? 'info' : 'err');
-        if (res.ok && data.ok) { $('newpost').reset(); clearDraft(); $('f-date').value = today(); syncKind(); refresh(); }
+        if (res.ok && data.ok) {
+          var send = $('f-tg').checked && !$('f-over').checked && !$('f-draft').checked;
+          $('newpost').reset(); clearDraft(); $('f-date').value = today(); syncKind(); refresh();
+          window.scrollTo(0, 0);
+          if (send) await autoSend(r.slug);
+        }
       }
       if (msgBox.firstChild) msgBox.firstChild.style.whiteSpace = 'pre-line';
       if (DEMO) { $('newpost').reset(); clearDraft(); $('f-date').value = today(); syncKind(); refresh(); }
@@ -463,7 +581,7 @@
     var box = $('ov');
     try {
       var s = await getStats();
-      var posts = DEMO ? demoPosts.length : (await (await fetch('/posts.json?t=' + Date.now(), { cache: 'no-store' })).json()).length;
+      var posts = DEMO ? demoPosts.length : (await (await fetch('/posts.json?t=' + Date.now(), { cache: 'no-store' })).json()).filter(function (p) { return !p.kind || p.kind === 'job'; }).length;
       var c = function (l, v) { return '<div class="ov-c"><b>' + fmt(v) + '</b><small>' + l + '</small></div>'; };
       box.innerHTML = c('आज के विज़िटर', s.today_visitors) + c('कुल विज़िटर', s.total_visitors) + c('लाइव पोस्ट', posts);
     } catch (_) { box.innerHTML = ''; }

@@ -19,10 +19,9 @@ const BOT_TOKEN = Deno.env.get("TELEGRAM_BOT_TOKEN") ?? "";
 const CHAT_ID = Deno.env.get("TELEGRAM_CHAT_ID") ?? "";
 
 const cors = {
-  "Access-Control-Allow-Origin": SITE_URL || "*",
+  "Access-Control-Allow-Origin": "*", // suraksha login token se hai; domain alag hone par button na atke
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
-  "Vary": "Origin",
 };
 
 const reply = (status: number, ok: boolean, message: string) =>
@@ -46,6 +45,12 @@ const fmtDate = (iso: string) => {
 
 type PostItem = {
   slug: string;
+  key?: string;
+  kind?: string;
+  exam?: string;
+  year?: string;
+  questions?: number;
+  duration?: number;
   title: string;
   section?: string;
   sectionName: string;
@@ -84,7 +89,7 @@ Deno.serve(async (req) => {
     const body = await req.json();
     slug = String(body?.slug ?? "");
   } catch { /* neeche handle */ }
-  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return reply(400, false, "पोस्ट का नाम (slug) सही नहीं है।");
+  if (!/^((paper|mock):)?[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return reply(400, false, "पोस्ट का नाम (slug) सही नहीं है।");
 
   // 2) Live check: posts.json me hai aur page 200 de raha hai
   const bust = `?t=${Date.now()}`;
@@ -93,7 +98,7 @@ Deno.serve(async (req) => {
     const list = await fetch(`${SITE_URL}/posts.json${bust}`, { headers: { "Cache-Control": "no-cache" } });
     if (!list.ok) return reply(409, false, `वेबसाइट अभी नहीं खुल रही (${list.status})। DNS या डिप्लॉय जाँचो।`);
     const posts: PostItem[] = await list.json();
-    post = posts.find((p) => p.slug === slug);
+    post = posts.find((p) => (p.key ?? p.slug) === slug);
   } catch {
     return reply(409, false, "वेबसाइट तक पहुँच नहीं हो पाई। थोड़ी देर बाद कोशिश करो।");
   }
@@ -125,24 +130,21 @@ Deno.serve(async (req) => {
     if (insErr) return reply(500, false, "डेटाबेस में लिखने में दिक्कत: " + insErr.message);
   }
 
-  // 4) Telegram message (badhiya format + direct clickable post link)
-  const lines = [
-    `📢 <b>${escHtml(post.title)}</b>`,
-    ``,
-    `🗂 <b>श्रेणी:</b> ${escHtml(post.sectionName)}`,
-  ];
-
-  if (post.org) lines.push(`🏢 <b>विभाग:</b> ${escHtml(post.org)}`);
-  if (post.vacancies) lines.push(`🔢 <b>कुल पद:</b> ${escHtml(String(post.vacancies))}`);
-  if (post.benefit) lines.push(`💰 <b>लाभ:</b> ${escHtml(post.benefit)}`);
-  if (post.lastdate) lines.push(`📅 <b>अंतिम तिथि:</b> ${escHtml(fmtDate(post.lastdate))}`);
-  if (post.summary) {
-    lines.push(``);
-    lines.push(`📝 ${escHtml(post.summary)}`);
+  // 4) Chhota message: heading, zaroori baatein, ek hi link
+  const icon = post.kind === "mock" ? "📝" : post.kind === "paper" ? "📄" : "📢";
+  const lines = [`${icon} <b>${escHtml(post.title)}</b>`, ``];
+  if (post.kind === "paper" || post.kind === "mock") {
+    if (post.exam) lines.push(`🎯 परीक्षा: ${escHtml(post.exam)}${post.year ? " " + escHtml(String(post.year)) : ""}`);
+    if (post.questions) lines.push(`❓ सवाल: ${post.questions}`);
+    if (post.kind === "mock" && post.duration) lines.push(`⏱ समय: ${post.duration} मिनट`);
+  } else {
+    if (post.org) lines.push(`🏢 विभाग: ${escHtml(post.org)}`);
+    if (post.vacancies) lines.push(`🔢 कुल पद: ${escHtml(String(post.vacancies))}`);
+    if (post.lastdate) lines.push(`📅 अंतिम तिथि: ${escHtml(fmtDate(post.lastdate))}`);
   }
-
-  lines.push(``);
-  lines.push(`👉 <a href="${escHtml(fullUrl)}"><b>पूरी जानकारी और अप्लाई लिंक यहाँ देखें</b></a>`);
+  const cta = post.kind === "mock" ? "अभी टेस्ट दो" : post.kind === "paper" ? "पेपर और उत्तर देखें" : "पूरी जानकारी देखें";
+  if (lines[lines.length - 1] !== ``) lines.push(``);
+  lines.push(`👉 <b>${cta}:</b>`);
   lines.push(escHtml(fullUrl));
 
   const text = lines.join("\n");
@@ -155,7 +157,7 @@ Deno.serve(async (req) => {
         chat_id: CHAT_ID,
         text,
         parse_mode: "HTML",
-        disable_web_page_preview: false,
+        link_preview_options: { url: fullUrl },
       }),
     });
     const res = await tg.json();

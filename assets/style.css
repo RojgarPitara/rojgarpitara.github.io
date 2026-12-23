@@ -704,3 +704,21 @@ th{background:var(--blue)}
 .admin-head .bar-ic .adm-site,.admin-head .bar-ic .adm-out{white-space:nowrap;line-height:1.2;padding:8px 10px;font-size:13.5px}
 .admin-head .brand-name{white-space:nowrap}
 .savebar .btn-ghost{background:#fff;color:var(--blue-d);border:1px solid var(--line)}
+
+/* question paper + mock test */
+.qq{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0;min-width:0}
+.qt{margin:0 0 8px;font-weight:600}
+.qlist{margin:0 0 8px;padding-left:24px}
+.qq details summary{cursor:pointer;font-weight:700;color:var(--blue,#1f4690)}
+.qo{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;margin:6px 0;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.qo input{margin-top:7px;flex:none}
+.qo.right{background:var(--green-soft);border-color:var(--green)}
+.qo.wrong{background:var(--red-soft);border-color:var(--red)}
+.qexp{margin:8px 0 0;color:var(--muted)}
+.qtimer{position:sticky;top:64px;z-index:30;margin-left:auto;width:max-content;background:#1b1f3b;color:#fff;padding:6px 14px;border-radius:999px;font-weight:700}
+.qresult{background:var(--brand-soft);border-radius:12px;padding:16px;text-align:center;margin:14px 0}
+.qresult b{display:block;font-size:24px}
+.atabs,.admin-page .atabs{grid-template-columns:repeat(6,1fr)}
+.atab{font-size:11.5px;padding-left:1px;padding-right:1px;min-width:0}
+.admin-box #qp-md{font-family:monospace;font-size:14px}
+.admin-box input[type=url]{width:100%}
