@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
   }
 
   let slug = "", content = "", overwrite = false, action = "save", hide = false, type = "post";
-  let telegramUrl = "", whatsappUrl = "";
+  let telegramUrl = "", whatsappUrl = "", image = "";
   try {
     const b = await req.json();
     action = String(b?.action ?? "save");
@@ -121,6 +121,7 @@ Deno.serve(async (req) => {
     overwrite = b?.overwrite === true;
     hide = b?.hide === true;
     type = b?.type === "paper" ? "paper" : "post";
+    image = String(b?.image ?? "");
     telegramUrl = String(b?.telegramUrl ?? "").trim();
     whatsappUrl = String(b?.whatsappUrl ?? "").trim();
   } catch {
@@ -135,6 +136,65 @@ Deno.serve(async (req) => {
   };
 
   const dir = type === "paper" ? "content/papers" : "content/posts";
+
+  // ---- Banner: static/banners/<slug>-<time>.jpg ----
+  const contentsUrl = (p: string) => `https://api.github.com/repos/${GH_REPO}/contents/${p}`;
+  const jsonHeaders = { ...ghHeaders, "Content-Type": "application/json" };
+  const readFile = async (p: string) => {
+    const r = await fetch(`${contentsUrl(p)}?ref=${encodeURIComponent(GH_BRANCH)}`, { headers: ghHeaders });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error(`GitHub से जाँच नहीं हो पाई (${r.status})।`);
+    return await r.json() as { sha: string; content: string };
+  };
+  // sirf JPEG (base64 "/9j/" se shuru hota hai), 700 KB tak
+  const jpeg = image.startsWith("data:image/jpeg;base64,") ? image.slice(23) : "";
+  if (image && (!jpeg.startsWith("/9j/") || jpeg.length > 950_000 || !/^[A-Za-z0-9+/]+=*$/.test(jpeg))) {
+    return reply(400, false, "Banner की फ़ोटो सही नहीं है या बहुत बड़ी है।");
+  }
+  const uploadBanner = async () => {
+    const path = `/banners/${slug.slice(0, 80)}-${Date.now()}.jpg`;
+    const r = await fetch(contentsUrl(`static${path}`), {
+      method: "PUT", headers: jsonHeaders,
+      body: JSON.stringify({ message: `Banner: ${slug}`, content: jpeg, branch: GH_BRANCH }),
+    });
+    if (!r.ok) throw new Error(`Banner upload नहीं हुआ (${r.status})।`);
+    return path;
+  };
+  const bannerLine = (md: string) => md.replace(/\r\n/g, "\n").split("\n---")[0].match(/^banner:\s*(\/banners\/[a-z0-9-]+\.jpg)\s*$/m)?.[1] ?? "";
+  const setLine = (md: string, key: string, value: string) => {
+    const m = md.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").match(/^(---\n)([\s\S]*?)(\n---\n?[\s\S]*)$/);
+    if (!m) return md;
+    const lines = m[2].split("\n").filter((l) => !l.startsWith(`${key}:`));
+    if (value) lines.push(`${key}: ${value}`);
+    return m[1] + lines.join("\n") + m[3];
+  };
+  const removeOld = async (path: string) => {
+    if (!path) return;
+    try {
+      const f = await readFile(`static${path}`);
+      if (f) await fetch(contentsUrl(`static${path}`), { method: "DELETE", headers: jsonHeaders, body: JSON.stringify({ message: `Old banner: ${slug}`, sha: f.sha, branch: GH_BRANCH }) });
+    } catch { /* purani tasveer reh bhi jaye to nuksaan nahi */ }
+  };
+
+  if (action === "banner") {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return reply(400, false, "slug सही नहीं है।");
+    try {
+      const file = await readFile(`${dir}/${slug}.md`);
+      if (!file) return reply(404, false, "यह पोस्ट GitHub में नहीं मिली।");
+      const md = fromBase64(String(file.content));
+      const old = bannerLine(md);
+      const next = jpeg ? await uploadBanner() : "";
+      const p = await fetch(contentsUrl(`${dir}/${slug}.md`), {
+        method: "PUT", headers: jsonHeaders,
+        body: JSON.stringify({ message: `Update banner: ${slug}`, content: toBase64(setLine(md, "banner", next)), sha: file.sha, branch: GH_BRANCH }),
+      });
+      if (!p.ok) return reply(502, false, `Banner save नहीं हुआ (${p.status})।`);
+      await removeOld(old);
+      return reply(200, true, jpeg ? "Banner लग गया ✅ 1-2 मिनट में साइट पर दिखेगा।" : "Banner हटा दिया ✅");
+    } catch (e) {
+      return reply(502, false, e instanceof Error ? e.message : "GitHub तक पहुँच नहीं हो पाई।");
+    }
+  }
 
   // ---- Channel links: site.config.json me ----
   if (action === "get-settings" || action === "save-settings") {
@@ -226,14 +286,23 @@ Deno.serve(async (req) => {
   };
 
   let sha: string | undefined;
+  let oldBanner = "";
   try {
     const g = await fetch(`${url}?ref=${encodeURIComponent(GH_BRANCH)}`, { headers });
     if (g.status === 200) {
       if (!overwrite) return reply(409, false, "इस नाम की पोस्ट पहले से है। नया नाम (slug) दो, या 'पुरानी पोस्ट बदलनी है' टिक करो।");
-      sha = (await g.json()).sha;
+      const prev = await g.json();
+      sha = prev.sha;
+      const prevMd = fromBase64(String(prev.content));
+      oldBanner = bannerLine(prevMd);
+      const moved = prevMd.split("\n---")[0].match(/^moved_from:\s*([a-z-]+)\s*$/m)?.[1] ?? "";
+      if (moved) content = setLine(content, "moved_from", moved);
+      if (oldBanner && !jpeg && !bannerLine(content)) content = setLine(content, "banner", oldBanner);
     } else if (g.status !== 404) {
       return reply(502, false, `GitHub से जाँच नहीं हो पाई (${g.status})। GITHUB_REPO और token की permission देखो।`);
     }
+
+    if (jpeg) content = setLine(content, "banner", await uploadBanner());
 
     const put = await fetch(url, {
       method: "PUT",
@@ -253,5 +322,6 @@ Deno.serve(async (req) => {
     return reply(502, false, "GitHub तक पहुँच नहीं हो पाई। थोड़ी देर बाद कोशिश करो।");
   }
 
+  if (jpeg) await removeOld(oldBanner);
   return reply(200, true, "Save हो गई ✅ साइट दोबारा बन रही है, 1-2 मिनट में पोस्ट live होगी।", { slug });
 });

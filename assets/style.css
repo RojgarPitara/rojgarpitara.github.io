@@ -722,3 +722,54 @@ th{background:var(--blue)}
 .atab{font-size:11.5px;padding-left:1px;padding-right:1px;min-width:0}
 .admin-box #qp-md{font-family:monospace;font-size:14px}
 .admin-box input[type=url]{width:100%}
+
+/* ===== v7 theme: Barlow + Noto Sans; orange, yellow, blue ===== */
+:root{
+  --or:#ff6a00;--yl:#ffe800;--bl:#0095ff;--mist:#f1f5fa;
+  --blue:#0095ff;--blue2:#0084e3;--blue-d:#005fa8;--navy:#0084e3;--navy2:#0074c8;
+  --bg:#f1f5fa;--surface:#fff;--ink:#111418;--muted:#52606f;--line:#dbe3ec;
+  --brand:#b84a00;--brand-soft:#fff0e5;--indigo:#005fa8;--job:#0074c8;--job-soft:#e3f3ff;--ta:#005fa8;--ta-soft:#e3f3ff;
+  --font:"Noto Sans","Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif;
+  --head:"Barlow","Noto Sans Devanagari","Nirmala UI",system-ui,sans-serif;
+  --serif:var(--head);
+}
+h1,h2,h3,.banner h1,.page-head h1,.post h1,.block-head h2,.content h2,.pt-head h2,.site-head2 .brand-name,.btn,.join-btn{font-family:var(--head)}
+.site-head2{background:var(--bl)}
+.navbar{background:var(--blue2)}
+.site-head2 .brand b{color:var(--yl)}
+.navbar .nav a.on{border-bottom-color:var(--yl)}
+.banner{background:var(--bl)}
+.banner p{color:#fff}
+.banner .hero-search button,.banner .hero-search button:hover{background:var(--yl);color:#111418}
+.btn,.btn-official,.pt-view,.pv-v{background:var(--or);color:#111418}
+.btn:hover,.btn-official:hover,.pt-view:hover{background:#ff8126;color:#111418}
+.btn-ghost,.btn-ghost:hover{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn-danger,.btn-danger:hover{background:var(--red-soft);color:var(--red)}
+.btn-wa,.btn-wa:hover{background:#1fa855;color:#fff}
+.btn-tgs,.btn-tg,.btn-tgs:hover,.btn-tg:hover{background:#229ed9;color:#fff}
+.pt-head{background:var(--bl)}
+.ptable th{background:var(--mist)}
+.ticker-label{background:var(--or);color:#111418}
+.block-head{border-bottom-color:var(--bl)}
+.block-head::after{background:var(--or)}
+.site-foot{background:#0b2233}
+.foot-cols h3{border-bottom-color:var(--yl)}
+.qgrid a{border-top:3px solid var(--or)}
+.cta{background:var(--bl)}
+.atab.on{color:var(--blue-d);border-top-color:var(--or);background:#fff0e5}
+.afrm .fs h2 b{background:var(--or);color:#111418}
+.chip-b.on{background:var(--blue-d);border-color:var(--blue-d)}
+.stat b,.ov-c b{color:var(--blue-d)}
+@media (max-width:700px){.bottom-nav a.on{color:var(--brand)}}
+.post-banner{display:block;width:100%;height:auto;border-radius:12px;margin:10px 0 16px;border:1px solid var(--line)}
+.jfilter{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 -8px}
+.jfilter[hidden]{display:none}
+.jfilter button{font:700 15px var(--head);padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.jfilter button.on{background:var(--yl);border-color:#e6d100}
+.ptable tr[hidden]{display:none}
+#bn{position:fixed;inset:0;z-index:100;background:rgba(10,20,30,.6);overflow:auto;padding:16px}
+#bn[hidden]{display:none}
+#bn .tool-box{max-width:600px;margin:20px auto}
+#bn img{display:block;width:100%;border-radius:8px;border:1px solid var(--line);margin:10px 0}
+#bn img[hidden]{display:none}
+#bn .bn-btns{display:flex;flex-wrap:wrap;gap:8px}

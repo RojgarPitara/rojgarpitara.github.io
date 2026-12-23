@@ -81,3 +81,39 @@
     btn.textContent = open ? '✕' : '☰';
   });
 })();
+
+/* Jobs filter (CG / Central) */
+(function () {
+  Array.prototype.forEach.call(document.querySelectorAll('.jobs-box'), function (box) {
+    var bar = box.querySelector('.jfilter');
+    if (!bar) return;
+    bar.hidden = false;
+    var none = document.createElement('p');
+    none.className = 'empty'; none.hidden = true; none.textContent = 'इस सूची में अभी कोई पोस्ट नहीं।';
+    box.appendChild(none);
+    bar.addEventListener('click', function (e) {
+      var b = e.target.closest('button');
+      if (!b) return;
+      var sec = b.getAttribute('data-sec'), shown = 0;
+      Array.prototype.forEach.call(bar.children, function (x) { x.classList.toggle('on', x === b); });
+      Array.prototype.forEach.call(box.querySelectorAll('tbody tr'), function (r) {
+        r.hidden = !!sec && r.getAttribute('data-sec') !== sec;
+        if (!r.hidden) shown++;
+      });
+      none.hidden = shown > 0;
+    });
+  });
+})();
+
+/* Question paper: sabhi uttar ek saath */
+(function () {
+  var btn = document.getElementById('show-all');
+  if (!btn) return;
+  btn.hidden = false;
+  var open = false;
+  btn.addEventListener('click', function () {
+    open = !open;
+    Array.prototype.forEach.call(document.querySelectorAll('.qq details'), function (d) { d.open = open; });
+    btn.textContent = open ? '🙈 सभी उत्तर छुपाओ' : '👁 सभी उत्तर दिखाओ';
+  });
+})();

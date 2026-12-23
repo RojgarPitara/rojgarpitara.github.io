@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#2f63c6">
+<meta name="theme-color" content="#0095ff">
 <title>Admin | RojgarPitara</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body class="admin-page">
@@ -85,6 +86,9 @@
             <label for="f-slug">फ़ाइल का नाम <small class="muted">(अंग्रेज़ी, खाली छोड़ो तो अपने-आप)</small></label>
             <input id="f-slug" type="text" placeholder="जैसे cg-vyapam-patwari-2026" autocapitalize="none" spellcheck="false">
             <p id="slug-hint" class="muted hint"></p>
+            <label for="f-bn">Banner</label>
+            <select id="f-bn"><option value="auto">अपने-आप बनाओ</option><option value="file">अपनी फ़ोटो लगाओ</option><option value="none">बिना banner</option></select>
+            <input id="f-bn-file" type="file" accept="image/*">
             <label class="chk-l"><input id="f-draft" type="checkbox"> ड्राफ़्ट रखो (साइट पर नहीं दिखेगी)</label>
             <label class="chk-l"><input id="f-over" type="checkbox"> पुरानी पोस्ट बदलनी है (इसी नाम की)</label>
 
@@ -116,6 +120,9 @@
             <h2><b>2</b> प्रकाशन</h2>
             <label for="qp-slug">फ़ाइल का नाम <small class="muted">(अंग्रेज़ी)</small></label>
             <input id="qp-slug" type="text" placeholder="जैसे cg-patwari-paper-2024" autocapitalize="none" spellcheck="false">
+            <label for="qp-bn">Banner</label>
+            <select id="qp-bn"><option value="auto">अपने-आप बनाओ</option><option value="file">अपनी फ़ोटो लगाओ</option><option value="none">बिना banner</option></select>
+            <input id="qp-bn-file" type="file" accept="image/*">
             <label class="chk-l"><input id="qp-over" type="checkbox"> पुरानी फ़ाइल बदलनी है (इसी नाम की)</label>
             <label class="chk-l"><input id="qp-tg" type="checkbox" checked> Live होते ही Telegram पर भी भेजो</label>
           </section>
@@ -151,7 +158,7 @@
 
       <div id="panel-mg" hidden>
         <h1 class="ah">🗂️ पोस्ट सँभालो</h1>
-        <p class="muted ap"><strong>Hide</strong> = साइट से हटेगी पर फ़ाइल बची रहेगी, "Show" से वापस आ सकती है। <strong>Delete</strong> = हमेशा के लिए (GitHub में इतिहास रहता है)। बदलाव 1-2 मिनट में साइट पर दिखता है।</p>
+        <p class="muted ap"><strong>🖼 Banner</strong> = पोस्ट की तस्वीर लगाओ या बदलो।<br><strong>Hide</strong> = साइट से हटेगी पर फ़ाइल बची रहेगी, "Show" से वापस आ सकती है। <strong>Delete</strong> = हमेशा के लिए (GitHub में इतिहास रहता है)। बदलाव 1-2 मिनट में साइट पर दिखता है।</p>
         <div class="toolbar"><input id="mg-q" type="search" class="srch" placeholder="🔍 पोस्ट खोजो…" aria-label="पोस्ट खोजो"><button id="mg-refresh" class="btn btn-sm btn-ghost" type="button">🔄</button></div>
         <div id="mglist"></div>
       </div>
@@ -165,6 +172,21 @@
   </div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<div id="bn" hidden role="dialog" aria-modal="true" aria-label="Banner बदलो">
+  <div class="tool-box">
+    <h2>🖼 Banner</h2>
+    <p id="bn-title" class="muted"></p>
+    <img id="bn-img" alt="Banner preview" hidden>
+    <input id="bn-file" type="file" accept="image/*">
+    <p id="bn-msg" class="muted" aria-live="polite"></p>
+    <div class="bn-btns">
+      <button id="bn-auto" class="btn btn-sm btn-ghost" type="button">✨ अपने-आप बनाओ</button>
+      <button id="bn-save" class="btn btn-sm" type="button">💾 Save</button>
+      <button id="bn-remove" class="btn btn-sm btn-danger" type="button">🗑 Banner हटाओ</button>
+      <button id="bn-close" class="btn btn-sm btn-ghost" type="button">✕ बंद करो</button>
+    </div>
+  </div>
+</div>
 <script src="/assets/quiz-parse.js"></script>
 <script src="/admin/config.js"></script>
 <script src="/admin/admin.js"></script>

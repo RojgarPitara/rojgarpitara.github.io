@@ -241,7 +241,7 @@
       var row = function (title, sub, slug, isHidden, type) {
         var t = ' data-type="' + (type || 'post') + '"';
         return '<div class="admin-row" data-slug="' + esc(slug) + '"><div class="t"><strong>' + esc(title) + '</strong><small>' + esc(sub) + '</small></div>' +
-          '<div class="row-btns"><button class="btn btn-sm btn-ghost" data-mg="' + (isHidden ? 'show' : 'hide') + '"' + t + ' data-slug="' + esc(slug) + '">' + (isHidden ? '👁 Show' : '🙈 Hide') + '</button>' +
+          '<div class="row-btns"><button class="btn btn-sm btn-ghost" data-mg="banner"' + t + ' data-slug="' + esc(slug) + '">🖼 Banner</button><button class="btn btn-sm btn-ghost" data-mg="' + (isHidden ? 'show' : 'hide') + '"' + t + ' data-slug="' + esc(slug) + '">' + (isHidden ? '👁 Show' : '🙈 Hide') + '</button>' +
           '<button class="btn btn-sm btn-danger" data-mg="delete"' + t + ' data-slug="' + esc(slug) + '">🗑 Delete</button></div></div>';
       };
       var html = '<h2 style="font-size:19px;margin:10px 0 6px">साइट पर दिख रही (' + live.length + ')</h2>' +
@@ -254,10 +254,13 @@
           return row(p ? p.title : x, p ? p.sectionName : 'फ़ाइल: ' + x + '.md (साइट पर नहीं दिखती)', x, !p, 'paper');
         }).join('') : '<p class="muted">कोई नहीं।</p>');
       box.innerHTML = html;
+      mgInfo = {};
+      live.forEach(function (p) { mgInfo['post:' + p.slug] = p; });
+      Object.keys(livePapers).forEach(function (k) { mgInfo['paper:' + k] = livePapers[k]; });
       filterMg();
     } catch (e) { box.innerHTML = ''; say(e.message || 'सूची नहीं मिली।', 'err'); }
   }
-  var demoRemoved = [];
+  var demoRemoved = [], mgInfo = {};
   function filterMg() {
     var q = ($('mg-q').value || '').trim().toLowerCase();
     Array.prototype.forEach.call(document.querySelectorAll('#mglist .admin-row'), function (r) {
@@ -270,6 +273,10 @@
     var b = e.target.closest('button[data-mg]');
     if (!b) return;
     var act = b.getAttribute('data-mg'), slug = b.getAttribute('data-slug');
+    if (act === 'banner') {
+      var ty = b.getAttribute('data-type') || 'post';
+      return bnOpen(slug, ty, mgInfo[ty + ':' + slug] || { title: slug });
+    }
     if (act === 'delete' && !DEMO && !confirm('यह पोस्ट हमेशा के लिए हटानी है?\n\n' + slug)) return;
     b.disabled = true;
     try {
@@ -287,6 +294,98 @@
     } catch (err) { say(err.message, 'err'); }
     loadManage();
   });
+
+  // ---------- Banner (1200x630) ----------
+  var BW = 1200, BH = 630;
+  function toJpeg(cv) {
+    var q = 0.88, url = cv.toDataURL('image/jpeg', q);
+    while (url.length > 600000 && q > 0.4) { q -= 0.1; url = cv.toDataURL('image/jpeg', q); }
+    return url;
+  }
+  function newCanvas() { var cv = document.createElement('canvas'); cv.width = BW; cv.height = BH; return cv; }
+  // apni photo: poori dikhti hai (kat-ti nahi), bachi jagah safed
+  function bannerFromFile(file) {
+    return new Promise(function (ok, no) {
+      var u = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var cv = newCanvas(), x = cv.getContext('2d'), k = Math.min(BW / im.width, BH / im.height);
+        x.fillStyle = '#ffffff'; x.fillRect(0, 0, BW, BH);
+        x.drawImage(im, (BW - im.width * k) / 2, (BH - im.height * k) / 2, im.width * k, im.height * k);
+        URL.revokeObjectURL(u); ok(toJpeg(cv));
+      };
+      im.onerror = function () { URL.revokeObjectURL(u); no(new Error('यह फ़ोटो खुल नहीं पाई। JPG या PNG चुनो।')); };
+      im.src = u;
+    });
+  }
+  function wrap(x, text, width, max) {
+    var words = String(text).split(/\s+/), lines = [], line = '';
+    words.forEach(function (w) {
+      var t = line ? line + ' ' + w : w;
+      if (x.measureText(t).width > width && line) { lines.push(line); line = w; } else line = t;
+    });
+    if (line) lines.push(line);
+    if (lines.length > max) { lines = lines.slice(0, max); lines[max - 1] += '…'; }
+    return lines;
+  }
+  async function autoBanner(d) {
+    var F = '"Barlow","Noto Sans Devanagari",sans-serif';
+    try { await Promise.all([document.fonts.load('800 60px Barlow'), document.fonts.load('800 60px "Noto Sans Devanagari"', 'भर्ती')]); } catch (_) {}
+    var cv = newCanvas(), x = cv.getContext('2d');
+    x.fillStyle = '#0095ff'; x.fillRect(0, 0, BW, BH);
+    x.fillStyle = '#ffffff'; x.fillRect(40, 130, BW - 80, BH - 250);
+    x.fillStyle = '#ffffff'; x.font = '800 52px ' + F; x.textBaseline = 'middle';
+    x.fillText('Rojgar', 48, 68);
+    x.fillStyle = '#ffe800'; x.fillText('Pitara', 48 + x.measureText('Rojgar').width, 68);
+    x.fillStyle = '#111418'; x.font = '800 60px ' + F;
+    wrap(x, d.title, BW - 160, 4).forEach(function (l, i) { x.fillText(l, 80, 195 + i * 82); });
+    var facts = [];
+    if (d.org) facts.push(d.org);
+    if (d.vacancies) facts.push(d.vacancies + ' पद');
+    if (d.lastdate) facts.push('Last Date: ' + d.lastdate.split('-').reverse().join('-'));
+    if (d.questions) facts.push(d.questions + ' सवाल');
+    x.fillStyle = '#ff6a00'; x.fillRect(0, BH - 90, BW, 90);
+    x.fillStyle = '#111418'; x.font = '700 38px ' + F;
+    x.fillText(wrap(x, facts.join('  •  ') || 'पूरी जानकारी rojgarpitara पर', BW - 96, 1)[0], 48, BH - 44);
+    return toJpeg(cv);
+  }
+  async function pickBanner(id, data) {
+    var mode = $(id).value, file = $(id + '-file').files[0];
+    if (mode === 'none') return '';
+    if (mode === 'file') { if (!file) throw new Error('Banner के लिए फ़ोटो चुनो।'); return bannerFromFile(file); }
+    return autoBanner(data);
+  }
+  ['f-bn', 'qp-bn'].forEach(function (id) {
+    var sync = function () { $(id + '-file').hidden = $(id).value !== 'file'; };
+    $(id).addEventListener('change', sync); sync();
+    $(id).form.addEventListener('reset', function () { setTimeout(sync, 0); });
+  });
+
+  var bnCur = null, bnData = '';
+  function bnSet(url) { bnData = url; $('bn-img').hidden = !url; if (url) $('bn-img').src = url; }
+  function bnOpen(slug, type, info) {
+    bnCur = { slug: slug, type: type, info: info };
+    bnSet(''); $('bn-file').value = ''; $('bn-msg').textContent = '';
+    $('bn-title').textContent = info.title || slug;
+    if (info.banner) { $('bn-img').src = info.banner; $('bn-img').hidden = false; }
+    $('bn').hidden = false;
+  }
+  $('bn-close').addEventListener('click', function () { $('bn').hidden = true; });
+  $('bn-file').addEventListener('change', async function () {
+    if (!this.files[0]) return;
+    try { bnSet(await bannerFromFile(this.files[0])); $('bn-msg').textContent = 'अब Save दबाओ।'; } catch (e) { $('bn-msg').textContent = e.message; }
+  });
+  $('bn-auto').addEventListener('click', async function () { bnSet(await autoBanner(bnCur.info)); $('bn-msg').textContent = 'पसंद आए तो Save दबाओ।'; });
+  async function bnSend(image) {
+    $('bn-save').disabled = $('bn-remove').disabled = true;
+    $('bn-msg').textContent = 'Save हो रहा है…';
+    try {
+      var r = DEMO ? { message: 'हो गया ✅ (डेमो)' } : await callPublish({ action: 'banner', slug: bnCur.slug, type: bnCur.type, image: image });
+      $('bn').hidden = true; say(r.message, 'ok'); window.scrollTo(0, 0);
+    } catch (e) { $('bn-msg').textContent = e.message; }
+    $('bn-save').disabled = $('bn-remove').disabled = false;
+  }
+  $('bn-save').addEventListener('click', function () { if (!bnData) { $('bn-msg').textContent = 'पहले फ़ोटो चुनो या अपने-आप बनाओ।'; return; } bnSend(bnData); });
+  $('bn-remove').addEventListener('click', function () { if (confirm('इस पोस्ट का banner हटाना है?')) bnSend(''); });
 
   // ---------- Tabs ----------
   function tab(which) {
@@ -346,6 +445,7 @@
     ['pdf', 'source'].forEach(function (k) { if (m[k] && !/^https:\/\/\S+$/.test(m[k])) errs.push(k + ' का लिंक https:// से शुरू हो।'); });
     if (type === 'mock' && !q.questions.length) errs.push('कोई सवाल नहीं मिला। हर सवाल "Q1." से शुरू करो।');
     if (type === 'paper' && !q.questions.length && !m.pdf) errs.push('सवाल या pdf लिंक, दोनों में से एक चाहिए।');
+    if (/template/i.test($('qp-slug').value)) errs.push('फ़ाइल का नाम बदलो: "template" वाली फ़ाइल साइट पर नहीं दिखती।');
     return { errs: errs.concat(q.errors.slice(0, 8)), type: type, n: q.questions.length, draft: /^(true|yes|1)$/i.test(m.draft || ''), title: m.title };
   }
   function qpShow() {
@@ -356,6 +456,7 @@
       : '<span class="ok">✅ ' + (r.type === 'mock' ? 'Mock Test' : 'Question Paper') + ' · ' + r.n + ' सवाल · सब ठीक</span>';
   }
   $('qp-md').addEventListener('input', qpShow);
+  $('qp-slug').addEventListener('input', qpShow);
   $('qp-file').addEventListener('change', function () {
     var f = this.files[0];
     if (!f) return;
@@ -380,7 +481,8 @@
     try {
       if (DEMO) { await sleep(500); say('Save हो गई ✅ (डेमो)', 'ok'); }
       else {
-        var d = await callPublish({ action: 'save', type: 'paper', slug: slug, content: $('qp-md').value, overwrite: over });
+        var d = await callPublish({ action: 'save', type: 'paper', slug: slug, content: $('qp-md').value, overwrite: over,
+          image: over && $('qp-bn').value === 'auto' ? '' : await pickBanner('qp-bn', { title: r.title, questions: r.n }) });
         say(d.message, 'ok');
       }
       $('qpform').reset(); $('qp-chk').innerHTML = '';
@@ -395,7 +497,8 @@
     { id: 'cg-jobs', name: 'CG जॉब्स', kind: 'job' }, { id: 'central-jobs', name: 'Central जॉब्स', kind: 'job' }
   ];
   var secSel = $('f-section');
-  secSel.innerHTML = SECTIONS.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
+  secSel.required = true;
+  secSel.innerHTML = '<option value="">-- चुनो: CG या Central --</option>' + SECTIONS.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
   function today() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); }
   $('f-date').value = today();
 
@@ -504,6 +607,7 @@
     var title = oneLine($('f-title').value), date = $('f-date').value, last = $('f-lastdate').value;
     var src = $('f-source').value.trim(), sum = oneLine($('f-summary').value), draft = $('f-draft').checked;
     var body = $('f-body').value.replace(/\r\n/g, '\n').trim();
+    if (!secSel.value) errs.push('सेक्शन चुनो: CG या Central।');
     if (!title) errs.push('शीर्षक खाली है।');
     if (!isoDate(date)) errs.push('तारीख गलत है।');
     if (last && !isoDate(last)) errs.push('आखिरी तारीख गलत है।');
@@ -546,7 +650,14 @@
         var res = await fetch(C.supabaseUrl + '/functions/v1/publish-post', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, apikey: C.supabaseAnonKey },
-          body: JSON.stringify({ slug: r.slug, content: r.content, overwrite: $('f-over').checked })
+          body: JSON.stringify({
+            slug: r.slug, content: r.content, overwrite: $('f-over').checked,
+            // purani post badalte waqt "auto" purana banner nahi badalta
+            image: $('f-over').checked && $('f-bn').value === 'auto' ? '' : await pickBanner('f-bn', {
+              title: oneLine($('f-title').value), org: oneLine($('f-org').value),
+              vacancies: kindOf(secSel.value) === 'job' ? oneLine($('f-vac').value) : '', lastdate: $('f-lastdate').value
+            })
+          })
         });
         var data = await res.json().catch(function () { return {}; });
         if (res.ok && data.ok) say((data.message || 'Save हो गई ✅') + ' फिर "Telegram पर भेजें" टैब से भेजो।', 'ok');

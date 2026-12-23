@@ -157,7 +157,7 @@ Deno.serve(async (req) => {
         chat_id: CHAT_ID,
         text,
         parse_mode: "HTML",
-        link_preview_options: { url: fullUrl },
+        link_preview_options: { url: fullUrl, prefer_large_media: true },
       }),
     });
     const res = await tg.json();
