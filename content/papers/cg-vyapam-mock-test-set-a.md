@@ -10,7 +10,7 @@ pdf:
 source: 
 duration: 100
 negative: 0.25
-banner: /banners/cg-vyapam-mock-test-set-a-1798082315307.jpg
+banner: /banners/cg-vyapam-mock-test-set-a-1798082674219.jpg
 ---
 
 यह मॉक टेस्ट सीजी व्यापम की 2026 परीक्षा प्रणाली के अनुरूप सामान्य अध्ययन और रीजनिंग के 100 महत्वपूर्ण प्रश्नों पर आधारित है।
