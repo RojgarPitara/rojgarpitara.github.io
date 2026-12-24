@@ -21,7 +21,6 @@ const GH_TOKEN = Deno.env.get("GITHUB_TOKEN") ?? "";
 const GH_REPO = (Deno.env.get("GITHUB_REPO") ?? "").trim();
 const GH_BRANCH = (Deno.env.get("GITHUB_BRANCH") ?? "main").trim();
 
-const SECTIONS = ["cg-jobs", "central-jobs"];
 const MAX_BYTES = 100_000;
 const MAX_PAPER_BYTES = 400_000;
 const MAX_PDF_B64 = 11_200_000; // lagbhag 8 MB ki PDF
@@ -62,7 +61,6 @@ function validateExtra(type: string, slug: string, content: string, hasPdfUpload
   const meta = parseFrontMatter(content);
   if (!meta) return [...errs, "ऊपर --- वाला front matter नहीं मिला।"];
   if (!meta.title) errs.push("title नहीं है।");
-  if (!["cg", "central"].includes(meta.level ?? "")) errs.push("level: cg या central लिखो।");
   if (!isDate(meta.date ?? "")) errs.push("date गलत है (YYYY-MM-DD)।");
   if (!meta.summary) errs.push("summary नहीं है।");
   for (const k of ["link", "source"]) if (meta[k] && !/^https:\/\/\S+$/.test(meta[k])) errs.push(`${k} का लिंक https:// से शुरू हो।`);
@@ -78,7 +76,6 @@ function validate(slug: string, content: string): string[] {
   if (!meta) return [...errs, "पोस्ट के ऊपर --- वाला front matter नहीं मिला।"];
   const draft = /^(true|yes|1)$/i.test(meta.draft ?? "");
   if (!meta.title) errs.push("title नहीं है।");
-  if (!SECTIONS.includes(meta.section ?? "")) errs.push(`section गलत है। इनमें से एक चुनो: ${SECTIONS.join(", ")}`);
   if (!isDate(meta.date ?? "")) errs.push("date गलत या खाली है (YYYY-MM-DD)।");
   if (meta.updated && !isDate(meta.updated)) errs.push("updated की तारीख गलत है (YYYY-MM-DD)।");
   if (meta.lastdate && !isDate(meta.lastdate)) errs.push("lastdate की तारीख गलत है (YYYY-MM-DD) या उसे खाली छोड़ो।");
@@ -97,7 +94,6 @@ function validatePaper(slug: string, content: string): string[] {
   if (!meta) return [...errs, "ऊपर --- वाला front matter नहीं मिला।"];
   if (!meta.title) errs.push("title नहीं है।");
   if (!["paper", "mock"].includes(meta.type || "paper")) errs.push("type: paper या mock लिखो।");
-  if (!["cg", "central"].includes(meta.level ?? "")) errs.push("level: cg या central लिखो।");
   if (!isDate(meta.date ?? "")) errs.push("date गलत है (YYYY-MM-DD)।");
   if (!meta.summary) errs.push("summary नहीं है।");
   return errs;

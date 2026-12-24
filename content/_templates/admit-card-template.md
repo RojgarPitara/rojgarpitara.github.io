@@ -1,6 +1,5 @@
 ---
 title: [संस्था] [परीक्षा का नाम] Admit Card 2027
-level: cg
 date: 2027-01-01
 org: [विभाग / संस्था]
 examdate: 2027-02-01

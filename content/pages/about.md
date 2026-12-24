@@ -4,14 +4,14 @@ desc: What RojgarPitara is, what information we share and how we prepare our pos
 lang: en
 ---
 
-{{SITE}} ({{DOMAIN}}) is an information portal in Hindi and English. Our aim is to bring Chhattisgarh and Central Government recruitment and exam preparation information together in one place, in simple language.
+{{SITE}} ({{DOMAIN}}) is an information portal in Hindi and English. Our aim is to bring government recruitment and exam preparation information together in one place, in simple language.
 
 ## What we offer
 
-- **CG Jobs:** recruitment by the Chhattisgarh government and its departments
-- **Central Jobs:** SSC, Railway, Bank, UPSC, Defence and other central recruitment
-- **Question Papers:** papers and practice sets for CG and Central exams
-- **Mock Test:** free tests with a timer and score
+- **Recruitment:** government job notifications
+- **Admit Card:** admit card updates with official download links
+- **Quiz & GK:** objective questions with answers and timed tests
+- **Old Papers:** previous exam question papers in PDF
 
 ## How we prepare posts
 

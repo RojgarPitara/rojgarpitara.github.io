@@ -32,7 +32,9 @@ const BASE = (() => {
     return '';
   }
 })();
-const SECTIONS = cfg.sections;
+// Ab sirf ek hi bharti section. Purani files ka "section:" (cg-jobs/central-jobs) sirf purane link bachane ke kaam aata hai.
+const SECTIONS = [{ id: 'jobs', kind: 'job', name: 'Recruitment', short: 'भर्ती' }];
+const OLD_SECTIONS = ['cg-jobs', 'central-jobs'];
 const SEC = Object.fromEntries(SECTIONS.map((s) => [s.id, s]));
 const PER_PAGE = 20;
 const MIN_WORDS = 450;
@@ -193,15 +195,14 @@ const QUIZ_V = hashFile(path.join(ROOT, 'assets', 'quiz.js'));
 
 /* Question papers aur mock test */
 const PSEC = {
-  paper: { dir: 'question-papers', name: 'Quiz & GK', icon: '🧠', h1: 'Quiz & GK: Practice Set और Mock Test (CG और Central)', intro: 'GK और परीक्षा के objective सवाल: उत्तर पढ़ो या टाइमर के साथ Test दो। कोई लॉगिन नहीं।' },
-  mock: { dir: 'mock-test', name: 'Quiz & GK', icon: '🧠', h1: 'Quiz & GK (CG और Central)', intro: 'टाइमर के साथ टेस्ट दो और तुरंत अपना स्कोर देखो।' },
+  paper: { dir: 'question-papers', name: 'Quiz & GK', icon: '🧠', h1: 'Quiz & GK: Practice Set और Mock Test', intro: 'GK और परीक्षा के objective सवाल: उत्तर पढ़ो या टाइमर के साथ Test दो। कोई लॉगिन नहीं।' },
+  mock: { dir: 'mock-test', name: 'Quiz & GK', icon: '🧠', h1: 'Quiz & GK', intro: 'टाइमर के साथ टेस्ट दो और तुरंत अपना स्कोर देखो।' },
 };
 const EXTRA = {
-  admit: { dir: 'admit-card', content: 'admit', name: 'Admit Card', icon: '🎫', h1: 'Admit Card (CG और Central)', intro: 'भर्ती और प्रवेश परीक्षाओं के Admit Card की जानकारी और आधिकारिक डाउनलोड लिंक।' },
-  old: { dir: 'old-papers', content: 'oldpapers', name: 'Old Papers', icon: '📚', h1: 'Old Question Papers PDF (CG और Central)', intro: 'पिछली परीक्षाओं के असली प्रश्न पत्र: साइट पर ही पढ़ो या PDF डाउनलोड करो।' },
+  admit: { dir: 'admit-card', content: 'admit', name: 'Admit Card', icon: '🎫', h1: 'Admit Card', intro: 'भर्ती और प्रवेश परीक्षाओं के Admit Card की जानकारी और आधिकारिक डाउनलोड लिंक।' },
+  old: { dir: 'old-papers', content: 'oldpapers', name: 'Old Papers', icon: '📚', h1: 'Old Question Papers PDF', intro: 'पिछली परीक्षाओं के असली प्रश्न पत्र: साइट पर ही पढ़ो या PDF डाउनलोड करो।' },
 };
 const NAV = [['jobs', 'jobs', 'Recruitment'], ['admit-card', 'admit-card', 'Admit Card'], ['question-papers', 'question-papers', 'Quiz & GK'], ['old-papers', 'old-papers', 'Old Papers'], ['tools', 'tools', 'Student Tools']];
-const PLEVEL = { cg: 'CG Exams', central: 'Central Exams' };
 
 /* ---------- ads / analytics ---------- */
 const ADS = cfg.adsense && cfg.adsense.client;
@@ -299,7 +300,7 @@ for (const file of fs.existsSync(postsDir) ? fs.readdirSync(postsDir).sort() : [
   if (seenSlugs.has(slug)) err('इस नाम की फ़ाइल दो बार है');
   seenSlugs.add(slug);
   if (!meta.title) err('title नहीं है');
-  if (!SEC[meta.section]) err(`section गलत है ("${meta.section || ''}"). इनमें से एक लिखो: ${SECTIONS.map((s) => s.id).join(', ')}`);
+
   if (!isDate(meta.date)) err('date गलत या खाली है (फ़ॉर्मेट: YYYY-MM-DD)');
   if (meta.updated && !isDate(meta.updated)) err('updated की तारीख गलत है (YYYY-MM-DD)');
   if (meta.lastdate && !isDate(meta.lastdate)) err('lastdate की तारीख गलत है (YYYY-MM-DD) या उसे खाली छोड़ दो');
@@ -315,7 +316,7 @@ for (const file of fs.existsSync(postsDir) ? fs.readdirSync(postsDir).sort() : [
   posts.push({
     slug,
     title: meta.title,
-    section: meta.section,
+    section: 'jobs',
     date: meta.date,
     updated: meta.updated || meta.date,
     org: meta.org || '',
@@ -328,9 +329,9 @@ for (const file of fs.existsSync(postsDir) ? fs.readdirSync(postsDir).sort() : [
     draft: isDraft,
     words,
     body,
-    url: `/${meta.section}/${slug}/`,
+    url: `/jobs/${slug}/`,
     banner: bannerOf(meta.banner),
-    movedFrom: SEC[meta.moved_from] && meta.moved_from !== meta.section ? meta.moved_from : '',
+    oldFrom: [...new Set([meta.section, meta.moved_from])].filter((v) => OLD_SECTIONS.includes(v)),
   });
 }
 posts.sort((a, b) => (b.date + b.updated).localeCompare(a.date + a.updated));
@@ -355,7 +356,6 @@ const papers = [];
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) bad.push('फ़ाइल का नाम गलत है');
     if (!meta.title) bad.push('title नहीं है');
     if (!PSEC[type]) bad.push('type: paper या mock लिखो');
-    if (!PLEVEL[meta.level]) bad.push('level: cg या central लिखो');
     if (!isDate(meta.date)) bad.push('date गलत है');
     if (!meta.summary) bad.push('summary नहीं है');
     if (meta.pdf && !/^https:\/\/\S+$/.test(meta.pdf)) bad.push('pdf का लिंक https:// से शुरू हो');
@@ -365,7 +365,7 @@ const papers = [];
     bad.push(...q.errors.slice(0, 5));
     if (bad.length) { warnings.push(`[papers/${file}] साइट पर नहीं जोड़ा: ${bad.join('; ')}`); continue; }
     papers.push({
-      slug, type, draft, title: meta.title, level: meta.level, exam: meta.exam || '', year: meta.year || '',
+      slug, type, draft, title: meta.title, exam: meta.exam || '', year: meta.year || '',
       date: meta.date, summary: meta.summary, pdf: meta.pdf || '', source: meta.source || '',
       duration: Math.max(0, parseInt(meta.duration, 10) || 0), negative: Math.max(0, parseFloat(meta.negative) || 0),
       intro: q.intro, questions: q.questions, banner: bannerOf(meta.banner), url: `/${PSEC[type].dir}/${slug}/`,
@@ -377,7 +377,6 @@ const papers = [];
 const mocks = papers.filter((p) => p.questions.length).map((p) => (p.type === 'mock' ? p : { ...p, url: `/mock-test/${p.slug}/`, fromPaper: true }));
 const paperList = { paper: papers.filter((p) => p.type === 'paper'), mock: mocks };
 const paperCard = (p, type) => `<a class="card" href="${p.url}">
-<div class="card-top"><span class="chip chip-job">${esc(PLEVEL[p.level])}</span></div>
 <h3>${esc(p.title)}</h3>
 <p class="card-sum">${esc(p.summary)}</p>
 <div class="card-meta">${p.exam ? `<span>${esc(p.exam)}</span>` : ''}${p.year ? `<span>${esc(p.year)}</span>` : ''}${p.questions.length ? `<span>${p.questions.length} सवाल</span>` : ''}${type === 'mock' && p.duration ? `<span>${p.duration} मिनट</span>` : ''}${type === 'paper' && p.pdf ? '<span>PDF</span>' : ''}${type === 'paper' && p.questions.length ? '<span>📝 Test भी दो</span>' : ''}</div>
@@ -401,14 +400,13 @@ for (const [kind, x] of Object.entries(EXTRA)) {
     const bad = [];
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) bad.push('फ़ाइल का नाम गलत है');
     if (!meta.title) bad.push('title नहीं है');
-    if (!PLEVEL[meta.level]) bad.push('level: cg या central लिखो');
     if (!isDate(meta.date)) bad.push('date गलत है');
     if (!meta.summary) bad.push('summary नहीं है');
     for (const k of ['link', 'source']) if (meta[k] && !/^https:\/\/\S+$/.test(meta[k])) bad.push(`${k} का लिंक https:// से शुरू हो`);
     if (kind === 'old' && !pdfOf(meta.pdf)) bad.push('pdf नहीं है');
     if (kind === 'old' && /^\/pdfs\//.test(meta.pdf || '') && !fs.existsSync(path.join(ROOT, 'static', meta.pdf))) bad.push(`PDF फ़ाइल static${meta.pdf} नहीं मिली`);
     if (bad.length) { warnings.push(`[${x.content}/${file}] साइट पर नहीं जोड़ा: ${bad.join('; ')}`); continue; }
-    extra[kind].push({ slug, draft, title: meta.title, level: meta.level, org: meta.org || '', exam: meta.exam || '', year: meta.year || '', date: meta.date, updated: isDate(meta.updated) ? meta.updated : meta.date,
+    extra[kind].push({ slug, draft, title: meta.title, org: meta.org || '', exam: meta.exam || '', year: meta.year || '', date: meta.date, updated: isDate(meta.updated) ? meta.updated : meta.date,
       examdate: meta.examdate || '', link: meta.link || '', source: meta.source || '', summary: meta.summary, pdf: pdfOf(meta.pdf), body, banner: bannerOf(meta.banner), url: `/${x.dir}/${slug}/` });
   }
   extra[kind].sort((a, b) => (b.year + b.date).localeCompare(a.year + a.date));
@@ -416,7 +414,6 @@ for (const [kind, x] of Object.entries(EXTRA)) {
 }
 const examDay = (v) => (isDate(v) ? fmtDate(v) : v);
 const extraCard = (p, kind) => `<a class="card" href="${p.url}">
-<div class="card-top"><span class="chip chip-job">${esc(PLEVEL[p.level])}</span></div>
 <h3>${esc(p.title)}</h3>
 <p class="card-sum">${esc(p.summary)}</p>
 <div class="card-meta">${[p.org, p.exam, p.year, kind === 'old' ? 'PDF' : p.examdate ? 'परीक्षा: ' + examDay(p.examdate) : ''].filter(Boolean).map((v) => `<span>${esc(v)}</span>`).join('')}<time datetime="${p.updated}">${esc(fmtDate(p.updated))}</time></div>
@@ -474,7 +471,7 @@ function card(p) {
   if (p.vacancies) meta.push(`<span>${esc(p.vacancies)} पद</span>`);
   if (p.benefit) meta.push(`<span>${esc(p.benefit)}</span>`);
   return `<a class="card${isExpired(p) ? ' is-expired' : ''}" href="${p.url}">
-<div class="card-top"><span class="chip chip-${s.kind}">${esc(s.short)}</span>${lastBadge(p)}</div>
+<div class="card-top">${lastBadge(p)}</div>
 <h3>${esc(p.title)}</h3>
 <p class="card-sum">${esc(p.summary)}</p>
 <div class="card-meta">${meta.join('')}<time datetime="${p.updated}">Updated: ${esc(fmtDate(p.updated))}</time></div>
@@ -506,7 +503,7 @@ function row(p) {
   const s = SEC[p.section];
   const d = (p.updated || p.date).split('-');
   const meta = [p.org, p.vacancies ? p.vacancies + ' पद' : '', p.benefit].filter(Boolean).map(esc).join(' · ');
-  return `<a class="nrow ${s.kind}${isExpired(p) ? ' is-expired' : ''}" href="${p.url}"><span class="ndate"><b>${parseInt(d[2], 10)}</b>${MON[parseInt(d[1], 10) - 1]}</span><span class="nmain"><strong>${esc(p.title)}</strong><small>${esc(s.short)}${meta ? ' · ' + meta : ''}</small></span><span class="nbadge">${lastBadge(p)}</span><span class="nview">View →</span></a>`;
+  return `<a class="nrow ${s.kind}${isExpired(p) ? ' is-expired' : ''}" href="${p.url}"><span class="ndate"><b>${parseInt(d[2], 10)}</b>${MON[parseInt(d[1], 10) - 1]}</span><span class="nmain"><strong>${esc(p.title)}</strong><small>${meta}</small></span><span class="nbadge">${lastBadge(p)}</span><span class="nview">View →</span></a>`;
 }
 function ptable(list, title, more) {
   if (!list.length) return '';
@@ -514,8 +511,8 @@ function ptable(list, title, more) {
     const s = SEC[p.section];
     const ds = fmtDate(p.updated || p.date).split(' ');
     const yr = ds.pop();
-    const meta = [s.short, p.org, p.vacancies ? p.vacancies + ' पद' : ''].filter(Boolean).map(esc).join(' · ');
-    return `<tr data-sec="${p.section}" class="${isExpired(p) ? 'is-expired' : ''}"><td class="pt-date"><b>${esc(ds.join(' '))}</b>${esc(yr)}</td><td class="pt-title"><a href="${p.url}">${esc(p.title)}</a><small>${meta}</small>${lastBadge(p)}</td><td class="pt-link"><a class="pt-view" href="${p.url}">View</a></td></tr>`;
+    const meta = [p.org, p.vacancies ? p.vacancies + ' पद' : ''].filter(Boolean).map(esc).join(' · ');
+    return `<tr class="${isExpired(p) ? 'is-expired' : ''}"><td class="pt-date"><b>${esc(ds.join(' '))}</b>${esc(yr)}</td><td class="pt-title"><a href="${p.url}">${esc(p.title)}</a><small>${meta}</small>${lastBadge(p)}</td><td class="pt-link"><a class="pt-view" href="${p.url}">View</a></td></tr>`;
   }).join('');
   return `<section class="ptable"><div class="pt-head"><h2>${title}</h2>${more ? `<a href="${more}">View All →</a>` : ''}</div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Post Name</th><th>Link</th></tr></thead><tbody>${body}</tbody></table></div></section>`;
 }
@@ -525,18 +522,16 @@ function latestSide(exclude) {
   const l = posts.slice().sort((a, b) => (b.updated || b.date).localeCompare(a.updated || a.date)).filter((x) => x.slug !== exclude).slice(0, 8);
   return l.length ? `<section class="block"><div class="block-head"><h2>Latest Updates</h2></div><ul class="plain">${l.map((x) => `<li><a href="${x.url}">${esc(x.title)}</a></li>`).join('')}</ul></section>` : '';
 }
-// CG aur Central ek hi jagah, upar filter buttons
 function jobsBlock(limit) {
   const list = limit ? posts.slice(0, limit) : posts;
-  const chips = `<div class="jfilter" role="group" aria-label="Filter" hidden><button type="button" class="on" data-sec="">सभी</button>${SECTIONS.map((s) => `<button type="button" data-sec="${s.id}">${esc(s.name)}</button>`).join('')}</div>`;
   if (!list.length) return '<div class="empty">पहली पोस्ट जल्द आ रही है।</div>';
-  return `<div class="jobs-box">${chips}${ptable(list, 'Recruitment (CG + Central)', limit ? '/jobs/' : '')}</div>`;
+  return ptable(list, 'Recruitment (भर्ती)', limit ? '/jobs/' : '');
 }
 function buildJobs() {
   writeOut('jobs/index.html', layout({
-    title: 'Recruitment: CG और Central Govt Jobs', desc: 'छत्तीसगढ़ और केंद्र सरकार की सभी ताज़ा भर्ती एक जगह।', p: '/jobs/', active: 'jobs',
+    title: 'Recruitment: सरकारी नौकरी भर्ती', desc: 'सभी ताज़ा सरकारी भर्ती एक जगह।', p: '/jobs/', active: 'jobs',
     body: `<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <span>Recruitment</span></nav>
-<header class="page-head"><h1>Recruitment (CG और Central भर्ती)</h1><p>छत्तीसगढ़ और केंद्र सरकार की सभी भर्ती एक जगह। ऊपर के बटन से छाँटें।</p></header>
+<header class="page-head"><h1>Recruitment (भर्ती)</h1><p>सभी सरकारी भर्ती एक जगह।</p></header>
 ${adSlot('top')}${jobsBlock(0)}${adSlot('bottom')}`,
   }));
 }
@@ -551,7 +546,7 @@ function buildHome() {
   const soonHtml = soon.length
     ? `<section class="block"><div class="block-head"><h2>⏰ जल्दी करो: Last Date पास है</h2></div><div class="hscroll">${soon.map((p) => {
         const left = dayDiff(TODAY, p.lastdate);
-        return `<a class="urgent" href="${p.url}"><span class="urgent-days">${left === 0 ? 'आज' : left + ' दिन'}</span><strong>${esc(p.title)}</strong><small>${esc(SEC[p.section].short)}</small></a>`;
+        return `<a class="urgent" href="${p.url}"><span class="urgent-days">${left === 0 ? 'आज' : left + ' दिन'}</span><strong>${esc(p.title)}</strong><small>${esc(p.org || '')}</small></a>`;
       }).join('')}</div></section>`
     : '';
   const tgBlock = (cfg.telegramUrl || cfg.whatsappUrl) ? `<section class="cta"><h2>📢 हमारे Channel से जुड़ें</h2><p>हर नई भर्ती, प्रश्न पत्र और टेस्ट का छोटा अपडेट और लिंक सबसे पहले पाएँ।</p>${joinRow()}</section>` : '';
@@ -584,38 +579,9 @@ ${adSlot('bottom')}
   writeOut('index.html', layout({ title: cfg.name, desc: cfg.description, p: '/', body, ld, active: 'home' }).replace(`<title>${esc(cfg.name)}</title>`, `<title>${esc(cfg.name)} - ${esc(cfg.tagline)}</title>`));
 }
 
-// Section pages (with pagination)
-function buildSection(s) {
-  const list = bySection(s.id);
-  const pages = Math.max(1, Math.ceil(list.length / PER_PAGE));
-  for (let n = 1; n <= pages; n++) {
-    const slice = list.slice((n - 1) * PER_PAGE, n * PER_PAGE);
-    const p = n === 1 ? `/${s.id}/` : `/${s.id}/page/${n}/`;
-    const pager = pages > 1
-      ? `<nav class="pager" aria-label="Pages">${n > 1 ? `<a href="${n === 2 ? `/${s.id}/` : `/${s.id}/page/${n - 1}/`}">← Previous</a>` : '<span></span>'}<span>Page ${n} / ${pages}</span>${n < pages ? `<a href="/${s.id}/page/${n + 1}/">Next →</a>` : '<span></span>'}</nav>`
-      : '';
-    const body = `
-<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <span>${esc(s.name)}</span></nav>
-<header class="page-head"><h1>${esc(s.h1)}</h1><p>${esc(s.intro)}</p></header>
-${adSlot('top')}
-${slice.length ? ptable(slice, esc(s.name)) : emptyBox(s)}
-${pager}
-${adSlot('bottom')}`;
-    const ld = [{
-      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
-      itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: SITE + '/' },
-        { '@type': 'ListItem', position: 2, name: s.name, item: SITE + `/${s.id}/` },
-      ],
-    }];
-    writeOut(p.slice(1) + 'index.html', layout({
-      title: n === 1 ? s.h1 : `${s.h1} - पेज ${n}`,
-      desc: s.desc, p, body, ld, active: s.id,
-    }));
-  }
-}
 
 // Post pages
+const redirect = (to, label) => `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}${to}"><meta http-equiv="refresh" content="0;url=${BASE}${to}"><a href="${BASE}${to}">${esc(label)}</a>`;
 function buildPost(p) {
   const s = SEC[p.section];
   const { parts, toc } = renderMarkdown(p.body);
@@ -647,7 +613,7 @@ function buildPost(p) {
 <nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <a href="/${s.id}/">${esc(s.name)}</a> › <span>${esc(p.title)}</span></nav>
 <article class="post">
   <header>
-    <div class="post-tags"><span class="chip chip-${s.kind}">${esc(s.short)}</span>${lastBadge(p)}</div>
+    <div class="post-tags">${lastBadge(p)}</div>
     <h1>${esc(p.title)}</h1>
     <p class="post-by">📅 Published: ${esc(fmtDate(p.date))}${p.updated !== p.date ? ' · Updated: ' + esc(fmtDate(p.updated)) : ''} · ${esc(cfg.name)} Team</p>
     ${(cfg.telegramUrl || cfg.whatsappUrl) ? `<div class="follow-strip"><span>📢 नई भर्ती की सूचना सबसे पहले पाएँ</span>${joinRow('join-sm')}</div>` : ''}
@@ -701,9 +667,9 @@ ${latestSide(p.slug)}`;
       ],
     },
   ];
-  writeOut(`${p.section}/${p.slug}/index.html`, layout({ title: p.title, desc: p.summary, p: p.url, body, type: 'article', ld, active: s.id, noindex: p.draft, image: p.banner }));
-  // section badla gaya ho to purana link naye par le jaye
-  if (p.movedFrom) writeOut(`${p.movedFrom}/${p.slug}/index.html`, `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}${p.url}"><meta http-equiv="refresh" content="0;url=${BASE}${p.url}"><a href="${BASE}${p.url}">${esc(p.title)}</a>`);
+  writeOut(`jobs/${p.slug}/index.html`, layout({ title: p.title, desc: p.summary, p: p.url, body, type: 'article', ld, active: s.id, noindex: p.draft, image: p.banner }));
+  // purane link (/cg-jobs/..., /central-jobs/...) naye par le jate hain
+  p.oldFrom.forEach((o) => writeOut(`${o}/${p.slug}/index.html`, redirect(p.url, p.title)));
 }
 
 // Student tools: hub + one page per tool
@@ -753,10 +719,8 @@ function buildPapers() {
   for (const [type, s] of Object.entries(PSEC)) {
     const list = paperList[type];
     if (type === 'mock') writeOut('mock-test/index.html', `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><link rel="canonical" href="${SITE}/question-papers/"><meta http-equiv="refresh" content="0;url=${BASE}/question-papers/"><a href="${BASE}/question-papers/">Quiz &amp; GK</a>`);
-    const groups = Object.entries(PLEVEL).map(([lv, name]) => {
-      const l = (type === 'paper' ? papers : list).filter((p) => p.level === lv);
-      return `<section class="block"><div class="block-head"><h2>${name}</h2></div>${l.length ? `<div class="cards">${l.map((p) => paperCard(p, p.type)).join('')}</div>` : '<div class="empty">जल्द आ रहे हैं।</div>'}</section>`;
-    }).join('');
+    const l = (type === 'paper' ? papers : list);
+    const groups = `<section class="block">${l.length ? `<div class="cards">${l.map((p) => paperCard(p, p.type)).join('')}</div>` : '<div class="empty">जल्द आ रहे हैं।</div>'}</section>`;
     if (type === 'paper') writeOut(`${s.dir}/index.html`, layout({
       title: s.h1, desc: s.intro, p: `/${s.dir}/`, active: s.dir,
       body: `<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <span>${s.name}</span></nav>
@@ -795,7 +759,7 @@ ${introHtml}${qs}${p.questions.length ? `<p><a class="btn btn-official" href="/m
         extraJs: (type === 'mock' ? `<script src="/assets/quiz.js?v=${QUIZ_V}" defer></script>` : '') + katexJs,
         body: `<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <a href="/${s.dir}/">${s.name}</a> › <span>${esc(p.title)}</span></nav>
 <article class="post">
-<header><div class="post-tags"><span class="chip chip-job">${esc(PLEVEL[p.level])}</span></div><h1>${esc(p.title)}</h1><p class="post-sum">${esc(p.summary)}</p></header>
+<header><h1>${esc(p.title)}</h1><p class="post-sum">${esc(p.summary)}</p></header>
 ${bannerImg(p.banner, p.title)}
 ${joinRow()}
 ${adSlot('top')}
@@ -821,10 +785,8 @@ function pdfBox(pdf) {
 }
 function buildExtra() {
   for (const [kind, x] of Object.entries(EXTRA)) {
-    const groups = Object.entries(PLEVEL).map(([lv, name]) => {
-      const l = extra[kind].filter((p) => p.level === lv);
-      return `<section class="block"><div class="block-head"><h2>${name}</h2></div>${l.length ? `<div class="cards">${l.map((p) => extraCard(p, kind)).join('')}</div>` : '<div class="empty">जल्द आ रहे हैं।</div>'}</section>`;
-    }).join('');
+    const l = extra[kind];
+    const groups = `<section class="block">${l.length ? `<div class="cards">${l.map((p) => extraCard(p, kind)).join('')}</div>` : '<div class="empty">जल्द आ रहे हैं।</div>'}</section>`;
     writeOut(`${x.dir}/index.html`, layout({
       title: x.h1, desc: x.intro, p: `/${x.dir}/`, active: x.dir,
       body: `<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <span>${x.name}</span></nav>
@@ -842,7 +804,7 @@ ${adSlot('top')}${groups}${adSlot('bottom')}`,
         extraJs: kind === 'old' && p.pdf.startsWith('/pdfs/') ? `<script src="/assets/pdfview.js?v=${PDFV}" type="module"></script>` : '',
         body: `<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <a href="/${x.dir}/">${x.name}</a> › <span>${esc(p.title)}</span></nav>
 <article class="post">
-<header><div class="post-tags"><span class="chip chip-job">${esc(PLEVEL[p.level])}</span></div><h1>${esc(p.title)}</h1><p class="post-sum">${esc(p.summary)}</p></header>
+<header><h1>${esc(p.title)}</h1><p class="post-sum">${esc(p.summary)}</p></header>
 ${bannerImg(p.banner, p.title)}
 ${joinRow()}
 ${adSlot('top')}
@@ -891,7 +853,7 @@ function buildSearch() {
 
 function build404() {
   const body = `<div class="page-head"><h1>Page Not Found (404)</h1><p>यह लिंक गलत है या पोस्ट हटा दी गई है। नीचे से सही सेक्शन खोलें।</p></div>
-<div class="hero-links">${SECTIONS.map((s) => `<a class="pill pill-${s.kind}" href="/${s.id}/">${esc(s.name)}</a>`).join('')}</div>`;
+<div class="hero-links"><a class="pill pill-job" href="/jobs/">Recruitment</a></div>`;
   writeOut('404.html', layout({ title: 'Page Not Found', desc: 'Page Not Found', p: '/404/', body, noindex: true }));
 }
 
@@ -899,7 +861,6 @@ function buildFeeds() {
   const urls = [
     { loc: '/', lastmod: posts[0] ? posts[0].updated : TODAY },
     { loc: '/jobs/', lastmod: posts[0] ? posts[0].updated : TODAY },
-    ...SECTIONS.map((s) => ({ loc: `/${s.id}/`, lastmod: (bySection(s.id)[0] || {}).updated || TODAY })),
     ...posts.filter((p) => !p.draft).map((p) => ({ loc: p.url, lastmod: p.updated })),
     { loc: '/question-papers/', lastmod: (papers[0] || {}).date || TODAY },
     ...papers.filter((p) => !p.draft).map((p) => ({ loc: p.url, lastmod: p.date })),
@@ -969,7 +930,7 @@ if (fs.existsSync(path.join(ROOT, 'static'))) copyDir(path.join(ROOT, 'static'),
 
 if (!errors.length) {
   buildHome();
-  SECTIONS.forEach(buildSection);
+  OLD_SECTIONS.forEach((o) => writeOut(`${o}/index.html`, redirect('/jobs/', 'Recruitment')));
   buildJobs();
   posts.forEach(buildPost);
   buildPapers();

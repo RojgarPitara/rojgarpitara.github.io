@@ -837,11 +837,6 @@ th{background:var(--navy);color:#fff}
 #ck button{flex:1}
 @media (max-width:700px){#ck{bottom:calc(72px + env(safe-area-inset-bottom))}}
 .post-banner{display:block;width:100%;height:auto;border-radius:var(--radius);margin:10px 0 16px;border:1px solid var(--line)}
-.jfilter{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 -8px}
-.jfilter[hidden]{display:none}
-.jfilter button{font:600 14px var(--head);min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
-.jfilter button.on{background:var(--blue);border-color:var(--blue);color:#fff}
-.ptable tr[hidden]{display:none}
 #bn{position:fixed;inset:0;z-index:100;background:rgba(10,20,30,.6);overflow:auto;padding:16px}
 #bn[hidden]{display:none}
 #bn .tool-box{max-width:600px;margin:20px auto}

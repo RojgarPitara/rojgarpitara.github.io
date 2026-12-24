@@ -16,8 +16,8 @@
   var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
   var demoSent = { 'demo-already-sent': 'sent' };
   var demoPosts = [
-    { slug: 'demo-new-job', key: 'demo-new-job', kind: 'job', title: 'डेमो पोस्ट: CG भर्ती (नकली)', sectionName: 'CG Jobs', url: '../cg-jobs/index.html' },
-    { slug: 'demo-already-sent', key: 'demo-already-sent', kind: 'job', title: 'डेमो पोस्ट: पहले भेजी जा चुकी', sectionName: 'Central Jobs', url: '../central-jobs/index.html' }
+    { slug: 'demo-new-job', key: 'demo-new-job', kind: 'job', title: 'डेमो पोस्ट: भर्ती (नकली)', sectionName: 'Recruitment', url: '../jobs/index.html' },
+    { slug: 'demo-already-sent', key: 'demo-already-sent', kind: 'job', title: 'डेमो पोस्ट: पहले भेजी जा चुकी', sectionName: 'Recruitment', url: '../jobs/index.html' }
   ];
 
   var demoStats = (function () {
@@ -30,7 +30,7 @@
       days: days,
       top: [
         { path: '/', views: 1200, visitors: 900 },
-        { path: '/cg-jobs/sample-cg-job/', views: 640, visitors: 410 },
+        { path: '/jobs/sample-job/', views: 640, visitors: 410 },
         { path: '/mock-test/', views: 380, visitors: 260 },
         { path: '/tools/photo-resize/', views: 210, visitors: 150 }
       ] };
@@ -311,7 +311,7 @@
   var editing = null; // nayi post wale form me jo post khuli hai
   var KNOWN = ['title', 'section', 'date', 'updated', 'org', 'vacancies', 'benefit', 'lastdate', 'source', 'summary', 'draft', 'important'];
   function demoMd(type) {
-    return type === 'post' ? '---\ntitle: डेमो पोस्ट\nsection: cg-jobs\ndate: 2026-12-01\nsource: https://example.com/a\nsummary: डेमो\n---\n\nडेमो टेक्स्ट' : SAMPLES[type === 'oldpaper' ? 'oldpaper' : type];
+    return type === 'post' ? '---\ntitle: डेमो पोस्ट\nsection: jobs\ndate: 2026-12-01\nsource: https://example.com/a\nsummary: डेमो\n---\n\nडेमो टेक्स्ट' : SAMPLES[type === 'oldpaper' ? 'oldpaper' : type];
   }
   async function startEdit(slug, type) {
     if (!(await hasNewFn())) return say(OLD_V, 'err');
@@ -323,7 +323,6 @@
     if (type === 'post') {
       var m = r.meta;
       editing = null; $('newpost').reset();
-      secSel.value = m.section || '';
       $('f-title').value = m.title || ''; $('f-date').value = m.date || today(); $('f-lastdate').value = m.lastdate || '';
       $('f-source').value = m.source || ''; $('f-summary').value = m.summary || ''; $('f-org').value = m.org || '';
       $('f-vac').value = m.vacancies || ''; $('f-ben').value = m.benefit || '';
@@ -333,7 +332,7 @@
       editing = { extra: Object.keys(m).filter(function (k) { return KNOWN.indexOf(k) === -1; }).map(function (k) { return k + ': ' + m[k]; }) };
       $('f-edit').textContent = '✏️ Edit हो रही है: ' + slug + ' — बदलकर Save दबाओ। (Clear दबाने से edit बंद होगा)';
       $('f-edit').hidden = false;
-      tab('new'); syncKind(); refresh();
+      tab('new'); refresh();
     } else {
       qpReset();
       $('qp-type').value = type; qpType();
@@ -522,9 +521,9 @@
 
   // ---------- Upload: Quiz / Admit Card / purana paper ----------
   var SAMPLES = {
-    paper: '---\ntitle: CG GK Quiz - Set 1\ntype: paper\nlevel: cg\nexam: CG Vyapam\nyear: 2027\ndate: {D}\nsummary: छत्तीसगढ़ GK के सवाल, उत्तर और व्याख्या के साथ।\nduration: 10\nnegative: 0\n---\n\nQ1. छत्तीसगढ़ राज्य कब बना?\nA) 1 नवंबर 2000\nB) 9 नवंबर 2000\nC) 15 नवंबर 2000\nD) 26 जनवरी 2001\nAnswer: A\nExplanation: 1 नवंबर 2000 को मध्य प्रदेश से अलग हुआ।\n',
-    admit: '---\ntitle: [परीक्षा का नाम] Admit Card 2027\nlevel: cg\ndate: {D}\norg: [विभाग]\nexamdate: \nlink: \nsummary: [1-2 लाइन की जानकारी]\n---\n\n## Admit Card कैसे डाउनलोड करें\n\n1. ऊपर दिए बटन से आधिकारिक वेबसाइट खोलें।\n2. Registration number और जन्म तारीख भरें।\n3. डाउनलोड करके प्रिंट निकालें।\n',
-    oldpaper: '---\ntitle: [परीक्षा का नाम] Question Paper 2025\nlevel: cg\nexam: [परीक्षा का नाम]\nyear: 2025\ndate: {D}\nsummary: [किस परीक्षा का असली प्रश्न पत्र है]\npdf: \n---\n'
+    paper: '---\ntitle: GK Quiz - Set 1\ntype: paper\nexam: Vyapam\nyear: 2027\ndate: {D}\nsummary: GK के सवाल, उत्तर और व्याख्या के साथ।\nduration: 10\nnegative: 0\n---\n\nQ1. छत्तीसगढ़ राज्य कब बना?\nA) 1 नवंबर 2000\nB) 9 नवंबर 2000\nC) 15 नवंबर 2000\nD) 26 जनवरी 2001\nAnswer: A\nExplanation: 1 नवंबर 2000 को मध्य प्रदेश से अलग हुआ।\n',
+    admit: '---\ntitle: [परीक्षा का नाम] Admit Card 2027\ndate: {D}\norg: [विभाग]\nexamdate: \nlink: \nsummary: [1-2 लाइन की जानकारी]\n---\n\n## Admit Card कैसे डाउनलोड करें\n\n1. ऊपर दिए बटन से आधिकारिक वेबसाइट खोलें।\n2. Registration number और जन्म तारीख भरें।\n3. डाउनलोड करके प्रिंट निकालें।\n',
+    oldpaper: '---\ntitle: [परीक्षा का नाम] Question Paper 2025\nexam: [परीक्षा का नाम]\nyear: 2025\ndate: {D}\nsummary: [किस परीक्षा का असली प्रश्न पत्र है]\npdf: \n---\n'
   };
   var TPL = { paper: 'question-paper', admit: 'admit-card', oldpaper: 'old-paper' };
   var PREFIX = { admit: 'admit:', oldpaper: 'old:' };
@@ -542,7 +541,6 @@
     var m = r.meta, errs = [], q = { questions: [], errors: [] }, type = m.type || 'paper';
     if (!m.title) errs.push('title नहीं है।');
     if (/\[[^\]]*\]/.test(m.title || '')) errs.push('title में [ ] वाला नमूना टेक्स्ट बचा है।');
-    if (m.level !== 'cg' && m.level !== 'central') errs.push('level: cg या central लिखो।');
     if (!isoDate(m.date || '')) errs.push('date: YYYY-MM-DD लिखो।');
     if (!m.summary) errs.push('summary नहीं है।');
     ['link', 'source'].forEach(function (k) { if (m[k] && !/^https:\/\/\S+$/.test(m[k])) errs.push(k + ' का लिंक https:// से शुरू हो।'); });
@@ -637,23 +635,8 @@
   });
 
   // ---------- नई पोस्ट form ----------
-  var SECTIONS = C.sections && C.sections.length ? C.sections : [
-    { id: 'cg-jobs', name: 'CG जॉब्स', kind: 'job' }, { id: 'central-jobs', name: 'Central जॉब्स', kind: 'job' }
-  ];
-  var secSel = $('f-section');
-  secSel.required = true;
-  secSel.innerHTML = '<option value="">-- चुनो: CG या Central --</option>' + SECTIONS.map(function (s) { return '<option value="' + esc(s.id) + '">' + esc(s.name) + '</option>'; }).join('');
   function today() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); }
   $('f-date').value = today();
-
-  function kindOf(id) { var s = SECTIONS.filter(function (x) { return x.id === id; })[0]; return s ? s.kind : 'job'; }
-  function syncKind() {
-    var job = kindOf(secSel.value) === 'job';
-    $('row-vac').hidden = !job;
-    $('row-ben').hidden = job;
-  }
-  secSel.addEventListener('change', syncKind);
-  syncKind();
 
   function words(t) { return (t.trim().match(/\S+/g) || []).length; }
   function updWc() {
@@ -666,7 +649,7 @@
     var r = String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).slice(0, 8).join('-');
     return /[a-z]{3}/.test(r) ? r.slice(0, 70).replace(/-+$/, '') : '';
   }
-  var FIELDS = ['f-section', 'f-title', 'f-date', 'f-lastdate', 'f-source', 'f-summary', 'f-org', 'f-vac', 'f-ben', 'f-body', 'f-slug'];
+  var FIELDS = ['f-title', 'f-date', 'f-lastdate', 'f-source', 'f-summary', 'f-org', 'f-vac', 'f-ben', 'f-body', 'f-slug'];
   var DKEY = 'rp_admin_draft';
   function saveDraft() {
     if (editing) return; // edit karte waqt naya draft kharab na ho
@@ -728,7 +711,6 @@
     var r = parseMd($('paste').value);
     if (!r) { say('--- वाला front matter नहीं मिला। पूरी फ़ाइल (ऊपर के --- समेत) paste करो।', 'err'); return; }
     var m = r.meta;
-    if (m.section && SECTIONS.some(function (s) { return s.id === m.section; })) secSel.value = m.section;
     $('f-title').value = m.title || '';
     if (m.date) $('f-date').value = m.date;
     $('f-lastdate').value = m.lastdate || '';
@@ -739,7 +721,7 @@
     $('f-ben').value = m.benefit || '';
     $('f-draft').checked = /^(true|yes|1)$/i.test(m.draft || '');
     $('f-body').value = r.body;
-    syncKind(); onEdit();
+    onEdit();
     say('खाने भर गए ✅ नीचे जाँचकर Save करो।', 'ok');
   });
 
@@ -748,11 +730,9 @@
 
   function buildMd() {
     var errs = [];
-    var kind = kindOf(secSel.value);
     var title = oneLine($('f-title').value), date = $('f-date').value, last = $('f-lastdate').value;
     var src = $('f-source').value.trim(), sum = oneLine($('f-summary').value), draft = $('f-draft').checked;
     var body = $('f-body').value.replace(/\r\n/g, '\n').trim();
-    if (!secSel.value) errs.push('सेक्शन चुनो: CG या Central।');
     if (!title) errs.push('शीर्षक खाली है।');
     if (!isoDate(date)) errs.push('तारीख गलत है।');
     if (last && !isoDate(last)) errs.push('आखिरी तारीख गलत है।');
@@ -762,15 +742,15 @@
     if (!body) errs.push('पोस्ट का टेक्स्ट खाली है।');
     if (!draft && /\[[^\]]*\]/.test(title)) errs.push('शीर्षक में [ ] वाला टेम्पलेट टेक्स्ट बचा है।');
     var slug = $('f-slug').value.trim().toLowerCase();
-    if (!slug) slug = slugFrom(title) || (secSel.value + '-' + date + '-' + Math.random().toString(36).slice(2, 6));
+    if (!slug) slug = slugFrom(title) || ('bharti-' + date + '-' + Math.random().toString(36).slice(2, 6));
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) errs.push('फ़ाइल का नाम सिर्फ़ अंग्रेज़ी छोटे अक्षर, अंक और - में हो (जैसे cg-patwari-2026)।');
     if (errs.length) return { errs: errs };
 
-    var fm = ['title: ' + title, 'section: ' + secSel.value, 'date: ' + date, 'updated: ' + today()];
+    var fm = ['title: ' + title, 'section: jobs', 'date: ' + date, 'updated: ' + today()];
     var org = oneLine($('f-org').value);
     if (org) fm.push('org: ' + org);
-    if (kind === 'job') { var v = oneLine($('f-vac').value); if (v) fm.push('vacancies: ' + v); }
-    else { var b = oneLine($('f-ben').value); if (b) fm.push('benefit: ' + b); }
+    var v = oneLine($('f-vac').value); if (v) fm.push('vacancies: ' + v);
+    { var b = oneLine($('f-ben').value); if (b) fm.push('benefit: ' + b); }
     if (last) fm.push('lastdate: ' + last);
     fm.push('source: ' + src, 'summary: ' + sum);
     if (draft) fm.push('draft: true');
@@ -802,7 +782,7 @@
             // purani post badalte waqt "auto" purana banner nahi badalta
             image: $('f-over').checked && $('f-bn').value === 'auto' ? '' : await pickBanner('f-bn', {
               title: oneLine($('f-title').value), org: oneLine($('f-org').value),
-              vacancies: kindOf(secSel.value) === 'job' ? oneLine($('f-vac').value) : '', lastdate: $('f-lastdate').value
+              vacancies: oneLine($('f-vac').value), lastdate: $('f-lastdate').value
             })
           })
         });
@@ -811,13 +791,13 @@
         else say(data.message || ('गड़बड़ी (' + res.status + ')'), res.status === 409 ? 'info' : 'err');
         if (res.ok && data.ok) {
           var send = $('f-tg').checked && !$('f-over').checked && !$('f-draft').checked;
-          endEdit(); $('newpost').reset(); clearDraft(); $('f-date').value = today(); syncKind(); refresh();
+          endEdit(); $('newpost').reset(); clearDraft(); $('f-date').value = today(); refresh();
           window.scrollTo(0, 0);
           if (send) await autoSend(r.slug);
         }
       }
       if (msgBox.firstChild) msgBox.firstChild.style.whiteSpace = 'pre-line';
-      if (DEMO) { endEdit(); $('newpost').reset(); clearDraft(); $('f-date').value = today(); syncKind(); refresh(); }
+      if (DEMO) { endEdit(); $('newpost').reset(); clearDraft(); $('f-date').value = today(); refresh(); }
     } catch (err) {
       say(err.message || 'नेटवर्क की दिक्कत। दोबारा कोशिश करो।', 'err');
     }
@@ -827,13 +807,13 @@
 
   // form wiring
   $('newpost').addEventListener('input', onEdit);
-  $('newpost').addEventListener('change', function () { syncKind(); onEdit(); });
+  $('newpost').addEventListener('change', function () { onEdit(); });
   function endEdit() { editing = null; $('f-slug').readOnly = false; $('f-edit').hidden = true; }
   $('clearform').addEventListener('click', function () {
     if (!DEMO && ($('f-title').value || $('f-body').value) && !confirm('फ़ॉर्म का सब कुछ साफ़ कर दें?')) return;
-    var was = !!editing; endEdit(); $('newpost').reset(); if (!was) clearDraft(); $('f-date').value = today(); syncKind(); refresh(); say('');
+    var was = !!editing; endEdit(); $('newpost').reset(); if (!was) clearDraft(); $('f-date').value = today(); refresh(); say('');
   });
-  restoreDraft(); syncKind(); refresh(); qpType();
+  restoreDraft(); refresh(); qpType();
 
   // ऊपर की एक-नज़र पट्टी: आज के visitors, कुल visitors, live posts
   async function loadOverview() {

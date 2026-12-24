@@ -1,11 +1,10 @@
 ---
-title: CG Vyapam Patwari Question Paper 2024 (Hindi)
+title: Vyapam Patwari Question Paper 2024 (Hindi)
 type: paper
-level: cg
-exam: CG Vyapam Patwari
+exam: Vyapam Patwari
 year: 2024
 date: 2026-12-23
-summary: CG Vyapam Patwari 2024 के प्रश्न, सही उत्तर और व्याख्या के साथ।
+summary: Vyapam Patwari 2024 के प्रश्न, सही उत्तर और व्याख्या के साथ।
 pdf: 
 source: 
 duration: 10

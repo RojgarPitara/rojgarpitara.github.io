@@ -1,6 +1,5 @@
 ---
 title: [परीक्षा का नाम] Question Paper [साल]
-level: cg
 exam: [परीक्षा का नाम]
 year: 2025
 date: 2027-01-01
