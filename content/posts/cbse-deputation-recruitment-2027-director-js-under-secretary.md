@@ -1,13 +1,13 @@
 ---
 title: CBSE Deputation Recruitment 2027 – Director, JS, Under Secretary
-section: central-jobs
+section: jobs
 date: 2026-12-19
-updated: 2026-12-19
-source: https://rojgarpitara.github.io
-summary: CBSE ne deputation aadhar par Director/Regional Director, Joint Secretary, Addl. IAFA aur Under Secretary (OL) ke kul 5 padon par bharti nikali hai. Online aavedan 18.12.2026 se 02.02.2027 tak kiye ja sakte hain.
+updated: 2026-12-24
 org: CBSE
 vacancies: 5
 lastdate: 2027-02-02
+source: https://cbseit.in/cbse/2026/recruit/index.aspx
+summary: CBSE ne deputation aadhar par Director/Regional Director, Joint Secretary, Addl. IAFA aur Under Secretary (OL) ke kul 5 padon par bharti nikali hai. Online aavedan 18.12.2026 se 02.02.2027 tak kiye ja sakte hain.
 ---
 
 केंद्रीय माध्यमिक शिक्षा बोर्ड (CBSE) ने प्रतिनियुक्ति (Deputation) के आधार पर 4 अलग-अलग तरह के 5 वरिष्ठ पदों पर भर्ती का विज्ञापन जारी किया है। इन पदों में Director/Regional Director, Joint Secretary, Additional IAFA और Under Secretary (OL) शामिल हैं। इच्छुक और पात्र अधिकारी 18 दिसंबर 2026 से 2 फरवरी 2027 तक ऑनलाइन आवेदन कर सकते हैं। ऑनलाइन फॉर्म भरने के बाद उसकी हार्ड कॉपी जरूरी दस्तावेजों के साथ CBSE कार्यालय भी भेजनी होगी।
