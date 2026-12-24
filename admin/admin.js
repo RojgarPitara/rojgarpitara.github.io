@@ -224,42 +224,53 @@
     if (!res.ok || !data.ok) throw new Error(data.message || ('गड़बड़ी (' + res.status + ')'));
     return data;
   }
+  var GROUPS = [
+    { type: 'post', kinds: ['job'], label: 'Recruitment' },
+    { type: 'paper', kinds: ['paper', 'mock'], label: 'Quiz & GK' },
+    { type: 'admit', kinds: ['admit'], label: 'Admit Card' },
+    { type: 'oldpaper', kinds: ['old'], label: 'Old Papers (PDF)' }
+  ];
+  var OLD_V = 'Supabase में publish-post function का नया code Deploy करो, तभी Edit, Admit Card और Old Papers चलेंगे।';
+  var newFnOk = false;
+  async function hasNewFn() {
+    if (DEMO || newFnOk) return true;
+    try { newFnOk = (await callPublish({ action: 'ping' })).v >= 3; } catch (_) { newFnOk = false; }
+    return newFnOk;
+  }
+  function mgRow(title, sub, slug, isHidden, type) {
+    var a = ' data-type="' + type + '" data-slug="' + esc(slug) + '"';
+    return '<div class="admin-row" data-slug="' + esc(slug) + '"><div class="t"><strong>' + esc(title) + '</strong><small>' + esc(sub) + '</small></div>' +
+      '<div class="row-btns"><button class="btn btn-sm" data-mg="edit"' + a + '>✏️ Edit</button><button class="btn btn-sm btn-ghost" data-mg="banner"' + a + '>🖼 Banner</button><button class="btn btn-sm btn-ghost" data-mg="' + (isHidden ? 'show' : 'hide') + '"' + a + '>' + (isHidden ? '👁 Show' : '🙈 Hide') + '</button>' +
+      '<button class="btn btn-sm btn-danger" data-mg="delete"' + a + '>🗑 Delete</button></div></div>';
+  }
   async function loadManage() {
     var box = $('mglist');
     box.innerHTML = '<p class="muted">लोड हो रहा है…</p>';
     try {
       var live = DEMO ? demoPosts.filter(function (p) { return demoRemoved.indexOf(p.slug) === -1 && demoHidden.indexOf(p.slug) === -1; })
                       : await (await fetch('/posts.json?t=' + Date.now(), { cache: 'no-store' })).json();
-      var all = DEMO ? demoPosts.map(function (p) { return p.slug; }).concat(['demo-hidden-post']).filter(function (x) { return demoRemoved.indexOf(x) === -1; })
-                     : (await callPublish({ action: 'list' })).slugs;
-      var papersAll = DEMO ? [] : (await callPublish({ action: 'list', type: 'paper' })).slugs;
-      var livePapers = {};
-      live.forEach(function (p) { if (p.kind && p.kind !== 'job' && !livePapers[p.slug]) livePapers[p.slug] = p; });
-      live = live.filter(function (p) { return !p.kind || p.kind === 'job'; });
-      var liveSlugs = {}; live.forEach(function (p) { liveSlugs[p.slug] = 1; });
-      var hidden = all.filter(function (x) { return !liveSlugs[x]; });
-      var row = function (title, sub, slug, isHidden, type) {
-        var t = ' data-type="' + (type || 'post') + '"';
-        return '<div class="admin-row" data-slug="' + esc(slug) + '"><div class="t"><strong>' + esc(title) + '</strong><small>' + esc(sub) + '</small></div>' +
-          '<div class="row-btns"><button class="btn btn-sm btn-ghost" data-mg="banner"' + t + ' data-slug="' + esc(slug) + '">🖼 Banner</button><button class="btn btn-sm btn-ghost" data-mg="' + (isHidden ? 'show' : 'hide') + '"' + t + ' data-slug="' + esc(slug) + '">' + (isHidden ? '👁 Show' : '🙈 Hide') + '</button>' +
-          '<button class="btn btn-sm btn-danger" data-mg="delete"' + t + ' data-slug="' + esc(slug) + '">🗑 Delete</button></div></div>';
-      };
-      var html = '<h2 style="font-size:19px;margin:10px 0 6px">साइट पर दिख रही (' + live.length + ')</h2>' +
-        (live.length ? live.slice(0, 100).map(function (p) { return row(p.title, p.sectionName, p.slug, false); }).join('') : '<p class="muted">कोई नहीं।</p>') +
-        '<h2 style="font-size:19px;margin:22px 0 6px">छुपी हुई / ड्राफ़्ट (' + hidden.length + ')</h2>' +
-        (hidden.length ? hidden.map(function (x) { return row(x, 'फ़ाइल: ' + x + '.md (साइट पर नहीं दिखती)', x, true); }).join('') : '<p class="muted">कोई नहीं।</p>');
-      html += '<h2 style="font-size:19px;margin:22px 0 6px">Question Paper / Mock Test (' + papersAll.length + ')</h2>' +
-        (papersAll.length ? papersAll.map(function (x) {
-          var p = livePapers[x];
-          return row(p ? p.title : x, p ? p.sectionName : 'फ़ाइल: ' + x + '.md (साइट पर नहीं दिखती)', x, !p, 'paper');
-        }).join('') : '<p class="muted">कोई नहीं।</p>');
-      box.innerHTML = html;
+      // purana function admit/oldpaper ko "post" samajh leta hai, isliye pehle jaanch
+      var fresh = await hasNewFn();
+      var html = fresh ? '' : '<div class="msg err">' + esc(OLD_V) + '</div>';
       mgInfo = {};
-      live.forEach(function (p) { mgInfo['post:' + p.slug] = p; });
-      Object.keys(livePapers).forEach(function (k) { mgInfo['paper:' + k] = livePapers[k]; });
+      for (var i = 0; i < GROUPS.length; i++) {
+        var g = GROUPS[i];
+        if (!fresh && g.type !== 'post' && g.type !== 'paper') continue;
+        var byslug = {};
+        live.forEach(function (p) { if (g.kinds.indexOf(p.kind || 'job') !== -1 && !byslug[p.slug]) byslug[p.slug] = p; });
+        var all = DEMO ? Object.keys(byslug) : (await callPublish({ action: 'list', type: g.type })).slugs;
+        html += '<h2 style="font-size:19px;margin:18px 0 6px">' + esc(g.label) + ' (' + all.length + ')</h2>' +
+          (all.length ? all.map(function (x) {
+            var p = byslug[x];
+            if (p) mgInfo[g.type + ':' + x] = p;
+            return mgRow(p ? p.title : x, p ? p.sectionName : 'छुपी हुई / ड्राफ़्ट · ' + x + '.md', x, !p, g.type);
+          }).join('') : '<p class="muted">कोई नहीं।</p>');
+      }
+      box.innerHTML = html;
       filterMg();
     } catch (e) { box.innerHTML = ''; say(e.message || 'सूची नहीं मिली।', 'err'); }
   }
+
   var demoRemoved = [], mgInfo = {};
   function filterMg() {
     var q = ($('mg-q').value || '').trim().toLowerCase();
@@ -277,6 +288,7 @@
       var ty = b.getAttribute('data-type') || 'post';
       return bnOpen(slug, ty, mgInfo[ty + ':' + slug] || { title: slug });
     }
+    if (act === 'edit') return startEdit(slug, b.getAttribute('data-type')).catch(function (err) { say(err.message, 'err'); });
     if (act === 'delete' && !DEMO && !confirm('यह पोस्ट हमेशा के लिए हटानी है?\n\n' + slug)) return;
     b.disabled = true;
     try {
@@ -294,6 +306,44 @@
     } catch (err) { say(err.message, 'err'); }
     loadManage();
   });
+
+  // ---------- Edit: publish hone ke baad bhi badlo ----------
+  var editing = null; // nayi post wale form me jo post khuli hai
+  var KNOWN = ['title', 'section', 'date', 'updated', 'org', 'vacancies', 'benefit', 'lastdate', 'source', 'summary', 'draft', 'important'];
+  function demoMd(type) {
+    return type === 'post' ? '---\ntitle: डेमो पोस्ट\nsection: cg-jobs\ndate: 2026-12-01\nsource: https://example.com/a\nsummary: डेमो\n---\n\nडेमो टेक्स्ट' : SAMPLES[type === 'oldpaper' ? 'oldpaper' : type];
+  }
+  async function startEdit(slug, type) {
+    if (!(await hasNewFn())) return say(OLD_V, 'err');
+    say('पोस्ट खोल रहा हूँ…', 'info');
+    var md = DEMO ? demoMd(type) : (await callPublish({ action: 'get', slug: slug, type: type })).content;
+    var r = parseMd(md);
+    if (!r) return say('फ़ाइल पढ़ नहीं पाया।', 'err');
+    say('');
+    if (type === 'post') {
+      var m = r.meta;
+      editing = null; $('newpost').reset();
+      secSel.value = m.section || '';
+      $('f-title').value = m.title || ''; $('f-date').value = m.date || today(); $('f-lastdate').value = m.lastdate || '';
+      $('f-source').value = m.source || ''; $('f-summary').value = m.summary || ''; $('f-org').value = m.org || '';
+      $('f-vac').value = m.vacancies || ''; $('f-ben').value = m.benefit || '';
+      $('f-draft').checked = /^(true|yes|1)$/i.test(m.draft || ''); $('f-imp').checked = /^(true|yes|1)$/i.test(m.important || '');
+      $('f-body').value = r.body; $('f-slug').value = slug; $('f-slug').readOnly = true; $('f-over').checked = true;
+      // jo lines form me nahi hain (banner, moved_from ...) wo bachi rehti hain
+      editing = { extra: Object.keys(m).filter(function (k) { return KNOWN.indexOf(k) === -1; }).map(function (k) { return k + ': ' + m[k]; }) };
+      $('f-edit').textContent = '✏️ Edit हो रही है: ' + slug + ' — बदलकर Save दबाओ। (Clear दबाने से edit बंद होगा)';
+      $('f-edit').hidden = false;
+      tab('new'); syncKind(); refresh();
+    } else {
+      qpReset();
+      $('qp-type').value = type; qpType();
+      $('qp-md').value = md.replace(/\r\n/g, '\n');
+      $('qp-slug').value = slug; $('qp-slug').readOnly = true; $('qp-over').checked = true;
+      $('qp-edit').textContent = '✏️ Edit हो रही है: ' + slug + ' — टेक्स्ट बदलकर Save दबाओ।' + (type === 'oldpaper' ? ' नई PDF तभी चुनो जब PDF बदलनी हो।' : '');
+      $('qp-edit').hidden = false;
+      tab('qp'); qpShow();
+    }
+  }
 
   // ---------- Banner (1200x630) ----------
   var BW = 1200, BH = 630;
@@ -470,41 +520,87 @@
     $('pg-save').disabled = false;
   });
 
-  // ---------- Question paper / mock test upload ----------
+  // ---------- Upload: Quiz / Admit Card / purana paper ----------
+  var SAMPLES = {
+    paper: '---\ntitle: CG GK Quiz - Set 1\ntype: paper\nlevel: cg\nexam: CG Vyapam\nyear: 2027\ndate: {D}\nsummary: छत्तीसगढ़ GK के सवाल, उत्तर और व्याख्या के साथ।\nduration: 10\nnegative: 0\n---\n\nQ1. छत्तीसगढ़ राज्य कब बना?\nA) 1 नवंबर 2000\nB) 9 नवंबर 2000\nC) 15 नवंबर 2000\nD) 26 जनवरी 2001\nAnswer: A\nExplanation: 1 नवंबर 2000 को मध्य प्रदेश से अलग हुआ।\n',
+    admit: '---\ntitle: [परीक्षा का नाम] Admit Card 2027\nlevel: cg\ndate: {D}\norg: [विभाग]\nexamdate: \nlink: \nsummary: [1-2 लाइन की जानकारी]\n---\n\n## Admit Card कैसे डाउनलोड करें\n\n1. ऊपर दिए बटन से आधिकारिक वेबसाइट खोलें।\n2. Registration number और जन्म तारीख भरें।\n3. डाउनलोड करके प्रिंट निकालें।\n',
+    oldpaper: '---\ntitle: [परीक्षा का नाम] Question Paper 2025\nlevel: cg\nexam: [परीक्षा का नाम]\nyear: 2025\ndate: {D}\nsummary: [किस परीक्षा का असली प्रश्न पत्र है]\npdf: \n---\n'
+  };
+  var TPL = { paper: 'question-paper', admit: 'admit-card', oldpaper: 'old-paper' };
+  var PREFIX = { admit: 'admit:', oldpaper: 'old:' };
+  function qpType() {
+    var t = $('qp-type').value;
+    $('qp-pdf-row').hidden = t !== 'oldpaper';
+    $('qp-dl').href = '/admin/' + TPL[t] + '-template.md';
+    qpShow();
+  }
   function qpCheck() {
-    var raw = $('qp-md').value;
-    if (!raw.trim()) return { errs: ['फ़ाइल चुनो या टेक्स्ट paste करो।'] };
+    var raw = $('qp-md').value, kind = $('qp-type').value;
+    if (!raw.trim()) return { errs: ['फ़ाइल चुनो, टेक्स्ट paste करो या "नमूना भरो" दबाओ।'] };
     var r = parseMd(raw);
-    if (!r) return { errs: ['ऊपर --- वाला front matter नहीं मिला। नमूना फ़ाइल देखो।'] };
-    var m = r.meta, q = window.RPQuiz.parse(r.body), errs = [];
-    var type = m.type || 'paper';
+    if (!r) return { errs: ['ऊपर --- वाला front matter नहीं मिला। नमूना देखो।'] };
+    var m = r.meta, errs = [], q = { questions: [], errors: [] }, type = m.type || 'paper';
     if (!m.title) errs.push('title नहीं है।');
-    if (type !== 'paper' && type !== 'mock') errs.push('type: paper या mock लिखो।');
+    if (/\[[^\]]*\]/.test(m.title || '')) errs.push('title में [ ] वाला नमूना टेक्स्ट बचा है।');
     if (m.level !== 'cg' && m.level !== 'central') errs.push('level: cg या central लिखो।');
     if (!isoDate(m.date || '')) errs.push('date: YYYY-MM-DD लिखो।');
     if (!m.summary) errs.push('summary नहीं है।');
-    ['pdf', 'source'].forEach(function (k) { if (m[k] && !/^https:\/\/\S+$/.test(m[k])) errs.push(k + ' का लिंक https:// से शुरू हो।'); });
-    if (type === 'mock' && !q.questions.length) errs.push('कोई सवाल नहीं मिला। हर सवाल "Q1." से शुरू करो।');
-    if (type === 'paper' && !q.questions.length && !m.pdf) errs.push('सवाल या pdf लिंक, दोनों में से एक चाहिए।');
+    ['link', 'source'].forEach(function (k) { if (m[k] && !/^https:\/\/\S+$/.test(m[k])) errs.push(k + ' का लिंक https:// से शुरू हो।'); });
+    var file = $('qp-pdf').files[0];
+    if (kind === 'paper') {
+      q = window.RPQuiz.parse(r.body);
+      if (type !== 'paper' && type !== 'mock') errs.push('type: paper या mock लिखो।');
+      if (m.pdf && !/^https:\/\/\S+$/.test(m.pdf)) errs.push('pdf का लिंक https:// से शुरू हो।');
+      if (type === 'mock' && !q.questions.length) errs.push('कोई सवाल नहीं मिला। हर सवाल "Q1." से शुरू करो।');
+      if (type === 'paper' && !q.questions.length && !m.pdf) errs.push('कोई सवाल नहीं मिला। हर सवाल "Q1." से शुरू करो।');
+    }
+    if (kind === 'oldpaper') {
+      if (file && file.size > 8 * 1024 * 1024) errs.push('PDF 8 MB से बड़ी है। Google Drive लिंक pdf: में लिखो।');
+      if (!file && !/^(\/pdfs\/[a-z0-9-]+\.pdf|https:\/\/\S+)$/.test(m.pdf || '')) errs.push('PDF फ़ाइल चुनो (या pdf: में लिंक लिखो)।');
+    }
     if (/template/i.test($('qp-slug').value)) errs.push('फ़ाइल का नाम बदलो: "template" वाली फ़ाइल साइट पर नहीं दिखती।');
-    return { errs: errs.concat(q.errors.slice(0, 8)), type: type, n: q.questions.length, draft: /^(true|yes|1)$/i.test(m.draft || ''), title: m.title };
+    return { errs: errs.concat(q.errors.slice(0, 8)), kind: kind, type: type, n: q.questions.length, draft: /^(true|yes|1)$/i.test(m.draft || ''), meta: m, title: m.title };
   }
   function qpShow() {
     if (!$('qp-md').value.trim()) { $('qp-chk').innerHTML = ''; return; }
     var r = qpCheck();
     $('qp-chk').innerHTML = r.errs.length
       ? r.errs.map(function (x) { return '<span class="no">⚠️ ' + esc(x) + '</span>'; }).join('')
-      : '<span class="ok">✅ ' + (r.type === 'mock' ? 'Mock Test' : 'Question Paper') + ' · ' + r.n + ' सवाल · सब ठीक</span>';
+      : '<span class="ok">✅ ' + (r.kind === 'paper' ? 'Quiz · ' + r.n + ' सवाल' : r.kind === 'admit' ? 'Admit Card' : 'पुराना प्रश्न पत्र') + ' · सब ठीक</span>';
   }
+  function qpReset() {
+    var t = $('qp-type').value;
+    $('qpform').reset(); $('qp-type').value = t; $('qp-slug').readOnly = false;
+    $('qp-edit').hidden = true; $('qp-chk').innerHTML = ''; qpType();
+  }
+  function readAsDataUrl(file) {
+    return new Promise(function (ok, no) {
+      var rd = new FileReader();
+      rd.onload = function () { ok(String(rd.result).replace(/^data:[^;,]*;base64,/, 'data:application/pdf;base64,')); };
+      rd.onerror = function () { no(new Error('PDF पढ़ नहीं पाया।')); };
+      rd.readAsDataURL(file);
+    });
+  }
+  $('qp-type').addEventListener('change', qpType);
   $('qp-md').addEventListener('input', qpShow);
   $('qp-slug').addEventListener('input', qpShow);
+  $('qp-pdf').addEventListener('change', function () {
+    var f = this.files[0];
+    if (f && !$('qp-slug').value) $('qp-slug').value = f.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70);
+    qpShow();
+  });
+  $('qp-sample').addEventListener('click', function () {
+    if ($('qp-md').value.trim() && !confirm('लिखा हुआ टेक्स्ट हटाकर नमूना भरें?')) return;
+    $('qp-md').value = SAMPLES[$('qp-type').value].replace('{D}', today()); qpShow();
+  });
+  $('qp-clear').addEventListener('click', function () { qpReset(); say(''); });
   $('qp-file').addEventListener('change', function () {
     var f = this.files[0];
     if (!f) return;
     var rd = new FileReader();
     rd.onload = function () {
       $('qp-md').value = String(rd.result);
-      $('qp-slug').value = f.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+      if (!$('qp-slug').readOnly) $('qp-slug').value = f.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
       qpShow();
     };
     rd.readAsText(f, 'utf-8');
@@ -519,16 +615,23 @@
     var over = $('qp-over').checked, send = $('qp-tg').checked && !over && !r.draft;
     var btn = $('qp-save');
     btn.disabled = true; btn.textContent = 'Saving…';
+    say('Save कर रहा हूँ…', 'info');
     try {
       if (DEMO) { await sleep(500); say('Save हो गई ✅ (डेमो)', 'ok'); }
       else {
-        var d = await callPublish({ action: 'save', type: 'paper', slug: slug, content: $('qp-md').value, overwrite: over,
-          image: over && $('qp-bn').value === 'auto' ? '' : await pickBanner('qp-bn', { title: r.title, questions: r.n }) });
+        if (r.kind !== 'paper' && !(await hasNewFn())) throw new Error(OLD_V);
+        var content = $('qp-md').value;
+        // edit par "updated" aaj ki tareekh
+        if (over && r.kind !== 'paper') content = content.replace(/\r\n/g, '\n').replace(/\nupdated:[^\n]*/, '').replace(/\n---/, '\nupdated: ' + today() + '\n---');
+        var file = $('qp-pdf').files[0];
+        var d = await callPublish({ action: 'save', type: r.kind, slug: slug, content: content, overwrite: over,
+          pdf: r.kind === 'oldpaper' && file ? await readAsDataUrl(file) : '',
+          image: over && $('qp-bn').value === 'auto' ? '' : await pickBanner('qp-bn', { title: r.title, questions: r.n, org: r.meta.org }) });
         say(d.message, 'ok');
       }
-      $('qpform').reset(); $('qp-chk').innerHTML = '';
+      qpReset();
       window.scrollTo(0, 0);
-      if (send && !DEMO) await autoSend((r.type === 'mock' ? 'mock:' : 'paper:') + slug);
+      if (send && !DEMO) await autoSend((PREFIX[r.kind] || (r.type === 'mock' ? 'mock:' : 'paper:')) + slug);
     } catch (err) { say(err.message, 'err'); window.scrollTo(0, 0); }
     btn.disabled = false; btn.textContent = '💾 Save & Publish';
   });
@@ -566,6 +669,7 @@
   var FIELDS = ['f-section', 'f-title', 'f-date', 'f-lastdate', 'f-source', 'f-summary', 'f-org', 'f-vac', 'f-ben', 'f-body', 'f-slug'];
   var DKEY = 'rp_admin_draft';
   function saveDraft() {
+    if (editing) return; // edit karte waqt naya draft kharab na ho
     try {
       var o = {}; FIELDS.forEach(function (k) { o[k] = $(k).value; });
       o['f-draft'] = $('f-draft').checked;
@@ -670,6 +774,8 @@
     if (last) fm.push('lastdate: ' + last);
     fm.push('source: ' + src, 'summary: ' + sum);
     if (draft) fm.push('draft: true');
+    if ($('f-imp').checked) fm.push('important: yes');
+    if (editing) fm = fm.concat(editing.extra);
     return { slug: slug, content: '---\n' + fm.join('\n') + '\n---\n\n' + body + '\n' };
   }
 
@@ -705,13 +811,13 @@
         else say(data.message || ('गड़बड़ी (' + res.status + ')'), res.status === 409 ? 'info' : 'err');
         if (res.ok && data.ok) {
           var send = $('f-tg').checked && !$('f-over').checked && !$('f-draft').checked;
-          $('newpost').reset(); clearDraft(); $('f-date').value = today(); syncKind(); refresh();
+          endEdit(); $('newpost').reset(); clearDraft(); $('f-date').value = today(); syncKind(); refresh();
           window.scrollTo(0, 0);
           if (send) await autoSend(r.slug);
         }
       }
       if (msgBox.firstChild) msgBox.firstChild.style.whiteSpace = 'pre-line';
-      if (DEMO) { $('newpost').reset(); clearDraft(); $('f-date').value = today(); syncKind(); refresh(); }
+      if (DEMO) { endEdit(); $('newpost').reset(); clearDraft(); $('f-date').value = today(); syncKind(); refresh(); }
     } catch (err) {
       say(err.message || 'नेटवर्क की दिक्कत। दोबारा कोशिश करो।', 'err');
     }
@@ -722,11 +828,12 @@
   // form wiring
   $('newpost').addEventListener('input', onEdit);
   $('newpost').addEventListener('change', function () { syncKind(); onEdit(); });
+  function endEdit() { editing = null; $('f-slug').readOnly = false; $('f-edit').hidden = true; }
   $('clearform').addEventListener('click', function () {
     if (!DEMO && ($('f-title').value || $('f-body').value) && !confirm('फ़ॉर्म का सब कुछ साफ़ कर दें?')) return;
-    $('newpost').reset(); clearDraft(); $('f-date').value = today(); syncKind(); refresh(); say('');
+    var was = !!editing; endEdit(); $('newpost').reset(); if (!was) clearDraft(); $('f-date').value = today(); syncKind(); refresh(); say('');
   });
-  restoreDraft(); syncKind(); refresh();
+  restoreDraft(); syncKind(); refresh(); qpType();
 
   // ऊपर की एक-नज़र पट्टी: आज के visitors, कुल visitors, live posts
   async function loadOverview() {

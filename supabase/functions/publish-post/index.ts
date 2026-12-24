@@ -24,6 +24,8 @@ const GH_BRANCH = (Deno.env.get("GITHUB_BRANCH") ?? "main").trim();
 const SECTIONS = ["cg-jobs", "central-jobs"];
 const MAX_BYTES = 100_000;
 const MAX_PAPER_BYTES = 400_000;
+const MAX_PDF_B64 = 11_200_000; // lagbhag 8 MB ki PDF
+const DIRS: Record<string, string> = { post: "content/posts", paper: "content/papers", admit: "content/admit", oldpaper: "content/oldpapers" };
 
 const cors = {
   "Access-Control-Allow-Origin": "*", // suraksha login token se hai; domain badalne par CORS na atke
@@ -51,6 +53,21 @@ function parseFrontMatter(raw: string): Record<string, string> | null {
     meta[line.slice(0, i).trim()] = v;
   }
   return meta;
+}
+
+// Admit card aur purane paper
+function validateExtra(type: string, slug: string, content: string, hasPdfUpload: boolean): string[] {
+  const errs: string[] = [];
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) errs.push("फ़ाइल का नाम सिर्फ़ अंग्रेज़ी छोटे अक्षर, अंक और - में होना चाहिए।");
+  const meta = parseFrontMatter(content);
+  if (!meta) return [...errs, "ऊपर --- वाला front matter नहीं मिला।"];
+  if (!meta.title) errs.push("title नहीं है।");
+  if (!["cg", "central"].includes(meta.level ?? "")) errs.push("level: cg या central लिखो।");
+  if (!isDate(meta.date ?? "")) errs.push("date गलत है (YYYY-MM-DD)।");
+  if (!meta.summary) errs.push("summary नहीं है।");
+  for (const k of ["link", "source"]) if (meta[k] && !/^https:\/\/\S+$/.test(meta[k])) errs.push(`${k} का लिंक https:// से शुरू हो।`);
+  if (type === "oldpaper" && !hasPdfUpload && !/^(\/pdfs\/[a-z0-9-]+\.pdf|https:\/\/[^\s"<>]+)$/.test(meta.pdf ?? "")) errs.push("PDF फ़ाइल चुनो, या pdf: में https लिंक लिखो।");
+  return errs;
 }
 
 // Same rules as build.js. Returns a list of problems (empty = fine).
@@ -111,7 +128,7 @@ Deno.serve(async (req) => {
     return reply(403, false, "यह काम सिर्फ़ एडमिन कर सकता है।");
   }
 
-  let slug = "", content = "", overwrite = false, action = "save", hide = false, type = "post";
+  let slug = "", content = "", overwrite = false, action = "save", hide = false, type = "post", pdf = "";
   let telegramUrl = "", whatsappUrl = "", image = "";
   let settings: Record<string, unknown> = {};
   try {
@@ -122,7 +139,8 @@ Deno.serve(async (req) => {
     content = String(b?.content ?? "");
     overwrite = b?.overwrite === true;
     hide = b?.hide === true;
-    type = b?.type === "paper" ? "paper" : "post";
+    type = Object.hasOwn(DIRS, String(b?.type)) ? String(b.type) : "post";
+    pdf = String(b?.pdf ?? "");
     image = String(b?.image ?? "");
     telegramUrl = String(b?.telegramUrl ?? "").trim();
     whatsappUrl = String(b?.whatsappUrl ?? "").trim();
@@ -137,7 +155,9 @@ Deno.serve(async (req) => {
     "User-Agent": "rojgarpitara-admin",
   };
 
-  const dir = type === "paper" ? "content/papers" : "content/posts";
+  const dir = DIRS[type];
+  // admin isse pehchanta hai ki naya function deploy hua hai
+  if (action === "ping") return reply(200, true, "ok", { v: 3 });
 
   // ---- Banner: static/banners/<slug>-<time>.jpg ----
   const contentsUrl = (p: string) => `https://api.github.com/repos/${GH_REPO}/contents/${p}`;
@@ -177,6 +197,25 @@ Deno.serve(async (req) => {
       if (f) await fetch(contentsUrl(`static${path}`), { method: "DELETE", headers: jsonHeaders, body: JSON.stringify({ message: `Old banner: ${slug}`, sha: f.sha, branch: GH_BRANCH }) });
     } catch { /* purani tasveer reh bhi jaye to nuksaan nahi */ }
   };
+
+  // ---- PDF: static/pdfs/<slug>-<time>.pdf ----
+  const pdfData = pdf.startsWith("data:application/pdf;base64,") ? pdf.slice(28) : "";
+  if (pdf && (type !== "oldpaper" || !pdfData.startsWith("JVBER") || pdfData.length > MAX_PDF_B64 || !/^[A-Za-z0-9+/]+=*$/.test(pdfData))) {
+    return reply(400, false, "PDF सही नहीं है या 8 MB से बड़ी है।");
+  }
+  const pdfLine = (md: string) => md.replace(/\r\n/g, "\n").split("\n---")[0].match(/^pdf:\s*(\/pdfs\/[a-z0-9-]+\.pdf)\s*$/m)?.[1] ?? "";
+
+  // ---- Edit ke liye poori .md file ----
+  if (action === "get") {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return reply(400, false, "slug सही नहीं है।");
+    try {
+      const file = await readFile(`${dir}/${slug}.md`);
+      if (!file) return reply(404, false, "यह पोस्ट GitHub में नहीं मिली।");
+      return reply(200, true, "ok", { content: fromBase64(String(file.content)) });
+    } catch {
+      return reply(502, false, "GitHub तक पहुँच नहीं हो पाई।");
+    }
+  }
 
   if (action === "banner") {
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return reply(400, false, "slug सही नहीं है।");
@@ -284,6 +323,7 @@ Deno.serve(async (req) => {
           body: JSON.stringify({ message: `Delete post: ${slug}`, sha: file.sha, branch: GH_BRANCH }),
         });
         if (!d.ok) return reply(502, false, `हट नहीं पाई (${d.status})।`);
+        if (type === "oldpaper") await removeOld(pdfLine(fromBase64(String(file.content))));
         return reply(200, true, "पोस्ट हटा दी ✅ साइट दोबारा बन रही है, 1-2 मिनट में दिखना बंद होगी।");
       }
       // hide / show: front matter ki draft line badlo
@@ -308,7 +348,7 @@ Deno.serve(async (req) => {
   if (new TextEncoder().encode(content).length > (type === "paper" ? MAX_PAPER_BYTES : MAX_BYTES)) return reply(400, false, "फ़ाइल बहुत बड़ी है।");
 
   // 2) Validate
-  const problems = type === "paper" ? validatePaper(slug, content) : validate(slug, content);
+  const problems = type === "paper" ? validatePaper(slug, content) : type === "post" ? validate(slug, content) : validateExtra(type, slug, content, !!pdfData);
   if (problems.length) return reply(400, false, "पोस्ट में गलती है:\n- " + problems.join("\n- "));
 
   // 3) Commit to GitHub
@@ -322,7 +362,7 @@ Deno.serve(async (req) => {
   };
 
   let sha: string | undefined;
-  let oldBanner = "";
+  let oldBanner = "", oldPdf = "";
   try {
     const g = await fetch(`${url}?ref=${encodeURIComponent(GH_BRANCH)}`, { headers });
     if (g.status === 200) {
@@ -331,6 +371,7 @@ Deno.serve(async (req) => {
       sha = prev.sha;
       const prevMd = fromBase64(String(prev.content));
       oldBanner = bannerLine(prevMd);
+      oldPdf = pdfLine(prevMd);
       const moved = prevMd.split("\n---")[0].match(/^moved_from:\s*([a-z-]+)\s*$/m)?.[1] ?? "";
       if (moved) content = setLine(content, "moved_from", moved);
       if (oldBanner && !jpeg && !bannerLine(content)) content = setLine(content, "banner", oldBanner);
@@ -339,6 +380,15 @@ Deno.serve(async (req) => {
     }
 
     if (jpeg) content = setLine(content, "banner", await uploadBanner());
+    if (pdfData) {
+      const p = `/pdfs/${slug.slice(0, 80)}-${Date.now()}.pdf`;
+      const r = await fetch(contentsUrl(`static${p}`), {
+        method: "PUT", headers: jsonHeaders,
+        body: JSON.stringify({ message: `PDF: ${slug}`, content: pdfData, branch: GH_BRANCH }),
+      });
+      if (!r.ok) return reply(502, false, `PDF upload नहीं हुई (${r.status})।`);
+      content = setLine(content, "pdf", p);
+    }
 
     const put = await fetch(url, {
       method: "PUT",
@@ -359,5 +409,6 @@ Deno.serve(async (req) => {
   }
 
   if (jpeg) await removeOld(oldBanner);
+  if (oldPdf && oldPdf !== pdfLine(content)) await removeOld(oldPdf);
   return reply(200, true, "Save हो गई ✅ साइट दोबारा बन रही है, 1-2 मिनट में पोस्ट live होगी।", { slug });
 });

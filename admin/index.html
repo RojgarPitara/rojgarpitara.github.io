@@ -31,7 +31,7 @@
 
       <nav class="atabs" aria-label="Admin मेन्यू">
         <button id="tab-new" class="atab on" type="button"><i>✍️</i><span>New Post</span></button>
-        <button id="tab-qp" class="atab" type="button"><i>📝</i><span>Paper/Test</span></button>
+        <button id="tab-qp" class="atab" type="button"><i>⬆️</i><span>Upload</span></button>
         <button id="tab-tg" class="atab" type="button"><i>📣</i><span>Telegram</span></button>
         <button id="tab-mg" class="atab" type="button"><i>🗂️</i><span>Manage</span></button>
         <button id="tab-st" class="atab" type="button"><i>📊</i><span>Visitors</span></button>
@@ -40,6 +40,7 @@
 
       <div id="panel-new">
         <form id="newpost" class="afrm" autocomplete="off">
+          <div id="f-edit" class="msg info" hidden></div>
           <div id="draftnote" class="msg info" hidden></div>
 
           <details class="paste tool-box">
@@ -89,6 +90,7 @@
             <label for="f-bn">Banner</label>
             <select id="f-bn"><option value="auto">अपने-आप बनाओ</option><option value="file">अपनी फ़ोटो लगाओ</option><option value="none">बिना banner</option></select>
             <input id="f-bn-file" type="file" accept="image/*">
+            <label class="chk-l"><input id="f-imp" type="checkbox"> "Important" badge लगाओ</label>
             <label class="chk-l"><input id="f-draft" type="checkbox"> ड्राफ़्ट रखो (साइट पर नहीं दिखेगी)</label>
             <label class="chk-l"><input id="f-over" type="checkbox"> पुरानी पोस्ट बदलनी है (इसी नाम की)</label>
 
@@ -108,25 +110,39 @@
 
       <div id="panel-qp" hidden>
         <form id="qpform" class="afrm" autocomplete="off">
+          <div id="qp-edit" class="msg info" hidden></div>
           <section class="tool-box fs">
-            <h2><b>1</b> .md फ़ाइल चुनो</h2>
-            <p class="muted">Question paper या mock test, दोनों इसी से। <a href="/admin/question-paper-template.md" download>⬇ नमूना फ़ाइल</a></p>
+            <h2><b>1</b> क्या डालना है?</h2>
+            <select id="qp-type">
+              <option value="paper">🧠 Quiz &amp; GK (option वाले सवाल)</option>
+              <option value="admit">🎫 Admit Card</option>
+              <option value="oldpaper">📚 पुराना प्रश्न पत्र (PDF)</option>
+            </select>
+            <div id="qp-pdf-row" hidden>
+              <label for="qp-pdf">असली पेपर की PDF <small class="muted">(8 MB तक)</small></label>
+              <input id="qp-pdf" type="file" accept="application/pdf,.pdf">
+              <p class="muted hint">इससे बड़ी हो तो Google Drive का "Anyone with link" वाला लिंक नीचे <b>pdf:</b> में लिखो।</p>
+            </div>
+          </section>
+          <section class="tool-box fs">
+            <h2><b>2</b> .md फ़ाइल चुनो</h2>
+            <p class="muted"><button id="qp-sample" class="btn btn-sm btn-ghost" type="button">✨ नमूना भरो</button> <a id="qp-dl" href="/admin/question-paper-template.md" download>⬇ नमूना फ़ाइल</a></p>
             <input id="qp-file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain">
-            <label for="qp-md">या पूरा टेक्स्ट यहाँ paste करो</label>
+            <label for="qp-md">या पूरा टेक्स्ट यहाँ paste करो / बदलो</label>
             <textarea id="qp-md" rows="14" spellcheck="false"></textarea>
             <div id="qp-chk" class="chk" aria-live="polite"></div>
           </section>
           <section class="tool-box fs">
-            <h2><b>2</b> प्रकाशन</h2>
+            <h2><b>3</b> प्रकाशन</h2>
             <label for="qp-slug">फ़ाइल का नाम <small class="muted">(अंग्रेज़ी)</small></label>
-            <input id="qp-slug" type="text" placeholder="जैसे cg-patwari-paper-2024" autocapitalize="none" spellcheck="false">
+            <input id="qp-slug" type="text" placeholder="जैसे cg-patwari-2024" autocapitalize="none" spellcheck="false">
             <label for="qp-bn">Banner</label>
             <select id="qp-bn"><option value="auto">अपने-आप बनाओ</option><option value="file">अपनी फ़ोटो लगाओ</option><option value="none">बिना banner</option></select>
             <input id="qp-bn-file" type="file" accept="image/*">
             <label class="chk-l"><input id="qp-over" type="checkbox"> पुरानी फ़ाइल बदलनी है (इसी नाम की)</label>
             <label class="chk-l"><input id="qp-tg" type="checkbox" checked> Live होते ही Telegram पर भी भेजो</label>
           </section>
-          <div class="savebar"><button id="qp-save" class="btn" type="submit">💾 Save &amp; Publish</button></div>
+          <div class="savebar"><button id="qp-save" class="btn" type="submit">💾 Save &amp; Publish</button><button id="qp-clear" class="btn btn-ghost" type="button">✕ Clear</button></div>
         </form>
       </div>
 

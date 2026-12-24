@@ -51,6 +51,7 @@ type PostItem = {
   year?: string;
   questions?: number;
   duration?: number;
+  examdate?: string;
   hasMock?: boolean;
   title: string;
   section?: string;
@@ -90,7 +91,7 @@ Deno.serve(async (req) => {
     const body = await req.json();
     slug = String(body?.slug ?? "");
   } catch { /* neeche handle */ }
-  if (!/^((paper|mock):)?[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return reply(400, false, "पोस्ट का नाम (slug) सही नहीं है।");
+  if (!/^((paper|mock|admit|old):)?[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return reply(400, false, "पोस्ट का नाम (slug) सही नहीं है।");
 
   // 2) Live check: posts.json me hai aur page 200 de raha hai
   const bust = `?t=${Date.now()}`;
@@ -138,19 +139,23 @@ Deno.serve(async (req) => {
   }
 
   // 4) Chhota message: heading, zaroori baatein, ek hi link
-  const icon = post.kind === "mock" ? "📝" : post.kind === "paper" ? "📄" : "📢";
+  const icon = post.kind === "mock" ? "📝" : post.kind === "paper" ? "🧠" : post.kind === "admit" ? "🎫" : post.kind === "old" ? "📚" : "📢";
   const lines = [`${icon} <b>${escHtml(post.title)}</b>`, ``];
   if (post.kind === "paper" || post.kind === "mock") {
     if (post.exam) lines.push(`🎯 परीक्षा: ${escHtml(post.exam)}${post.year ? " " + escHtml(String(post.year)) : ""}`);
     if (post.questions) lines.push(`❓ सवाल: ${post.questions}`);
     if (post.kind === "mock" && post.duration) lines.push(`⏱ समय: ${post.duration} मिनट`);
     if (post.hasMock) lines.push(`📝 इसी पेज से Mock Test भी दे सकते हैं`);
+  } else if (post.kind === "admit" || post.kind === "old") {
+    if (post.org) lines.push(`🏢 विभाग: ${escHtml(post.org)}`);
+    if (post.exam) lines.push(`🎯 परीक्षा: ${escHtml(post.exam)}${post.year ? " " + escHtml(String(post.year)) : ""}`);
+    if (post.examdate) lines.push(`📅 परीक्षा तिथि: ${escHtml(/^\d{4}-\d{2}-\d{2}$/.test(post.examdate) ? fmtDate(post.examdate) : post.examdate)}`);
   } else {
     if (post.org) lines.push(`🏢 विभाग: ${escHtml(post.org)}`);
     if (post.vacancies) lines.push(`🔢 कुल पद: ${escHtml(String(post.vacancies))}`);
     if (post.lastdate) lines.push(`📅 अंतिम तिथि: ${escHtml(fmtDate(post.lastdate))}`);
   }
-  const cta = post.kind === "mock" ? "अभी टेस्ट दो" : post.kind === "paper" ? "पेपर और उत्तर देखें" : "पूरी जानकारी देखें";
+  const cta = post.kind === "mock" ? "अभी टेस्ट दो" : post.kind === "paper" ? "सवाल और उत्तर देखें" : post.kind === "admit" ? "Admit Card डाउनलोड करें" : post.kind === "old" ? "PDF पढ़ें / डाउनलोड करें" : "पूरी जानकारी देखें";
   if (lines[lines.length - 1] !== ``) lines.push(``);
   lines.push(`👉 <b>${cta}:</b>`);
   lines.push(escHtml(fullUrl));
