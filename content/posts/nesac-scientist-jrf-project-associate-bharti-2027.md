@@ -1,12 +1,12 @@
 ---
 title: NESAC Scientist, JRF & Project Associate Bharti 2027
-section: central-jobs
+section: jobs
 date: 2026-12-19
-updated: 2026-12-19
-source: https://rojgarpitara.github.io
-summary: अंतरिक्ष विभाग, भारत सरकार के अधीन उत्तर पूर्वी अंतरिक्ष उपयोग केंद्र (NESAC) ने विभिन्न रिसर्च और प्रोजेक्ट पदों की कुल 12 अस्थायी रिक्तियों के लिए विज्ञापन जारी किया है। चयन के लिए 06, 07 और 08 जनवरी 2027 को वॉक-इन-इंटरव्यू आयोजित किया जाना प्रस्तावित है।
+updated: 2026-12-24
 org: NESAC
 vacancies: 12
+source: https://nesac.gov.in/career/2026/12/walk-in-interview-for-recruitment-to-the-temporary-positions-of-psc-rs-jrf-pai-paii/
+summary: अंतरिक्ष विभाग, भारत सरकार के अधीन उत्तर पूर्वी अंतरिक्ष उपयोग केंद्र (NESAC) ने विभिन्न रिसर्च और प्रोजेक्ट पदों की कुल 12 अस्थायी रिक्तियों के लिए विज्ञापन जारी किया है। चयन के लिए 06, 07 और 08 जनवरी 2027 को वॉक-इन-इंटरव्यू आयोजित किया जाना प्रस्तावित है।
 moved_from: cg-jobs
 ---
 
