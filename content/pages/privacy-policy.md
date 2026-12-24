@@ -1,52 +1,43 @@
 ---
-title: प्राइवेसी पॉलिसी
-desc: {{SITE}} आपकी कौन-सी जानकारी इकट्ठा करता है, कुकीज़ और विज्ञापन कैसे काम करते हैं।
+title: Privacy Policy
+desc: What information RojgarPitara collects and how cookies and advertisements work.
+lang: en
 ---
 
-अंतिम अपडेट: {{UPDATED}}
+Last updated: {{UPDATED_EN}}
 
-{{SITE}} ({{DOMAIN}}) पर आपका स्वागत है। यह पेज बताता है कि इस वेबसाइट को इस्तेमाल करते समय कौन-सी जानकारी इकट्ठा हो सकती है और उसका क्या उपयोग होता है।
+This page explains what information may be collected when you use {{SITE}} ({{DOMAIN}}) and how it is used.
 
-## हम कौन-सी जानकारी इकट्ठा करते हैं
+## Information we collect
 
-हमारी वेबसाइट पर रजिस्ट्रेशन या लॉगिन नहीं है, और हम आपसे नाम, फ़ोन या आधार जैसी निजी जानकारी नहीं माँगते। अगर आप हमें ईमेल करते हैं, तो आपका ईमेल पता सिर्फ़ जवाब देने के लिए इस्तेमाल होता है।
+There is no registration or login for visitors, and we do not ask for personal information such as your name, phone number or Aadhaar. If you email us, your email address is used only to reply.
 
-वेबसाइट चलाने के दौरान कुछ तकनीकी जानकारी अपने आप दर्ज हो सकती है, जैसे IP पता, ब्राउज़र का प्रकार, डिवाइस, देखे गए पेज और विज़िट का समय। इसका इस्तेमाल वेबसाइट की सुरक्षा, गड़बड़ी ठीक करने और यह समझने के लिए होता है कि कौन-सी जानकारी लोगों के काम आ रही है।
+Some technical information may be recorded automatically by the services that run the website, such as IP address, browser type, device, pages viewed and time of visit. It is used for security, fixing problems and understanding which information is useful.
 
-## कुकीज़
+## Cookies and your choice
 
-कुकीज़ छोटी फ़ाइलें होती हैं जो आपके ब्राउज़र में सेव होती हैं। हमारी वेबसाइट और उस पर दिखने वाली तीसरे पक्ष की सेवाएँ (जैसे विज्ञापन और एनालिटिक्स) कुकीज़ का इस्तेमाल कर सकती हैं। आप अपने ब्राउज़र की सेटिंग से कुकीज़ बंद या डिलीट कर सकते हैं, पर इससे कुछ सुविधाएँ ठीक से न चलें, ऐसा हो सकता है।
+Cookies and browser storage are small pieces of data saved in your browser. When you first visit, you can **Accept** or **Reject** them. If you reject, we do not keep a permanent visitor ID in your browser, Google Analytics is not loaded and we ask Google to show non-personalised ads (which may still use cookies for basic ad delivery). You can change your choice at any time using **Cookie Settings** at the bottom of the page, or delete cookies in your browser settings.
 
-## Google AdSense और विज्ञापन
+## Google AdSense and advertisements
 
-हमारी वेबसाइट पर Google AdSense जैसे तीसरे पक्ष के विज्ञापन दिख सकते हैं। Google सहित तीसरे पक्ष के विक्रेता कुकीज़ का इस्तेमाल करके आपकी इस वेबसाइट या अन्य वेबसाइटों की पिछली विज़िट के आधार पर विज्ञापन दिखा सकते हैं। Google की विज्ञापन कुकीज़ से Google और उसके साझेदार आपको हमारी साइट और इंटरनेट की दूसरी साइटों पर विज्ञापन दिखा पाते हैं।
+Third party advertisements such as Google AdSense may appear on this website. Third party vendors, including Google, may use cookies to show ads based on your earlier visits to this or other websites. You can turn off personalised ads in [Google Ads Settings](https://adssettings.google.com) or at [aboutads.info](https://optout.aboutads.info).
 
-आप व्यक्तिगत विज्ञापन बंद करने के लिए [Google की विज्ञापन सेटिंग](https://adssettings.google.com) देख सकते हैं। आप [aboutads.info](https://optout.aboutads.info) पर जाकर भी कई कंपनियों की व्यक्तिगत विज्ञापन कुकीज़ बंद कर सकते हैं।
+## Our own visitor count
 
-## हमारी अपनी विज़िटर गिनती
+To know how often pages are opened, we record the page address, the date and a random ID created in your browser. We do not save your name, email, phone number or IP address in this count.
 
-पेज कितनी बार खुले, यह जानने के लिए हम बिना नाम वाली गिनती रखते हैं: पेज का पता (जैसे /cg-jobs/...), तारीख, और आपके ब्राउज़र में बनी एक रैंडम आईडी। इसमें आपका नाम, ईमेल, फ़ोन नंबर या IP पता सेव नहीं किया जाता।
+## External links
 
-## Google Analytics
+Our posts link to official and other external websites. We do not control their content or privacy practices, so please read their policies.
 
-हम वेबसाइट के विज़िटर की गिनती और इस्तेमाल को समझने के लिए Google Analytics जैसी सेवा का उपयोग कर सकते हैं। यह सेवा गुमनाम रूप से आँकड़े इकट्ठा करती है, जैसे कितने लोग आए और कौन-से पेज पढ़े गए।
+## Telegram and WhatsApp
 
-## बाहरी लिंक
+We may share new posts on platforms such as Telegram and WhatsApp. Your information on those platforms is handled under their own privacy policies.
 
-हमारी पोस्ट में आधिकारिक वेबसाइट और अन्य बाहरी साइटों के लिंक होते हैं। उन साइटों की सामग्री और प्राइवेसी नीति पर हमारा नियंत्रण नहीं है। उन पर कोई भी जानकारी देने से पहले उनकी नीति ज़रूर पढ़ें।
+## Children
 
-## Telegram और सोशल मीडिया
+This website is meant for general readers. We do not knowingly collect personal information from children under 13.
 
-हम Telegram जैसे प्लेटफ़ॉर्म पर नई पोस्ट की सूचना साझा कर सकते हैं। उन प्लेटफ़ॉर्म पर आपकी जानकारी उनकी अपनी प्राइवेसी नीति के अनुसार संभाली जाती है।
+## Changes and contact
 
-## बच्चों की जानकारी
-
-हमारी वेबसाइट सामान्य पाठकों के लिए है। हम जानबूझकर 13 साल से कम उम्र के बच्चों की निजी जानकारी इकट्ठा नहीं करते।
-
-## नीति में बदलाव
-
-हम समय-समय पर इस नीति को बदल सकते हैं। बदलाव के बाद इस पेज पर "अंतिम अपडेट" की तारीख बदल दी जाएगी।
-
-## संपर्क
-
-इस नीति के बारे में सवाल हो तो हमें ईमेल करें: **{{EMAIL}}**
+We may change this policy from time to time and will update the date above. Questions: **{{EMAIL}}**

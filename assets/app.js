@@ -10,6 +10,7 @@
   if (seen.indexOf('|' + path + '|') !== -1) return; // ek session me ek page ek hi baar
   var vid = '';
   try {
+    if (localStorage.getItem('rp_consent') === 'no') throw 0; // cookies mana: koi stored id nahi
     vid = localStorage.getItem('rp_vid') || '';
     if (!vid) { vid = (Math.random().toString(36).slice(2) + Date.now().toString(36) + '00000000').slice(0, 24); localStorage.setItem('rp_vid', vid); }
   } catch (e) {}
@@ -116,4 +117,43 @@
     Array.prototype.forEach.call(document.querySelectorAll('.qq details'), function (d) { d.open = open; });
     btn.textContent = open ? '🙈 सभी उत्तर छुपाओ' : '👁 सभी उत्तर दिखाओ';
   });
+})();
+
+/* Cookie consent: ads (personalised) aur analytics sirf "Accept" ke baad */
+(function () {
+  if (location.pathname.indexOf('/admin') === 0) return;
+  var get = function () { try { return localStorage.getItem('rp_consent'); } catch (e) { return null; } };
+  function loadGA() {
+    if (!window.RP_GA || window.gtag) return;
+    var s = document.createElement('script'); s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(window.RP_GA);
+    document.head.appendChild(s);
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date()); window.gtag('config', window.RP_GA);
+  }
+  function show() {
+    if (document.getElementById('ck')) return;
+    var d = document.createElement('div');
+    d.id = 'ck'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'Cookie consent'); d.lang = 'en';
+    d.innerHTML = '<p>We use cookies for visitor statistics and ads. <a href="/privacy-policy/">Privacy Policy</a></p><div><button type="button" class="btn" data-c="yes">Accept</button><button type="button" class="btn btn-ghost" data-c="no">Reject</button></div>';
+    var home = document.querySelector('.foot-cols a[href$="privacy-policy/"], .foot-cols a[href$="privacy-policy/index.html"]');
+    if (home) d.querySelector('a').href = home.href;
+    d.addEventListener('click', function (e) {
+      var b = e.target.closest('button'); if (!b) return;
+      var yes = b.getAttribute('data-c') === 'yes';
+      try {
+        localStorage.setItem('rp_consent', yes ? 'yes' : 'no');
+        if (!yes) localStorage.removeItem('rp_vid');
+      } catch (err) {}
+      if (window.adsbygoogle) window.adsbygoogle.requestNonPersonalizedAds = yes ? 0 : 1;
+      if (yes) loadGA();
+      d.remove();
+    });
+    document.body.appendChild(d);
+  }
+  var open = document.getElementById('ck-open');
+  if (open) { open.hidden = false; open.addEventListener('click', show); }
+  if (get() === 'yes') loadGA();
+  else if (get() !== 'no') show();
 })();

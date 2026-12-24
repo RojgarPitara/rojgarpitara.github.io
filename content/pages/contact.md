@@ -1,20 +1,21 @@
 ---
-title: संपर्क करें
-desc: RojgarPitara से संपर्क करें: गलती बताएँ, सुझाव दें या विज्ञापन/सहयोग के बारे में पूछें।
+title: Contact Us
+desc: Contact RojgarPitara to report a mistake, send a suggestion or ask about advertising.
+lang: en
 ---
 
-आप हमसे इन कामों के लिए संपर्क कर सकते हैं:
+You can contact us:
 
-- किसी पोस्ट में गलती या पुरानी जानकारी बताने के लिए
-- किसी नई भर्ती या प्रश्न पत्र का सुझाव देने के लिए
-- विज्ञापन या सहयोग के लिए
+- to report a mistake or outdated information in a post
+- to suggest a new recruitment or question paper
+- for advertising or collaboration
 
-## ईमेल
+## Email
 
 **{{EMAIL}}**
 
-ईमेल में पोस्ट का लिंक ज़रूर लिखें, ताकि हम जल्दी जाँच कर सकें।
+Please include the link of the post in your email so that we can check it quickly.
 
-## ज़रूरी बात
+## Please note
 
-हम किसी की नौकरी के आवेदन में सीधी मदद नहीं करते और न ही किसी आवेदन की स्थिति बता सकते हैं। आवेदन की स्थिति के लिए संबंधित विभाग की आधिकारिक वेबसाइट या हेल्पलाइन पर संपर्क करें।
+We cannot help with job applications directly or tell you the status of an application. For application status, contact the official website or helpline of the department concerned.

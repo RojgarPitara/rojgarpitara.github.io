@@ -88,7 +88,7 @@
       if (!posts.length) { list.innerHTML = '<p class="muted">अभी कोई पोस्ट प्रकाशित नहीं है।</p>'; return; }
       list.innerHTML = posts.slice(0, 100).map(function (p) {
         var key = p.key || p.slug;
-        var done = sent[key] === 'sent';
+        var done = sent[key] === 'sent' || (p.kind === 'paper' && sent['mock:' + p.slug] === 'sent');
         return '<div class="admin-row" data-state="' + (done ? 'done' : 'todo') + '" data-slug="' + esc(key) + '">' +
           '<div class="t"><strong>' + esc(p.title) + '</strong><small>' + esc(p.sectionName) + (views[p.url] != null ? ' · 👁 ' + fmt(views[p.url]) + ' लोग' : (DEMO && demoViews[p.slug] ? ' · 👁 ' + demoViews[p.slug] + ' लोग' : '')) + ' · <a href="' + esc(p.url) + '" target="_blank" rel="noopener">पोस्ट खोलें</a></small></div>' +
           (done ? '<span class="sent">✅ Sent</span>' : '<button class="btn" data-send="' + esc(key) + '">Send to Telegram</button>') +
@@ -328,23 +328,23 @@
     return lines;
   }
   async function autoBanner(d) {
-    var F = '"Barlow","Noto Sans Devanagari",sans-serif';
-    try { await Promise.all([document.fonts.load('800 60px Barlow'), document.fonts.load('800 60px "Noto Sans Devanagari"', 'भर्ती')]); } catch (_) {}
+    var F = '"Inter","Hind",sans-serif';
+    try { await Promise.all([document.fonts.load('700 60px Inter'), document.fonts.load('700 60px Hind', 'भर्ती')]); } catch (_) {}
     var cv = newCanvas(), x = cv.getContext('2d');
-    x.fillStyle = '#0095ff'; x.fillRect(0, 0, BW, BH);
+    x.fillStyle = '#123B63'; x.fillRect(0, 0, BW, BH);
     x.fillStyle = '#ffffff'; x.fillRect(40, 130, BW - 80, BH - 250);
-    x.fillStyle = '#ffffff'; x.font = '800 52px ' + F; x.textBaseline = 'middle';
+    x.fillStyle = '#ffffff'; x.font = '700 52px ' + F; x.textBaseline = 'middle';
     x.fillText('Rojgar', 48, 68);
-    x.fillStyle = '#ffe800'; x.fillText('Pitara', 48 + x.measureText('Rojgar').width, 68);
-    x.fillStyle = '#111418'; x.font = '800 60px ' + F;
+    x.fillStyle = '#F59E0B'; x.fillText('Pitara', 48 + x.measureText('Rojgar').width, 68);
+    x.fillStyle = '#123B63'; x.font = '700 60px ' + F;
     wrap(x, d.title, BW - 160, 4).forEach(function (l, i) { x.fillText(l, 80, 195 + i * 82); });
     var facts = [];
     if (d.org) facts.push(d.org);
     if (d.vacancies) facts.push(d.vacancies + ' पद');
     if (d.lastdate) facts.push('Last Date: ' + d.lastdate.split('-').reverse().join('-'));
     if (d.questions) facts.push(d.questions + ' सवाल');
-    x.fillStyle = '#ff6a00'; x.fillRect(0, BH - 90, BW, 90);
-    x.fillStyle = '#111418'; x.font = '700 38px ' + F;
+    x.fillStyle = '#F59E0B'; x.fillRect(0, BH - 90, BW, 90);
+    x.fillStyle = '#172033'; x.font = '700 38px ' + F;
     x.fillText(wrap(x, facts.join('  •  ') || 'पूरी जानकारी rojgarpitara पर', BW - 96, 1)[0], 48, BH - 44);
     return toJpeg(cv);
   }
@@ -407,26 +407,67 @@
   $('tab-qp').addEventListener('click', function () { tab('qp'); });
   $('tab-ln').addEventListener('click', function () { tab('ln'); });
 
-  // ---------- Channel links ----------
+  // ---------- Site settings: links, footer, ads, pages ----------
   var linksLoaded = false;
+  var SET = { contactEmail: 'ln-email', telegramUrl: 'ln-tg', whatsappUrl: 'ln-wa', footerSite: 'ln-site', footerNote: 'ln-note', adClient: 'ln-ad', adTop: 'ln-ad-top', adMid: 'ln-ad-mid', adBottom: 'ln-ad-bot' };
+  var OLD_FN = 'Supabase में publish-post function का नया code Deploy करो, तभी footer, ads और pages save होंगे।';
+  function demoSettings() {
+    var a = C.adsense || {}, sl = a.slots || {};
+    return { contactEmail: C.contactEmail, telegramUrl: C.telegramUrl, whatsappUrl: C.whatsappUrl, footerSite: C.footerSite, footerNote: C.footerNote, adClient: a.client, adTop: sl.top, adMid: sl.mid, adBottom: sl.bottom };
+  }
   async function loadLinks() {
     linksLoaded = false;
-    $('ln-save').disabled = true;
+    $('ln-save').disabled = $('pg-save').disabled = true;
     try {
-      var r = DEMO ? { telegramUrl: C.telegramUrl, whatsappUrl: C.whatsappUrl } : await callPublish({ action: 'get-settings' });
-      $('ln-tg').value = r.telegramUrl || ''; $('ln-wa').value = r.whatsappUrl || '';
+      var r = DEMO ? demoSettings() : await callPublish({ action: 'get-settings' });
+      if (!DEMO && r.contactEmail === undefined) return say(OLD_FN, 'err');
+      Object.keys(SET).forEach(function (k) { $(SET[k]).value = r[k] || ''; });
       linksLoaded = true; $('ln-save').disabled = false;
-    } catch (e) { say('लिंक लोड नहीं हुए: ' + e.message + ' (publish-post function दोबारा Deploy किया?)', 'err'); }
+      await loadPage();
+    } catch (e) { say('Settings लोड नहीं हुईं: ' + e.message + ' (publish-post function दोबारा Deploy किया?)', 'err'); }
   }
   $('lnform').addEventListener('submit', async function (e) {
     e.preventDefault();
     if (!linksLoaded) return;
     $('ln-save').disabled = true;
     try {
-      var r = DEMO ? { message: 'Save हो गया ✅ (डेमो)' } : await callPublish({ action: 'save-settings', telegramUrl: $('ln-tg').value.trim(), whatsappUrl: $('ln-wa').value.trim() });
+      var body = { action: 'save-settings' };
+      Object.keys(SET).forEach(function (k) { body[k] = $(SET[k]).value.trim(); });
+      var r = DEMO ? { message: 'Save हो गया ✅ (डेमो)' } : await callPublish(body);
       say(r.message, 'ok');
     } catch (err) { say(err.message, 'err'); }
+    window.scrollTo(0, 0);
     $('ln-save').disabled = false;
+  });
+
+  var pgHead = null;
+  async function loadPage() {
+    var page = $('pg-name').value;
+    pgHead = null; $('pg-save').disabled = true; $('pg-title').value = $('pg-body').value = '';
+    var md = DEMO ? '---\ntitle: Demo page\nlang: en\n---\n\nDemo text.' : (await callPublish({ action: 'get-page', slug: page })).content;
+    if (page !== $('pg-name').value) return; // beech me page badal diya
+    var m = String(md || '').replace(/\r\n/g, '\n').match(/^\uFEFF?---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
+    if (!m) throw new Error('Page की फ़ाइल पढ़ नहीं पाया।');
+    pgHead = m[1].split('\n');
+    var t = pgHead.filter(function (l) { return /^title:/.test(l); })[0] || '';
+    $('pg-title').value = t.slice(6).trim();
+    $('pg-body').value = m[2].replace(/^\n+/, '');
+    $('pg-save').disabled = false;
+  }
+  $('pg-name').addEventListener('change', function () { loadPage().catch(function (e) { say(e.message, 'err'); }); });
+  $('pgform').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    var title = oneLine($('pg-title').value);
+    if (!pgHead || !title || !$('pg-body').value.trim()) return say('शीर्षक और टेक्स्ट दोनों चाहिए।', 'err');
+    var head = pgHead.map(function (l) { return /^title:/.test(l) ? 'title: ' + title : l; });
+    var md = '---\n' + head.join('\n') + '\n---\n\n' + $('pg-body').value.trim() + '\n';
+    $('pg-save').disabled = true;
+    try {
+      var r = DEMO ? { message: 'Page save हो गया ✅ (डेमो)' } : await callPublish({ action: 'save-page', slug: $('pg-name').value, content: md });
+      say(r.message, 'ok');
+    } catch (err) { say(err.message, 'err'); }
+    window.scrollTo(0, 0);
+    $('pg-save').disabled = false;
   });
 
   // ---------- Question paper / mock test upload ----------

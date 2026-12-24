@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0095ff">
+<meta name="theme-color" content="#123B63">
 <title>Admin | RojgarPitara</title>
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body class="admin-page">
@@ -35,7 +35,7 @@
         <button id="tab-tg" class="atab" type="button"><i>📣</i><span>Telegram</span></button>
         <button id="tab-mg" class="atab" type="button"><i>🗂️</i><span>Manage</span></button>
         <button id="tab-st" class="atab" type="button"><i>📊</i><span>Visitors</span></button>
-        <button id="tab-ln" class="atab" type="button"><i>🔗</i><span>Links</span></button>
+        <button id="tab-ln" class="atab" type="button"><i>⚙️</i><span>Site</span></button>
       </nav>
 
       <div id="panel-new">
@@ -131,14 +131,41 @@
       </div>
 
       <div id="panel-ln" hidden>
-        <h1 class="ah">🔗 Channel के लिंक</h1>
-        <p class="muted ap">ये लिंक website के "Join" बटनों में दिखते हैं। खाली छोड़ोगे तो बटन छुप जाएगा। बदलाव 1-2 मिनट में दिखता है।</p>
+        <h1 class="ah">⚙️ Site Settings</h1>
+        <p class="muted ap">Footer का Contact हिस्सा, Join बटन और Google Ads यहीं से बदलो। खाली छोड़ोगे तो वो चीज़ छुप जाएगी (या पहले वाला default दिखेगा)। बदलाव 1-2 मिनट में दिखता है।</p>
         <form id="lnform" class="tool-box">
+          <h2>Footer / Contact</h2>
+          <label for="ln-email">Contact ईमेल</label>
+          <input id="ln-email" type="email" required>
+          <label for="ln-wa">WhatsApp Channel / Group लिंक</label>
+          <input id="ln-wa" type="url" placeholder="https://chat.whatsapp.com/...">
           <label for="ln-tg">Telegram Channel लिंक</label>
           <input id="ln-tg" type="url" placeholder="https://t.me/rojgar_pitara">
-          <label for="ln-wa">WhatsApp Channel / Group लिंक</label>
-          <input id="ln-wa" type="url" placeholder="https://whatsapp.com/channel/...">
-          <button id="ln-save" class="btn" type="submit">💾 लिंक Save करो</button>
+          <label for="ln-site">Website का नाम (🌐 के आगे)</label>
+          <input id="ln-site" type="text" maxlength="80" placeholder="rojgarpitara.in">
+          <label for="ln-note">Footer का disclaimer (English)</label>
+          <textarea id="ln-note" rows="4" maxlength="500" placeholder="खाली छोड़ो तो default English text"></textarea>
+          <h2>Google AdSense</h2>
+          <p class="muted">AdSense approve होने के बाद ही भरो।</p>
+          <label for="ln-ad">Publisher ID</label>
+          <input id="ln-ad" type="text" placeholder="ca-pub-1234567890123456">
+          <label for="ln-ad-top">Top ad slot ID</label>
+          <input id="ln-ad-top" type="text" inputmode="numeric">
+          <label for="ln-ad-mid">Middle ad slot ID</label>
+          <input id="ln-ad-mid" type="text" inputmode="numeric">
+          <label for="ln-ad-bot">Bottom ad slot ID</label>
+          <input id="ln-ad-bot" type="text" inputmode="numeric">
+          <button id="ln-save" class="btn" type="submit">💾 Settings Save करो</button>
+        </form>
+        <form id="pgform" class="tool-box">
+          <h2>Footer के Pages</h2>
+          <label for="pg-name">कौन-सा page</label>
+          <select id="pg-name"><option value="about">About Us</option><option value="contact">Contact Us</option><option value="privacy-policy">Privacy Policy</option><option value="disclaimer">Disclaimer</option><option value="terms">Terms &amp; Conditions</option></select>
+          <label for="pg-title">शीर्षक</label>
+          <input id="pg-title" type="text">
+          <label for="pg-body">टेक्स्ट <small class="muted">(## से heading, - से सूची। {{EMAIL}} जैसे शब्द अपने-आप भर जाते हैं।)</small></label>
+          <textarea id="pg-body" rows="16"></textarea>
+          <button id="pg-save" class="btn" type="submit" disabled>💾 Page Save करो</button>
         </form>
       </div>
 

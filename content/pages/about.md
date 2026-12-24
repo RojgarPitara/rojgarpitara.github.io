@@ -1,27 +1,28 @@
 ---
-title: हमारे बारे में
-desc: RojgarPitara क्या है, हम क्या जानकारी देते हैं और पोस्ट कैसे तैयार करते हैं।
+title: About Us
+desc: What RojgarPitara is, what information we share and how we prepare our posts.
+lang: en
 ---
 
-{{SITE}} ({{DOMAIN}}) एक हिंदी सूचना पोर्टल है। हमारा मकसद छत्तीसगढ़ और केंद्र सरकार की भर्ती और परीक्षा तैयारी की जानकारी सरल भाषा में, एक ही जगह उपलब्ध कराना है।
+{{SITE}} ({{DOMAIN}}) is an information portal in Hindi and English. Our aim is to bring Chhattisgarh and Central Government recruitment and exam preparation information together in one place, in simple language.
 
-## हम क्या देते हैं
+## What we offer
 
-- **CG जॉब्स:** छत्तीसगढ़ सरकार और उसके विभागों की भर्ती
-- **सेंट्रल जॉब्स:** SSC, रेलवे, बैंक, UPSC, डिफेंस जैसी केंद्रीय भर्ती
-- **Question Papers:** CG और Central परीक्षाओं के पुराने प्रश्न पत्र
-- **Mock Test:** टाइमर और स्कोर वाले फ़्री टेस्ट
+- **CG Jobs:** recruitment by the Chhattisgarh government and its departments
+- **Central Jobs:** SSC, Railway, Bank, UPSC, Defence and other central recruitment
+- **Question Papers:** papers and practice sets for CG and Central exams
+- **Mock Test:** free tests with a timer and score
 
-## हम पोस्ट कैसे बनाते हैं
+## How we prepare posts
 
-हर पोस्ट संबंधित विभाग के आधिकारिक नोटिफिकेशन या पोर्टल के आधार पर तैयार की जाती है। पद, योग्यता, आयु, शुल्क और तारीखें उसी दस्तावेज़ से ली जाती हैं, और हर पोस्ट में आधिकारिक स्रोत का लिंक दिया जाता है, ताकि आप खुद भी जाँच सकें। जानकारी को सरल हिंदी में समझाने के लिए हम तकनीकी टूल की मदद ले सकते हैं, पर प्रकाशन से पहले उसे आधिकारिक स्रोत से मिलाया जाता है।
+Posts are prepared from the official notification or portal of the department concerned. Vacancies, eligibility, age limit, fees and dates are taken from that document, and posts carry a link to the official source so that you can verify them yourself. We may use technical tools to explain the information in simple language.
 
-## हम क्या नहीं हैं
+## What we are not
 
-- हम कोई सरकारी वेबसाइट नहीं हैं और किसी सरकारी विभाग से जुड़े नहीं हैं।
-- हम नौकरी नहीं दिलाते और किसी का फ़ॉर्म नहीं भरते।
-- हम आवेदन या नौकरी के नाम पर कोई पैसा नहीं लेते। अगर कोई {{SITE}} के नाम पर पैसा माँगे, तो उसे न दें और हमें बताएँ।
+- We are not a government website and we are not connected to any government department.
+- We do not arrange jobs or fill forms for anyone.
+- We never charge money in the name of an application or a job. If anyone asks for money in the name of {{SITE}}, do not pay, and please tell us.
 
-## सुधार और सुझाव
+## Corrections and suggestions
 
-जानकारी में कोई गलती दिखे या कोई भर्ती छूट गई हो, तो [संपर्क पेज](/contact/) से बताएँ। जाँच के बाद पोस्ट ठीक कर दी जाएगी।
+If you find a mistake or a missed recruitment, let us know through the [contact page](/contact/). We will check it and correct the post.

@@ -1,32 +1,33 @@
 ---
-title: नियम और शर्तें
-desc: RojgarPitara वेबसाइट के इस्तेमाल के नियम और शर्तें।
+title: Terms & Conditions
+desc: Terms of use for the RojgarPitara website.
+lang: en
 ---
 
-अंतिम अपडेट: {{UPDATED}}
+Last updated: {{UPDATED_EN}}
 
-{{SITE}} ({{DOMAIN}}) का इस्तेमाल करने का मतलब है कि आप नीचे दिए नियमों से सहमत हैं।
+By using {{SITE}} ({{DOMAIN}}) you agree to the terms below.
 
-## वेबसाइट का उपयोग
+## Use of the website
 
-यह वेबसाइट सिर्फ़ जानकारी देने के लिए है। आप इसे निजी और कानूनी उद्देश्य के लिए इस्तेमाल कर सकते हैं। वेबसाइट को नुकसान पहुँचाने, उसका गलत इस्तेमाल करने या दूसरों को गुमराह करने के लिए इस्तेमाल करना मना है।
+This website is for information only. You may use it for personal and lawful purposes. Harming the website, misusing it or using it to mislead others is not allowed.
 
-## सामग्री का कॉपीराइट
+## Copyright
 
-इस वेबसाइट की पोस्ट, डिज़ाइन और लोगो {{SITE}} की संपत्ति हैं। बिना अनुमति के इन्हें पूरा या बड़े हिस्से में कॉपी करके दूसरी वेबसाइट, चैनल या ऐप पर प्रकाशित करना मना है। किसी पोस्ट का लिंक साझा करना हमेशा स्वागत योग्य है।
+The posts, design and logo of this website belong to {{SITE}}. Copying them fully or in large parts to another website, channel or app without permission is not allowed. Sharing a link to any post is always welcome.
 
-## जानकारी और ज़िम्मेदारी
+## Information and responsibility
 
-यहाँ की जानकारी की पुष्टि आधिकारिक स्रोत से करना आपकी ज़िम्मेदारी है। विस्तार से जानने के लिए [अस्वीकरण](/disclaimer/) पेज पढ़ें।
+It is your responsibility to verify the information from the official source. Read the [Disclaimer](/disclaimer/) for details.
 
-## बाहरी लिंक और विज्ञापन
+## External links and advertisements
 
-वेबसाइट पर बाहरी साइटों के लिंक और तीसरे पक्ष के विज्ञापन हो सकते हैं। उनकी सामग्री और सेवाओं के लिए हम ज़िम्मेदार नहीं हैं।
+The website may contain links to external sites and third party advertisements. We are not responsible for their content or services.
 
-## बदलाव
+## Changes
 
-हम बिना पूर्व सूचना के वेबसाइट की सामग्री और इन नियमों को बदल सकते हैं। बदलाव के बाद वेबसाइट का इस्तेमाल जारी रखने का मतलब है कि आप नए नियम मानते हैं।
+We may change the content of the website and these terms without prior notice. Continuing to use the website means you accept the new terms.
 
-## संपर्क
+## Contact
 
-सवाल या सुझाव के लिए: **{{EMAIL}}**
+Questions or suggestions: **{{EMAIL}}**

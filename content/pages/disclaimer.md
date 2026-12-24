@@ -1,30 +1,31 @@
 ---
-title: अस्वीकरण (Disclaimer)
-desc: RojgarPitara एक सूचना पोर्टल है, सरकारी वेबसाइट नहीं। आवेदन से पहले आधिकारिक स्रोत से जानकारी की पुष्टि करें।
+title: Disclaimer
+desc: RojgarPitara is an information portal, not a government website. Verify details from the official source before applying.
+lang: en
 ---
 
-अंतिम अपडेट: {{UPDATED}}
+Last updated: {{UPDATED_EN}}
 
-## यह सरकारी वेबसाइट नहीं है
+## This is not a government website
 
-{{SITE}} ({{DOMAIN}}) एक निजी सूचना पोर्टल है। इसका किसी भी केंद्र या राज्य सरकार, विभाग, आयोग या भर्ती बोर्ड से कोई संबंध नहीं है।
+{{SITE}} ({{DOMAIN}}) is a private information portal. It is not connected to any central or state government, department, commission or recruitment board.
 
-## जानकारी की सटीकता
+## Accuracy of information
 
-हम हर पोस्ट आधिकारिक नोटिफिकेशन या पोर्टल के आधार पर तैयार करते हैं और सही जानकारी देने की पूरी कोशिश करते हैं। फिर भी भर्ती के नियम, तारीखें, शुल्क और पात्रता बदल सकती हैं, और अनजाने में कोई गलती भी रह सकती है। इसलिए **आवेदन करने से पहले आधिकारिक नोटिफिकेशन या वेबसाइट पर सारी जानकारी खुद जाँच लें।** यहाँ दी गई जानकारी के आधार पर किए गए किसी भी फ़ैसले या नुकसान की ज़िम्मेदारी {{SITE}} की नहीं होगी।
+We try our best to give correct information based on official notifications and portals. Recruitment rules, dates, fees and eligibility can still change, and mistakes can happen. **Before applying, check all details yourself on the official notification or website.** {{SITE}} is not responsible for any decision or loss based on the information given here. Question papers, answers and mock tests are for practice only.
 
-## हम कोई पैसा नहीं लेते
+## We do not charge money
 
-हम नौकरी लगवाने, फ़ॉर्म भरने के नाम पर कोई शुल्क नहीं लेते। नौकरी के नाम पर पैसा माँगने वालों से सावधान रहें, और आवेदन हमेशा आधिकारिक वेबसाइट पर ही करें।
+We do not charge any fee for getting you a job or filling a form. Beware of people who ask for money in the name of jobs, and always apply only on the official website.
 
-## बाहरी लिंक
+## External links
 
-हमारी पोस्ट में दूसरी वेबसाइटों के लिंक होते हैं। उनकी सामग्री पर हमारा नियंत्रण नहीं है और उनकी ज़िम्मेदारी हम नहीं लेते।
+Our posts contain links to other websites. We do not control their content and are not responsible for it.
 
-## विज्ञापन
+## Advertisements
 
-इस वेबसाइट पर Google AdSense जैसे तीसरे पक्ष के विज्ञापन दिख सकते हैं। विज्ञापन में दिखाए गए उत्पाद या सेवा की गुणवत्ता और दावों की ज़िम्मेदारी विज्ञापनदाता की है।
+Third party advertisements such as Google AdSense may appear on this website. The advertiser is responsible for the quality and claims of the advertised product or service.
 
-## संपर्क
+## Contact
 
-गलती बताने या सुझाव देने के लिए: **{{EMAIL}}**
+To report a mistake or send a suggestion: **{{EMAIL}}**

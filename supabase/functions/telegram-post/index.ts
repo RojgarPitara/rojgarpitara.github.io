@@ -51,6 +51,7 @@ type PostItem = {
   year?: string;
   questions?: number;
   duration?: number;
+  hasMock?: boolean;
   title: string;
   section?: string;
   sectionName: string;
@@ -115,6 +116,12 @@ Deno.serve(async (req) => {
     return reply(409, false, "पोस्ट का पेज जाँच नहीं पाया। थोड़ी देर बाद कोशिश करो।");
   }
 
+  // ek paper pehle "mock:" naam se ja chuka ho to dobara nahi
+  if (slug.startsWith("paper:")) {
+    const { data: m } = await sb.from("telegram_posts").select("status").eq("slug", "mock:" + slug.slice(6)).maybeSingle();
+    if (m?.status === "sent") return reply(409, false, "यह पेपर (Mock Test के साथ) पहले ही Telegram पर जा चुका है।");
+  }
+
   // 3) Double-post se bachav: pehle slug "claim" karo
   const claim = () => sb.from("telegram_posts").insert({ slug, title: post!.title, status: "sending" });
   let { error: insErr } = await claim();
@@ -137,6 +144,7 @@ Deno.serve(async (req) => {
     if (post.exam) lines.push(`🎯 परीक्षा: ${escHtml(post.exam)}${post.year ? " " + escHtml(String(post.year)) : ""}`);
     if (post.questions) lines.push(`❓ सवाल: ${post.questions}`);
     if (post.kind === "mock" && post.duration) lines.push(`⏱ समय: ${post.duration} मिनट`);
+    if (post.hasMock) lines.push(`📝 इसी पेज से Mock Test भी दे सकते हैं`);
   } else {
     if (post.org) lines.push(`🏢 विभाग: ${escHtml(post.org)}`);
     if (post.vacancies) lines.push(`🔢 कुल पद: ${escHtml(String(post.vacancies))}`);

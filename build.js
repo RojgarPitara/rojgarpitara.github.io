@@ -208,7 +208,7 @@ function adSlot(name) {
 }
 
 /* ---------- layout ---------- */
-function layout({ title, desc, p, body, type = 'website', ld = [], noindex = false, active = '', extraHead = '', extraJs = '', image = '' }) {
+function layout({ title, desc, p, body, type = 'website', ld = [], noindex = false, active = '', extraHead = '', extraJs = '', image = '', lang = 'hi' }) {
   const canon = SITE + p;
   const fullTitle = title === cfg.name ? title : `${title} | ${cfg.name}`;
   const nav =
@@ -216,7 +216,7 @@ function layout({ title, desc, p, body, type = 'website', ld = [], noindex = fal
   const ldJson = ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('');
   const tg = cfg.telegramUrl ? `<a class="foot-tg" href="${esc(cfg.telegramUrl)}" target="_blank" rel="noopener">Telegram Channel</a>` : '';
   return `<!doctype html>
-<html lang="hi">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -224,7 +224,7 @@ function layout({ title, desc, p, body, type = 'website', ld = [], noindex = fal
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(canon)}">
 ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}
-<meta name="theme-color" content="#0095ff">
+<meta name="theme-color" content="#123B63">
 <meta property="og:type" content="${type}">
 <meta property="og:site_name" content="${esc(cfg.name)}">
 <meta property="og:title" content="${esc(fullTitle)}">
@@ -235,11 +235,11 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robot
 ${image ? `<meta property="og:image" content="${esc(SITE + image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="${esc(SITE + image)}">` : ''}
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@600;700;800&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Devanagari:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/style.css?v=${CSS_V}">
 ${ldJson}
-${ADS ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(cfg.adsense.client)}" crossorigin="anonymous"></script>` : ''}
-${cfg.gaId ? `<script async src="https://www.googletagmanager.com/gtag/js?id=${esc(cfg.gaId)}"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','${esc(cfg.gaId)}');</script>` : ''}
+${ADS ? `<script>var c='';try{c=localStorage.getItem('rp_consent')}catch(e){}(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=c==='yes'?0:1;</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(cfg.adsense.client)}" crossorigin="anonymous"></script>` : ''}
+${cfg.gaId ? `<script>window.RP_GA=${JSON.stringify(cfg.gaId)};</script>` : ''}
 ${extraHead}
 </head>
 <body>
@@ -260,9 +260,9 @@ ${body}
     <div class="foot-cols">
       <div><h3>Categories</h3><ul>${SECTIONS.map((s) => `<li><a href="/${s.id}/">${esc(s.name)}</a></li>`).join('')}${Object.values(PSEC).map((s) => `<li><a href="/${s.dir}/">${s.name}</a></li>`).join('')}<li><a href="/tools/">Student Tools</a></li></ul></div>
       <div><h3>Quick Links</h3><ul><li><a href="/about/">About Us</a></li><li><a href="/contact/">Contact Us</a></li><li><a href="/privacy-policy/">Privacy Policy</a></li><li><a href="/disclaimer/">Disclaimer</a></li><li><a href="/terms/">Terms &amp; Conditions</a></li></ul></div>
-      <div><h3>Contact</h3><ul>${cfg.contactEmail ? `<li>✉️ <a href="mailto:${esc(cfg.contactEmail)}">${esc(cfg.contactEmail)}</a></li>` : ''}${cfg.whatsappUrl ? `<li>💬 <a href="${esc(cfg.whatsappUrl)}" target="_blank" rel="noopener">${WA_NAME}</a></li>` : ''}${cfg.telegramUrl ? `<li>📢 <a href="${esc(cfg.telegramUrl)}" target="_blank" rel="noopener">Telegram Channel</a></li>` : ''}<li>🌐 ${esc(cfg.domain)}</li></ul></div>
+      <div><h3>Contact</h3><ul>${cfg.contactEmail ? `<li>✉️ <a href="mailto:${esc(cfg.contactEmail)}">${esc(cfg.contactEmail)}</a></li>` : ''}${cfg.whatsappUrl ? `<li>💬 <a href="${esc(cfg.whatsappUrl)}" target="_blank" rel="noopener">${WA_NAME}</a></li>` : ''}${cfg.telegramUrl ? `<li>📢 <a href="${esc(cfg.telegramUrl)}" target="_blank" rel="noopener">Telegram Channel</a></li>` : ''}<li>🌐 ${esc(cfg.footerSite || cfg.domain)}</li><li><button type="button" class="foot-cookie" id="ck-open" hidden>Cookie Settings</button></li></ul></div>
     </div>
-    <p class="foot-note">${esc(cfg.name)} एक सूचना पोर्टल है। हम किसी सरकारी विभाग से जुड़े नहीं हैं और नौकरी के नाम पर कोई पैसा नहीं लेते। आवेदन हमेशा आधिकारिक वेबसाइट पर ही करें।</p>
+    <p class="foot-note" lang="en">${esc(cfg.footerNote || `${cfg.name} is an information portal. We are not connected to any government department and we never charge money in the name of jobs. Always apply only on the official website.`)}</p>
     <p class="foot-copy">© ${new Date().getFullYear()} ${esc(cfg.name)} · ${esc(cfg.domain)}</p>
   </div>
 </footer>
@@ -317,6 +317,7 @@ for (const file of fs.existsSync(postsDir) ? fs.readdirSync(postsDir).sort() : [
     vacancies: meta.vacancies || '',
     benefit: meta.benefit || '',
     lastdate: meta.lastdate || '',
+    important: meta.important || '',
     source: meta.source,
     summary: meta.summary,
     draft: isDraft,
@@ -374,7 +375,7 @@ const paperCard = (p, type) => `<a class="card" href="${p.url}">
 <div class="card-top"><span class="chip chip-job">${esc(PLEVEL[p.level])}</span></div>
 <h3>${esc(p.title)}</h3>
 <p class="card-sum">${esc(p.summary)}</p>
-<div class="card-meta">${p.exam ? `<span>${esc(p.exam)}</span>` : ''}${p.year ? `<span>${esc(p.year)}</span>` : ''}${p.questions.length ? `<span>${p.questions.length} सवाल</span>` : ''}${type === 'mock' && p.duration ? `<span>${p.duration} मिनट</span>` : ''}${type === 'paper' && p.pdf ? '<span>PDF</span>' : ''}</div>
+<div class="card-meta">${p.exam ? `<span>${esc(p.exam)}</span>` : ''}${p.year ? `<span>${esc(p.year)}</span>` : ''}${p.questions.length ? `<span>${p.questions.length} सवाल</span>` : ''}${type === 'mock' && p.duration ? `<span>${p.duration} मिनट</span>` : ''}${type === 'paper' && p.pdf ? '<span>PDF</span>' : ''}${type === 'paper' && p.questions.length ? '<span>📝 Mock Test भी</span>' : ''}</div>
 </a>`;
 const paperBlock = (type) => {
   const s = PSEC[type], l = paperList[type].slice(0, 4);
@@ -406,6 +407,13 @@ const toolsBlock = () => (tools.length
 const OWN_HOSTS = [cfg.domain, (() => { try { return new URL(SITE).hostname; } catch { return ''; } })()];
 const hasOfficial = (u) => { try { return !OWN_HOSTS.includes(new URL(u).hostname.replace(/^www\./, '')); } catch { return false; } };
 function lastBadge(p) {
+  const age = p.date ? dayDiff(p.date, TODAY) : 99;
+  const tags = (age >= 0 && age <= 7 && !isExpired(p) ? '<span class="badge b-new">New Vacancy</span>' : '') +
+    (/^(true|yes|1)$/i.test(p.important || '') ? '<span class="badge b-imp">Important</span>' : '');
+  const last = dateBadge(p);
+  return tags || last ? `<span class="badges">${tags}${last}</span>` : '';
+}
+function dateBadge(p) {
   if (!p.lastdate) return '';
   const left = dayDiff(TODAY, p.lastdate);
   if (left < 0) return '<span class="badge b-red">Last Date निकल चुकी</span>';
@@ -717,10 +725,10 @@ ${adSlot('top')}${groups}${adSlot('bottom')}`,
         const qs = p.questions.map((q, i) => `<div class="qq"><p class="qt"><b>Q${i + 1}.</b> ${multiline(q.q)}</p><ol class="qlist" type="A">${q.o.map((o) => `<li>${inline(o)}</li>`).join('')}</ol><details><summary>उत्तर देखें</summary><p><strong>सही उत्तर: ${'ABCDE'[q.a]}) ${inline(q.o[q.a])}</strong></p>${q.e ? `<p>${inline(q.e)}</p>` : ''}</details></div>`).join('');
         main = `${p.questions.length ? '<button id="show-all" class="btn btn-ghost" type="button" hidden>👁 सभी उत्तर दिखाओ</button>' : ''}${p.pdf ? `<a class="btn btn-official" href="${esc(p.pdf)}" target="_blank" rel="noopener nofollow">📥 PDF Download / देखें</a>` : ''}
 ${p.questions.length ? `<a class="btn btn-official" href="/mock-test/${p.slug}/">📝 इसी पेपर का Mock Test दो</a>` : ''}
-${introHtml}${qs}`;
+${introHtml}${qs}${p.questions.length ? `<p><a class="btn btn-official" href="/mock-test/${p.slug}/">📝 अब इसी पेपर का Mock Test दो</a></p>` : ''}`;
       } else {
         const qs = p.questions.map((q, i) => `<fieldset class="qq" data-a="${q.a}"><p class="qt"><b>Q${i + 1}.</b> ${multiline(q.q)}</p>${q.o.map((o, j) => `<label class="qo"><input type="radio" name="q${i}" value="${j}"> <span>${'ABCDE'[j]}) ${inline(o)}</span></label>`).join('')}${q.e ? `<p class="qexp" hidden>💡 ${inline(q.e)}</p>` : ''}</fieldset>`).join('');
-        main = `${introHtml}
+        main = `${p.fromPaper ? `<p><a class="btn btn-ghost" href="/question-papers/${p.slug}/">📄 पेपर और उत्तर देखें</a></p>` : ''}${introHtml}
 <dl class="quick"><div><dt>कुल सवाल</dt><dd>${p.questions.length}</dd></div><div><dt>समय</dt><dd>${p.duration ? p.duration + ' मिनट' : 'कोई सीमा नहीं'}</dd></div><div><dt>Negative Marking</dt><dd>${p.negative || 'नहीं'}</dd></div></dl>
 <form id="quiz" data-min="${p.duration}" data-neg="${p.negative}">
 <button id="q-start" class="btn btn-official" type="button" hidden>▶ Test शुरू करो</button>
@@ -764,14 +772,14 @@ function buildStaticPages() {
     const slug = file.replace(/\.md$/, '');
     let raw = fs.readFileSync(path.join(dir, file), 'utf8');
     raw = raw.replace(/\{\{SITE\}\}/g, cfg.name).replace(/\{\{DOMAIN\}\}/g, cfg.domain).replace(/\{\{EMAIL\}\}/g, cfg.contactEmail)
-      .replace(/\{\{UPDATED\}\}/g, fmtDate(TODAY)).replace(/\{\{TELEGRAM\}\}/g, cfg.telegramUrl || '');
+      .replace(/\{\{UPDATED\}\}/g, fmtDate(TODAY)).replace(/\{\{TELEGRAM\}\}/g, cfg.telegramUrl || '').replace(/\{\{UPDATED_EN\}\}/g, new Date(TODAY + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }));
     const { meta, body } = parseFM(raw);
     const { parts } = renderMarkdown(body);
     const p = `/${slug}/`;
     staticPages.push(p);
     const html = `<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <span>${esc(meta.title)}</span></nav>
 <article class="post page"><h1>${esc(meta.title)}</h1><div class="content">${parts.map((x) => x.html).join('\n')}</div></article>`;
-    writeOut(`${slug}/index.html`, layout({ title: meta.title, desc: meta.desc || meta.title, p, body: html }));
+    writeOut(`${slug}/index.html`, layout({ title: meta.title, desc: meta.desc || meta.title, p, body: html, lang: meta.lang === 'en' ? 'en' : 'hi' }));
   }
 }
 
@@ -814,9 +822,10 @@ function buildFeeds() {
     ...tools.map((t) => ({ t: t.title, u: t.url, s: 'Tool', k: 'tool', d: TODAY, x: t.blurb })),
   ]));
   // used by the admin page and by the Telegram function's "is it live?" check
-  const paperFeed = [...paperList.paper, ...paperList.mock].filter((p) => !p.draft).map((p) => {
+  // paper se bana mock alag entry nahi banata: Telegram par ek hi post jati hai
+  const paperFeed = [...paperList.paper, ...paperList.mock].filter((p) => !p.draft && !p.fromPaper).map((p) => {
     const kind = p.url.startsWith('/mock-test/') ? 'mock' : 'paper';
-    return { banner: p.banner, key: `${kind}:${p.slug}`, slug: p.slug, kind, title: p.title, sectionName: PSEC[kind].name, url: p.url, date: p.date, exam: p.exam, year: p.year, questions: p.questions.length, duration: p.duration };
+    return { banner: p.banner, key: `${kind}:${p.slug}`, slug: p.slug, kind, title: p.title, sectionName: PSEC[kind].name, url: p.url, date: p.date, exam: p.exam, year: p.year, questions: p.questions.length, duration: p.duration, hasMock: kind === 'paper' && p.questions.length > 0 };
   });
   writeOut('posts.json', JSON.stringify(pub.map((p) => ({
     key: p.slug,
@@ -842,10 +851,14 @@ function buildAdmin() {
   // admin.js ka version, taaki update ke baad phone purana cache na chalaye
   const av = hashFile(path.join(ROOT, 'admin', 'admin.js'));
   const ah = path.join(OUT, 'admin', 'index.html');
-  fs.writeFileSync(ah, fs.readFileSync(ah, 'utf8').replace('/admin/admin.js', `/admin/admin.js?v=${av}`).replace('/assets/style.css', `/assets/style.css?v=${CSS_V}`));
+  fs.writeFileSync(ah, fs.readFileSync(ah, 'utf8').replace('/admin/admin.js', `/admin/admin.js?v=${av}`).replace('/assets/style.css', `/assets/style.css?v=${CSS_V}`).replace('/assets/quiz-parse.js', `/assets/quiz-parse.js?v=${hashFile(path.join(ROOT, 'assets', 'quiz-parse.js'))}`));
   const conf = { supabaseUrl: cfg.supabase.url, supabaseAnonKey: cfg.supabase.anonKey, siteUrl: SITE };
   conf.telegramUrl = cfg.telegramUrl || '';
   conf.whatsappUrl = cfg.whatsappUrl || '';
+  conf.contactEmail = cfg.contactEmail || '';
+  conf.footerSite = cfg.footerSite || '';
+  conf.footerNote = cfg.footerNote || '';
+  conf.adsense = cfg.adsense || {};
   conf.sections = SECTIONS.map((s) => ({ id: s.id, name: s.name, kind: s.kind }));
   if (PREVIEW) conf.demo = true; // preview build only: fake login + fake Telegram button
   writeOut('admin/config.js', `window.RP_CONFIG=${JSON.stringify(conf)};\n`);

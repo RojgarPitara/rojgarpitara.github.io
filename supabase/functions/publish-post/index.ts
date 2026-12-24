@@ -113,8 +113,10 @@ Deno.serve(async (req) => {
 
   let slug = "", content = "", overwrite = false, action = "save", hide = false, type = "post";
   let telegramUrl = "", whatsappUrl = "", image = "";
+  let settings: Record<string, unknown> = {};
   try {
     const b = await req.json();
+    settings = b ?? {};
     action = String(b?.action ?? "save");
     slug = String(b?.slug ?? "");
     content = String(b?.content ?? "");
@@ -196,26 +198,60 @@ Deno.serve(async (req) => {
     }
   }
 
-  // ---- Channel links: site.config.json me ----
+  // ---- Site settings: site.config.json me ----
   if (action === "get-settings" || action === "save-settings") {
-    const fileUrl = `https://api.github.com/repos/${GH_REPO}/contents/site.config.json`;
     try {
-      const g = await fetch(`${fileUrl}?ref=${encodeURIComponent(GH_BRANCH)}`, { headers: ghHeaders });
-      if (!g.ok) return reply(502, false, `site.config.json नहीं मिली (${g.status})।`);
-      const file = await g.json();
+      const file = await readFile("site.config.json");
+      if (!file) return reply(502, false, "site.config.json नहीं मिली।");
       const cfg = JSON.parse(fromBase64(String(file.content)));
-      if (action === "get-settings") return reply(200, true, "ok", { telegramUrl: cfg.telegramUrl ?? "", whatsappUrl: cfg.whatsappUrl ?? "" });
-      if (telegramUrl && !/^https:\/\/(t\.me|telegram\.me)\/\S+$/.test(telegramUrl)) return reply(400, false, "Telegram लिंक https://t.me/... जैसा होना चाहिए।");
-      if (whatsappUrl && !/^https:\/\/((www\.)?whatsapp\.com\/channel|chat\.whatsapp\.com|wa\.me)\/\S+$/.test(whatsappUrl)) return reply(400, false, "WhatsApp लिंक https://whatsapp.com/channel/... या https://chat.whatsapp.com/... जैसा होना चाहिए।");
-      cfg.telegramUrl = telegramUrl;
-      cfg.whatsappUrl = whatsappUrl;
-      const p = await fetch(fileUrl, {
-        method: "PUT",
-        headers: { ...ghHeaders, "Content-Type": "application/json" },
-        body: JSON.stringify({ message: "Update channel links", content: toBase64(JSON.stringify(cfg, null, 2) + "\n"), sha: file.sha, branch: GH_BRANCH }),
+      const ad = cfg.adsense ?? {}, slots = ad.slots ?? {};
+      if (action === "get-settings") {
+        return reply(200, true, "ok", {
+          contactEmail: cfg.contactEmail ?? "", telegramUrl: cfg.telegramUrl ?? "", whatsappUrl: cfg.whatsappUrl ?? "",
+          footerSite: cfg.footerSite ?? "", footerNote: cfg.footerNote ?? "",
+          adClient: ad.client ?? "", adTop: slots.top ?? "", adMid: slots.mid ?? "", adBottom: slots.bottom ?? "",
+        });
+      }
+      // jo field bheja hi nahi gaya, uski purani value rehti hai
+      const val = (k: string, old: unknown) => typeof settings[k] === "string" ? (settings[k] as string).trim() : String(old ?? "");
+      const tg = val("telegramUrl", cfg.telegramUrl), wa = val("whatsappUrl", cfg.whatsappUrl), email = val("contactEmail", cfg.contactEmail);
+      const client = val("adClient", ad.client);
+      const sl = { top: val("adTop", slots.top), mid: val("adMid", slots.mid), bottom: val("adBottom", slots.bottom) };
+      const site = val("footerSite", cfg.footerSite).replace(/\s+/g, " "), note = val("footerNote", cfg.footerNote).replace(/\s+/g, " ");
+      if (tg && !/^https:\/\/(t\.me|telegram\.me)\/\S+$/.test(tg)) return reply(400, false, "Telegram लिंक https://t.me/... जैसा होना चाहिए।");
+      if (wa && !/^https:\/\/((www\.)?whatsapp\.com\/channel|chat\.whatsapp\.com|wa\.me)\/\S+$/.test(wa)) return reply(400, false, "WhatsApp लिंक https://whatsapp.com/channel/... या https://chat.whatsapp.com/... जैसा होना चाहिए।");
+      if (email && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email)) return reply(400, false, "ईमेल सही नहीं है।");
+      if (client && !/^ca-pub-\d{10,20}$/.test(client)) return reply(400, false, "AdSense Publisher ID ca-pub-… (अंक) जैसा होना चाहिए।");
+      if (Object.values(sl).some((x) => x && !/^\d{6,20}$/.test(x))) return reply(400, false, "Ad slot ID में सिर्फ़ अंक होते हैं।");
+      if (site.length > 80 || note.length > 500) return reply(400, false, "Footer का टेक्स्ट बहुत लंबा है।");
+      Object.assign(cfg, { contactEmail: email, telegramUrl: tg, whatsappUrl: wa, footerSite: site, footerNote: note, adsense: { ...ad, client, slots: { ...slots, ...sl } } });
+      const p = await fetch(contentsUrl("site.config.json"), {
+        method: "PUT", headers: jsonHeaders,
+        body: JSON.stringify({ message: "Update site settings", content: toBase64(JSON.stringify(cfg, null, 2) + "\n"), sha: file.sha, branch: GH_BRANCH }),
       });
-      if (!p.ok) return reply(502, false, `लिंक save नहीं हुए (${p.status})।`);
-      return reply(200, true, "लिंक save हो गए ✅ 1-2 मिनट में साइट पर दिखेंगे।");
+      if (!p.ok) return reply(502, false, `Save नहीं हुआ (${p.status})।`);
+      return reply(200, true, "Save हो गया ✅ 1-2 मिनट में साइट पर दिखेगा।");
+    } catch {
+      return reply(502, false, "GitHub तक पहुँच नहीं हो पाई।");
+    }
+  }
+
+  // ---- Footer ke pages: content/pages/<slug>.md ----
+  if (action === "get-page" || action === "save-page") {
+    if (!["about", "contact", "privacy-policy", "disclaimer", "terms"].includes(slug)) return reply(400, false, "यह page नहीं बदला जा सकता।");
+    const path = `content/pages/${slug}.md`;
+    try {
+      const file = await readFile(path);
+      if (!file) return reply(404, false, "यह page GitHub में नहीं मिला।");
+      if (action === "get-page") return reply(200, true, "ok", { content: fromBase64(String(file.content)) });
+      if (new TextEncoder().encode(content).length > 50_000) return reply(400, false, "Page बहुत बड़ा है।");
+      if (!parseFrontMatter(content)?.title) return reply(400, false, "Page का शीर्षक नहीं है।");
+      const p = await fetch(contentsUrl(path), {
+        method: "PUT", headers: jsonHeaders,
+        body: JSON.stringify({ message: `Update page: ${slug}`, content: toBase64(content.replace(/\r\n/g, "\n")), sha: file.sha, branch: GH_BRANCH }),
+      });
+      if (!p.ok) return reply(502, false, `Page save नहीं हुआ (${p.status})।`);
+      return reply(200, true, "Page save हो गया ✅ 1-2 मिनट में साइट पर दिखेगा।");
     } catch {
       return reply(502, false, "GitHub तक पहुँच नहीं हो पाई।");
     }

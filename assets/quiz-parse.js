@@ -18,6 +18,11 @@
       if (!t || /^(-{3,}|\*{3,}|_{3,})$/.test(t)) return;
       if ((m = t.match(ANS))) { cur.a = m[1].toUpperCase().charCodeAt(0) - 65; mode = 'a'; return; }
       if ((m = t.match(EXP))) { cur.e = m[1]; mode = 'e'; return; }
+      // "सुमेलित कीजिए" me a) b) c) d) wali list ke baad asli A) B) aate hain: pehli list sawaal ka hissa hai
+      if (mode === 'o' && cur.o.length > 1 && (m = t.match(OPT)) && m[1] === 'A') {
+        cur.q += '\n' + cur.o.map(function (o, i) { return 'abcde'[i] + ') ' + o; }).join('\n');
+        cur.o = [];
+      }
       if (mode !== 'e' && (m = t.match(OPT)) && m[1].toUpperCase().charCodeAt(0) - 65 === cur.o.length) { cur.o.push(m[2]); mode = 'o'; return; }
       if (mode === 'q') cur.q += (cur.q ? '\n' : '') + t;
       else if (mode === 'o') cur.o[cur.o.length - 1] += ' ' + t;
