@@ -1,4 +1,5 @@
 ---
+draft: true
 title: WCD Bemetara Outreach Worker Bharti 2027
 section: cg-jobs
 date: 2026-12-19

@@ -42,11 +42,7 @@ supabase/             <- schema.sql + telegram-post function
 1. `site.config.json` kholo aur **contactEmail** me apni asli email daalo (Contact aur Privacy page me dikhegi).
 2. GitHub par repo me ye poora folder upload karo (branch: `main`). Naya repo ho ya purani `cg-rojgar-update.github.io` repo, neeche **"Purani repo me lagana"** dekho.
 3. Repo me **Settings → Pages → Source = "GitHub Actions"** chuno. Pehla deploy `Actions` tab me dikhega (1-2 minute).
-4. GoDaddy me `rojgarpitara.in` ke DNS me ye daalo:
-   - 4 **A records**, host `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
-   - 1 **CNAME**, host `www`: `<aapka-github-username>.github.io`
-5. Repo → Settings → Pages → **Custom domain** me `rojgarpitara.in` daalo, phir **Enforce HTTPS** tick karo (DNS badalne me kuch minute se kuch ghante lag sakte hain).
-   (`static/CNAME` file me domain pehle se likha hai.)
+4. Site `https://rojgarpitara.github.io` par chalti hai. Custom domain nahi hai, isliye Pages me Custom domain khali rakho.
 
 ### Purani repo (cg-rojgar-update.github.io) me hi lagana ho to
 1. Pehle purani repo ka backup lo (Code → Download ZIP) ya `old-site` naam ki branch bana lo.
@@ -54,7 +50,6 @@ supabase/             <- schema.sql + telegram-post function
 3. Is folder ki files upload/commit karo (`.github/workflows/deploy.yml` isme hai).
 4. Settings → Pages → Source = **GitHub Actions**.
 5. Settings → Secrets me purane `GEMINI_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` **delete** kar do. Ab GitHub me koi secret nahi chahiye, sab Supabase me rehta hai (Bhag 3).
-6. Jab tak `rojgarpitara.in` na jude, `static/CNAME` file hata do aur `site.config.json` me `"url": "https://cg-rojgar-update.github.io"` aur `"domain": "cg-rojgar-update.github.io"` rakho (aur Bhag 3 ke `SITE_URL` secret me bhi yahi url).
 7. Dhyan: purane 157 job pages ke link band ho jayenge (404). Naye posts banne par site dobara Google me aayegi.
 
 ## Bhag 2: Roz post kaise daalni hai
@@ -85,7 +80,7 @@ Local me dekhna ho: `node build.js --drafts` phir `dist/` folder me `python3 -m 
 ## Bhag 3: Telegram button (admin page)
 
 1. **Supabase** me naya project banao (free).
-2. SQL Editor me `supabase/schema.sql` paste karo. Usme `YOUR_ADMIN_EMAIL` ko **apni email** se badlo, phir Run.
+2. SQL Editor me `supabase/schema.sql` paste karo. इसे पूरा Run करो। फिर Authentication → Users में अपने admin user के Raw App Metadata में `{"role":"admin"}` सेट करो।
 3. Authentication → Users → **Add user**: wahi email aur ek majboot password.
    Authentication → Sign In / Providers me **"Allow new users to sign up" band** karo (warna koi bhi account bana sakta hai).
 4. Edge Functions → naya function `telegram-post` banao, `supabase/functions/telegram-post/index.ts` ka code paste karo, **Verify JWT = OFF** rakho, Deploy.
@@ -94,7 +89,7 @@ Local me dekhna ho: `node build.js --drafts` phir `dist/` folder me `python3 -m 
    - `TELEGRAM_BOT_TOKEN` = BotFather ka token
    - `TELEGRAM_CHAT_ID` = `@channelusername` (public channel) ya `-100...` wali id
    - `ADMIN_EMAIL` = aapki admin email
-   - `SITE_URL` = `https://rojgarpitara.in`
+   - `SITE_URL` = `https://rojgarpitara.github.io`
 7. `site.config.json` me `supabase.url` aur `supabase.anonKey` bharo (Project Settings → API). **anon key chhupana nahi hota**, wo public hi rehti hai. **service_role key kabhi site me mat daalna.**
    Saath me `telegramUrl` me channel ka link daalo, to site par "Telegram join" button dikhega.
    Isi tarah `whatsappUrl` me WhatsApp Channel ka link daalo, to "WhatsApp Channel Join" button dikhega. Jis ka link khaali hoga, uska button chhup jayega.
@@ -103,18 +98,18 @@ Local me dekhna ho: `node build.js --drafts` phir `dist/` folder me `python3 -m 
    - `GITHUB_TOKEN` = wo token
    - `GITHUB_REPO` = `username/repo-naam` (jaise `cg-rojgar-update/cg-rojgar-update.github.io`)
    - `GITHUB_BRANCH` = `main`
-9. **Kitne log aaye (visitor counter)**: `supabase/schema.sql` me neeche wala "VISITOR STATS" hissa bhi Run ho chuka hona chahiye (`YOUR_ADMIN_EMAIL` poori file me 3 jagah hai, Find & Replace se sab badlo, phir poori file ek baar me Run karo). Admin me **"📊 कितने लोग आए"** tab me aaj / 7 din / 30 din / kul, 14 din ka graph aur sabse zyada padhe gaye pages dikhenge. Telegram wali list me har post ke aage bhi "👁 N लोग" dikhega. Koi naam, IP ya email save nahi hota.
-10. Site dobara deploy karo. Fir `https://rojgarpitara.in/admin/` kholo, login karo, post ke aage **"Telegram पर भेजो"** dabao.
+9. **Visitor counter**: `supabase/schema.sql` में unique index एक ही browser ID + page + दिन की duplicate entry रोकता है। Admin आँकड़े देखने के लिए अपने Supabase Auth user के Raw App Metadata में `{"role":"admin"}` होना चाहिए। यह approximate analytics है; random IDs/IP बदलकर आने वाले bots को पूरी तरह रोकने की गारंटी नहीं है। कोई नाम/IP/email store नहीं होता।
+10. Site dobara deploy karo. Fir `https://rojgarpitara.github.io/admin/` kholo, login karo, पोस्ट live होने के बाद Telegram tab में जाकर **"Telegram पर भेजो"** दबाओ। पोस्ट save करने से Telegram auto-send नहीं होगा।
 
 Button ye sab khud karta hai: sirf aapko allow karta hai, check karta hai ki post website par live hai, **ek post dobara nahi jaati**, aur chhota message + sahi link bhejta hai.
 
 ## Bhag 4: AdSense se pehle ka checklist
 
-- [ ] Apna domain chal raha hai (HTTPS ke saath)
+- [ ] Site HTTPS par khul rahi hai
 - [ ] About, Contact, Privacy, Disclaimer, Terms pages dikh rahe hain (ban chuke hain)
 - [ ] 25-30 original posts, har ek 500+ shabd, official link ke saath
 - [ ] Har section me kam se kam 8-10 posts (khali section mat chhodo)
-- [ ] Google Search Console me `https://rojgarpitara.in/sitemap.xml` jama karo
+- [ ] Google Search Console me `https://rojgarpitara.github.io/sitemap.xml` jama karo
 - [ ] Approval ke baad `site.config.json` me `adsense.client` (`ca-pub-...`) aur 3 ad slot daalo. `ads.txt` apne aap ban jayegi
 - [ ] Google Analytics chahiye to `gaId` bharo
 
@@ -127,10 +122,9 @@ Naya tool jodna ho to `content/tools/` me nayi `.html` file banao (upar ke 4 jai
 
 ## Launch checklist (public launch se pehle ye sab karo)
 - [ ] `site.config.json` me asli support email, domain, Supabase URL aur anon key set karo.
-- [ ] Supabase SQL (`schema.sql`) run karo. `YOUR_ADMIN_EMAIL` har jagah badlo (3 jagah).
+- [ ] Supabase SQL (`schema.sql`) run karo. अपने Supabase Auth user के Raw App Metadata में `{"role":"admin"}` सेट करो।
 - [ ] Supabase Auth me sirf admin account banao aur **public sign-up band** karo.
 - [ ] Edge Function secrets sirf Supabase dashboard me daalo. Frontend ya GitHub repo me kabhi nahi.
 - [ ] GitHub repo me kabhi Supabase `service_role` key, Telegram bot token ya GitHub write token commit mat karo.
 - [ ] `GITHUB_REPO` secret naye RojgarPitara repo par point karna chahiye.
 - [ ] Sample posts (`draft: true`) hata do ya draft hi rehne do, aur sirf asli, verify ki hui posts daalo jinme official source link ho.
-- [ ] Domain DNS verify hone ke baad hi Custom domain aur Enforce HTTPS lagao.

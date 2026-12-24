@@ -59,12 +59,16 @@
   // page refresh ho jaye to test wahi se chalu
   try {
     var old = JSON.parse(localStorage.getItem(KEY) || 'null');
-    if (old && old.n === total && (!mins || old.end > Date.now())) {
+    if (old && old.n === total) {
       Object.keys(old.a).forEach(function (n) {
         var i = f.querySelector('input[name="' + n + '"][value="' + old.a[n] + '"]');
         if (i) i.checked = true;
       });
-      begin(old.end);
+      if (!mins || old.end > Date.now()) begin(old.end);
+      else { // page band rehte samay khatam: saved jawab se result dikhao
+        start.hidden = true; area.hidden = false; timer.hidden = false;
+        clock = ' · ⏱ 0:00'; show(); finish();
+      }
     }
   } catch (e) {}
   again.addEventListener('click', function () { location.reload(); });

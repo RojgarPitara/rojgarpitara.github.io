@@ -158,25 +158,6 @@
     }
     loadList();
   }
-  // Save ke baad: site par live hone ka intezaar, phir apne-aap Telegram.
-  async function autoSend(key) {
-    var later = ' "📣 Telegram" टैब से बाद में भेज सकते हो।';
-    for (var i = 0; i < 24; i++) {
-      say('Save हो गई ✅ साइट बन रही है, live होते ही Telegram पर जाएगी। यह पेज 2-3 मिनट खुला रखो…', 'info');
-      await sleep(15000);
-      try {
-        var list = await (await fetch('/posts.json?t=' + Date.now(), { cache: 'no-store' })).json();
-        if (!list.some(function (p) { return (p.key || p.slug) === key; })) continue;
-        var r = await callTelegram(key);
-        if (r.ok) return say('Live भी हो गई और Telegram पर भी चली गई ✅', 'ok');
-        if (r.status !== 409) return say('Save हो गई, पर Telegram नहीं गया: ' + r.message + later, 'err');
-      } catch (e) { /* network atka, dobara koshish */ }
-    }
-    say('Save हो गई, पर 6 मिनट में live नहीं दिखी। GitHub के Actions tab में build देखो।' + later, 'err');
-  }
-
-
-
   // ---------- आँकड़े ----------
   var statsCache = null;
   async function getStats() {
@@ -610,7 +591,7 @@
     if (r.errs.length) return say('पहले ये ठीक करो: ' + r.errs[0], 'err');
     var slug = $('qp-slug').value.trim().toLowerCase() || slugFrom(r.title);
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return say('फ़ाइल का नाम अंग्रेज़ी छोटे अक्षर, अंक और - में लिखो।', 'err');
-    var over = $('qp-over').checked, send = $('qp-tg').checked && !over && !r.draft;
+    var over = $('qp-over').checked;
     var btn = $('qp-save');
     btn.disabled = true; btn.textContent = 'Saving…';
     say('Save कर रहा हूँ…', 'info');
@@ -629,7 +610,6 @@
       }
       qpReset();
       window.scrollTo(0, 0);
-      if (send && !DEMO) await autoSend((PREFIX[r.kind] || (r.type === 'mock' ? 'mock:' : 'paper:')) + slug);
     } catch (err) { say(err.message, 'err'); window.scrollTo(0, 0); }
     btn.disabled = false; btn.textContent = '💾 Save & Publish';
   });
@@ -787,13 +767,11 @@
           })
         });
         var data = await res.json().catch(function () { return {}; });
-        if (res.ok && data.ok) say((data.message || 'Save हो गई ✅') + ' फिर "Telegram पर भेजें" टैब से भेजो।', 'ok');
+        if (res.ok && data.ok) say((data.message || 'Save हो गई ✅') + ' पोस्ट लाइव होने के बाद Telegram टैब से अलग से भेज सकते हो।', 'ok');
         else say(data.message || ('गड़बड़ी (' + res.status + ')'), res.status === 409 ? 'info' : 'err');
         if (res.ok && data.ok) {
-          var send = $('f-tg').checked && !$('f-over').checked && !$('f-draft').checked;
           endEdit(); $('newpost').reset(); clearDraft(); $('f-date').value = today(); refresh();
           window.scrollTo(0, 0);
-          if (send) await autoSend(r.slug);
         }
       }
       if (msgBox.firstChild) msgBox.firstChild.style.whiteSpace = 'pre-line';

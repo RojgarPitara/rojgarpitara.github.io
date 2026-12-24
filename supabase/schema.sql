@@ -1,9 +1,10 @@
--- RojgarPitara: Telegram posting log
--- Supabase Dashboard -> SQL Editor me poora paste karke Run karo.
--- ⚠️ Neeche 'YOUR_ADMIN_EMAIL' ko apni admin email se badalna zaroori hai.
+-- RojgarPitara: Supabase database setup
+-- Run in Supabase Dashboard -> SQL Editor.
+-- Admin authorization uses the user's JWT app_metadata.role = "admin".
+-- Set this on ONLY your own Auth user in Authentication -> Users -> Edit user -> Raw App Metadata.
 
 create table if not exists public.telegram_posts (
-  slug        text primary key,                 -- ek post sirf ek baar (primary key double-post rokti hai)
+  slug        text primary key,
   title       text,
   status      text not null default 'sending' check (status in ('sending', 'sent')),
   message_id  bigint,
@@ -13,23 +14,25 @@ create table if not exists public.telegram_posts (
 
 alter table public.telegram_posts enable row level security;
 
--- Sirf admin padh sakta hai (admin page par "bheja gaya" dikhane ke liye).
--- Likhna sirf Edge Function karta hai (service role RLS ko bypass karta hai).
+create or replace function public.is_site_admin()
+returns boolean
+language sql
+stable
+as $$
+  select coalesce(auth.jwt() -> 'app_metadata' ->> 'role', '') = 'admin';
+$$;
+
+revoke all on function public.is_site_admin() from public, anon;
+grant execute on function public.is_site_admin() to authenticated;
+
 drop policy if exists "admin can read telegram_posts" on public.telegram_posts;
 create policy "admin can read telegram_posts"
   on public.telegram_posts
   for select
   to authenticated
-  using ( lower(auth.jwt() ->> 'email') = lower('YOUR_ADMIN_EMAIL') );
+  using (public.is_site_admin());
 
--- Public (anon) ko koi access nahi: koi policy nahi => band.
-
-
--- =====================================================================
--- VISITOR STATS (kitne log aaye) - privacy friendly
--- Koi naam/email/IP nahi, sirf: din, page ka path, aur browser me bani random id.
--- Ye block bhi isi SQL Editor me Run karo (upar wale ke baad).
--- =====================================================================
+-- Visitor statistics. This is approximate analytics, not bot-proof unique-user measurement.
 create table if not exists public.page_views (
   id    bigint generated always as identity primary key,
   day   date not null default ((now() at time zone 'Asia/Kolkata')::date),
@@ -37,20 +40,37 @@ create table if not exists public.page_views (
   vid   text not null check (char_length(vid) between 8 and 40),
   at    timestamptz not null default now()
 );
+
 create index if not exists page_views_day_idx on public.page_views (day);
 create index if not exists page_views_path_idx on public.page_views (path);
 
-alter table public.page_views enable row level security;
+-- Clean up historical duplicate rows before enforcing one row per browser-id/page/day.
+delete from public.page_views a
+using public.page_views b
+where a.day = b.day
+  and a.path = b.path
+  and a.vid = b.vid
+  and a.id > b.id;
 
--- Website ka visitor (anon) sirf ek row JOD sakta hai. Padh, badal ya hata nahi sakta.
+create unique index if not exists page_views_day_path_vid_uidx
+  on public.page_views (day, path, vid);
+
+alter table public.page_views enable row level security;
 drop policy if exists "anyone can add a view" on public.page_views;
 create policy "anyone can add a view"
-  on public.page_views for insert to anon, authenticated
-  with check ( true );
+  on public.page_views
+  for insert
+  to anon, authenticated
+  with check (
+    char_length(path) between 1 and 200
+    and left(path, 1) = '/'
+    and char_length(vid) between 8 and 40
+    and vid ~ '^[A-Za-z0-9_-]+$'
+  );
+
 revoke all on public.page_views from anon, authenticated;
 grant insert on public.page_views to anon, authenticated;
 
--- Admin ke liye ginti. Sirf admin email chalega (⚠️ YOUR_ADMIN_EMAIL badalna na bhulo).
 create or replace function public.get_stats()
 returns json
 language plpgsql
@@ -61,7 +81,7 @@ declare
   today date := (now() at time zone 'Asia/Kolkata')::date;
   res json;
 begin
-  if lower(coalesce(auth.jwt() ->> 'email', '')) <> lower('YOUR_ADMIN_EMAIL') then
+  if not public.is_site_admin() then
     raise exception 'not allowed';
   end if;
 
@@ -86,5 +106,6 @@ begin
   return res;
 end;
 $$;
+
 revoke all on function public.get_stats() from public, anon;
 grant execute on function public.get_stats() to authenticated;
