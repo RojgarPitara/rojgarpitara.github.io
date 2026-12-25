@@ -237,9 +237,10 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robot
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(canon)}">
 <meta property="og:locale" content="hi_IN">
-<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}">
-${image ? `<meta property="og:image" content="${esc(SITE + image)}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="${esc(SITE + image)}">` : ''}
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="${esc(SITE + (image || '/assets/og.jpg'))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="${esc(SITE + (image || '/assets/og.jpg'))}">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="/assets/style.css?v=${CSS_V}">
@@ -252,7 +253,7 @@ ${extraHead}
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head2">
   <div class="wrap topbar">
-    <a class="brand" href="/" aria-label="${esc(cfg.name)} Home"><img src="/assets/logo.svg" alt="" width="38" height="38"><span class="brand-name">Rojgar<b>Pitara</b></span></a>
+    <a class="brand" href="/" aria-label="${esc(cfg.name)} Home"><img src="/assets/logo.svg" alt="" width="38" height="38"><span class="brand-txt"><span class="brand-name">Rojgar<b>Pitara</b></span><small>Jobs • GK Quiz • Mock Test</small></span></a>
     <form class="head-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search: भर्ती या पेपर" aria-label="Search"><button type="submit" aria-label="Search">🔍</button></form>
     <div class="bar-ic"><a class="ic-search" href="/search/" aria-label="Search">🔍</a><button id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainnav">☰</button></div>
   </div>
@@ -432,7 +433,7 @@ const tools = [];
     const slug = file.replace(/\.html$/, '');
     const { meta, body } = parseFM(fs.readFileSync(path.join(dir, file), 'utf8'));
     ['title', 'h1', 'desc', 'blurb'].forEach((k) => { if (!meta[k]) errors.push(`[tools/${file}] ${k} नहीं है`); });
-    tools.push({ slug, title: meta.title, h1: meta.h1, desc: meta.desc, blurb: meta.blurb, icon: meta.icon || '🛠️', body, url: `/tools/${slug}/` });
+    tools.push({ slug, short: meta.short || meta.title, title: meta.title, h1: meta.h1, desc: meta.desc, blurb: meta.blurb, icon: meta.icon || '🛠️', body, url: `/tools/${slug}/` });
   }
 }
 const toolCard = (t) => `<a class="card" href="${t.url}">
@@ -445,7 +446,7 @@ const toolsBlock = () => (tools.length
   : '');
 
 /* ---------- components ---------- */
-const OWN_HOSTS = [cfg.domain, (() => { try { return new URL(SITE).hostname; } catch { return ''; } })()];
+const OWN_HOSTS = [cfg.domain, 'rojgarpitara.github.io', (() => { try { return new URL(SITE).hostname; } catch { return ''; } })()];
 const hasOfficial = (u) => { try { return !OWN_HOSTS.includes(new URL(u).hostname.replace(/^www\./, '')); } catch { return false; } };
 function lastBadge(p) {
   const age = p.date ? dayDiff(p.date, TODAY) : 99;
@@ -621,14 +622,15 @@ function buildPost(p) {
   </header>
   ${bannerImg(p.banner, p.title)}
   ${quickHtml}
-  ${official ? `<a class="btn btn-official" href="${esc(p.source)}" target="_blank" rel="noopener nofollow">Open Official Notification / Website ↗</a>` : ''}
   ${adSlot('top')}
   ${tocHtml}
   <div class="content">
 ${html}
   </div>
-  <section class="implinks"><h2>Important Links (महत्वपूर्ण लिंक)</h2><ul>
-    ${official ? `<li><strong>Official Notification / Website:</strong> <a href="${esc(p.source)}" target="_blank" rel="noopener nofollow">Click Here</a></li>` : ''}
+  <section class="implinks"><h2>Important Links (महत्वपूर्ण लिंक)</h2>
+    ${official ? `<p class="apply-note">✅ पात्रता, तारीख और शुल्क पढ़ लिया? अब आधिकारिक वेबसाइट पर आवेदन करें।</p>
+    <a class="btn btn-official btn-apply" href="${esc(p.source)}" target="_blank" rel="noopener nofollow">Apply / Official Notification ↗</a>` : ''}
+    <ul>
     ${cfg.whatsappUrl ? `<li><strong>${WA_NAME}:</strong> <a href="${esc(cfg.whatsappUrl)}" target="_blank" rel="noopener">Join Now</a></li>` : ''}
     ${cfg.telegramUrl ? `<li><strong>Telegram Channel:</strong> <a href="${esc(cfg.telegramUrl)}" target="_blank" rel="noopener">Join Now</a></li>` : ''}
     <li><strong>${esc(s.name)}:</strong> <a href="/${s.id}/">View All Posts</a></li>
@@ -683,7 +685,7 @@ function buildTools() {
 <nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <span>Student Tools</span></nav>
 <header class="page-head"><h1>Student Tools: फ़ॉर्म भरने के फ़्री टूल</h1><p>फ़ोटो-सिग्नेचर का साइज़ बदलना, फ़ोटो से PDF बनाना, उम्र और प्रतिशत निकालना जैसे काम यहाँ मिनटों में होते हैं। सब कुछ आपके फ़ोन या कंप्यूटर के ब्राउज़र में चलता है, आपकी फ़ाइल कहीं अपलोड नहीं होती।</p></header>
 ${adSlot('top')}
-<div class="cards">${tools.map(toolCard).join('')}</div>
+<div class="tool-hub">${tools.map((t) => `<a href="${t.url}"><i>${t.icon}</i><strong>${esc(t.short)}</strong><small>${esc(t.blurb)}</small><em>खोलें →</em></a>`).join('')}</div>
 ${adSlot('bottom')}`;
   writeOut('tools/index.html', layout({
     title: 'Student Tools', desc: 'फ़ोटो-सिग्नेचर रीसाइज़र, फ़ोटो से PDF, आयु कैलकुलेटर और प्रतिशत कैलकुलेटर: भर्ती फ़ॉर्म भरने के फ़्री टूल।',
@@ -691,17 +693,26 @@ ${adSlot('bottom')}`;
   }));
   for (const t of tools) {
     const others = tools.filter((x) => x.slug !== t.slug);
+    // tool upar, samjhane wala text neeche band dibbon me
+    const cut = t.body.indexOf('<h2>इस्तेमाल');
+    const appPart = cut > 0 ? t.body.slice(0, cut) : t.body;
+    const helpPart = cut > 0 ? t.body.slice(cut) : '';
+    const boxAt = Math.max(0, appPart.indexOf('<div class="tool-box"'));
+    const intro = appPart.slice(0, boxAt);
+    const box = appPart.slice(boxAt);
+    const folds = helpPart.split(/(?=<h2>)/).filter((x) => x.trim()).map((x) => x.replace(/^<h2>([\s\S]*?)<\/h2>([\s\S]*)$/, '<details class="fold"><summary>$1</summary><div>$2</div></details>')).join('');
+    const switcher = `<nav class="tool-switch" aria-label="Student Tools">${tools.map((x) => `<a href="${x.url}"${x.slug === t.slug ? ' class="on" aria-current="page"' : ''}><i>${x.icon}</i>${esc(x.short)}</a>`).join('')}</nav>`;
     const body = `
 <nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <a href="/tools/">Student Tools</a> › <span>${esc(t.title)}</span></nav>
-<article class="post">
-  <header><h1>${esc(t.h1)}</h1></header>
+${switcher}
+<div class="tool-app">
+  <header class="tool-hero"><span class="tool-ico">${t.icon}</span><div><h1>${esc(t.title)}</h1><p>${esc(t.blurb)}</p></div></header>
+  <p class="tool-safe">🔒 फ़्री • बिना लॉगिन • आपकी फ़ाइल कहीं अपलोड नहीं होती</p>
+${box}
   ${adSlot('top')}
-  <div class="content tool-content">
-${t.body}
-  </div>
+  <div class="tool-help">${intro}${folds}</div>
   ${adSlot('bottom')}
-</article>
-<section class="block"><div class="block-head"><h2>More Tools</h2><a class="more" href="/tools/">View All →</a></div><div class="cards">${others.map(toolCard).join('')}</div></section>`;
+</div>`;
     const ld = [
       { '@context': 'https://schema.org', '@type': 'WebApplication', name: t.title, description: t.desc, url: SITE + t.url, inLanguage: 'hi-IN', applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'INR' } },
       crumbLd([['Home', '/'], ['Student Tools', '/tools/'], [t.title, t.url]]),

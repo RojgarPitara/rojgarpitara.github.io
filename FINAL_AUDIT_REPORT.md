@@ -23,7 +23,7 @@
 
 1. Run the updated `supabase/schema.sql` in Supabase SQL Editor. It cleans duplicate visitor rows before creating the unique index.
 2. In Supabase Authentication → Users, edit only your own admin user and set Raw App Metadata to `{"role":"admin"}`. Do not set this on public users.
-3. In Supabase Edge Function Secrets, ensure `ADMIN_EMAIL` is exactly the login email used for the admin account; keep `SITE_URL=https://rojgarpitara.github.io` and existing Telegram/GitHub secrets. Never put service-role keys or bot tokens in the ZIP/site config.
+3. In Supabase Edge Function Secrets, ensure `ADMIN_EMAIL` is exactly the login email used for the admin account; keep `SITE_URL=https://rojgarpitara.in` and existing Telegram/GitHub secrets. Never put service-role keys or bot tokens in the ZIP/site config.
 4. Redeploy both `telegram-post` and `publish-post` Edge Functions after confirming their current deployed versions match the source files in this ZIP.
 5. GitHub Pages: Source = GitHub Actions; Custom domain blank (until a domain is purchased). The unzip workflow copies files but does not delete stale root files, so delete an old root `CNAME` manually if it still exists in the repository.
 6. Run the “Unzip to Root” workflow, then “Deploy to GitHub Pages”. Check the Actions run and live site.

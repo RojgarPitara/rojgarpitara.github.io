@@ -851,3 +851,40 @@ th{background:var(--navy);color:#fff}
 .pdf-frame{width:100%;height:75vh;border:1px solid var(--border);border-radius:var(--radius)}
 @media (max-width:700px){.bottom-nav a{min-width:0;padding-left:0;padding-right:0}.navbar .nav a{font-size:var(--fs-nav)}}
 .row-btns .btn{white-space:nowrap}
+
+/* ===== v7: brand tagline, apply button, student tools app look ===== */
+.site-head2 .brand{min-width:0}
+.site-head2 .brand small{display:block;color:#cfe0f3;font-size:11.5px;line-height:1.3;white-space:nowrap}
+.apply-note{margin:4px 0 10px;font-size:14.5px}
+.btn-apply{display:flex;width:100%;min-height:50px;margin:0 0 12px;background:var(--success)}
+.btn-apply:hover{background:#0f6030}
+.tool-switch{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:12px auto;max-width:640px}
+.tool-switch a{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;background:#fff;border:1px solid var(--border);border-radius:12px;color:var(--navy);font-size:11.5px;font-weight:600;text-align:center;text-decoration:none;line-height:1.3}
+.tool-switch i{font-style:normal;font-size:22px}
+.tool-switch a.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tool-app{max-width:640px;margin:0 auto}
+.tool-hero{display:flex;align-items:center;gap:14px;padding:18px 16px;background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:16px;color:#fff}
+.tool-ico{flex:none;width:56px;height:56px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:14px;font-size:30px}
+.tool-hero h1{margin:0;color:#fff;font-size:20px}
+.tool-hero p{margin:4px 0 0;font-size:13.5px;color:#dceafa;line-height:1.5}
+.tool-safe{margin:10px 0 0;text-align:center;font-size:12.5px;color:var(--success);font-weight:600}
+.tool-app .tool-box{margin:10px 0 18px;padding:18px;border-radius:16px;border-top-width:1px;border-top-color:var(--border);box-shadow:0 8px 24px rgba(18,59,99,.10)}
+.tool-app .tool-box input,.tool-app .tool-box select{min-height:48px}
+.tool-app .tool-box input[type=file]{border:2px dashed var(--blue);background:var(--brand-soft);padding:14px 10px}
+.tool-app .tool-box [data-go],.tool-app .tool-out .btn{width:100%;min-height:50px;font-size:16px}
+.tool-app .tool-out .btn{background:var(--success)}
+.tool-app .tool-preview{margin:10px auto;max-width:100%}
+.tool-app .age-big{text-align:center;background:var(--brand-soft);border-radius:12px;padding:10px;color:var(--navy)}
+.tool-help>p{font-size:14.5px}
+.fold{background:#fff;border:1px solid var(--border);border-radius:12px;margin:8px 0;padding:0 14px}
+.fold summary{cursor:pointer;font-weight:600;color:var(--navy);padding:13px 0}
+.fold>div{font-size:14.5px;padding-bottom:6px}
+.tool-hub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.tool-hub a{display:flex;flex-direction:column;gap:6px;padding:16px 12px;background:#fff;border:1px solid var(--border);border-radius:16px;box-shadow:var(--shadow);text-decoration:none;color:var(--ink)}
+.tool-hub i{font-style:normal;font-size:32px}
+.tool-hub strong{color:var(--navy);font-size:16px;line-height:1.35}
+.tool-hub small{font-size:12.5px;color:var(--muted);line-height:1.5}
+.tool-hub em{margin-top:auto;font-style:normal;font-weight:600;font-size:13px;color:var(--blue)}
+@media (min-width:700px){.tool-hub{grid-template-columns:repeat(4,1fr)}}
+.qn{word-break:normal;overflow-wrap:normal}
+@media (max-width:400px){.qgrid{gap:6px}.qgrid a{padding-left:1px;padding-right:1px}.qn{font-size:11px;letter-spacing:-.2px}}
