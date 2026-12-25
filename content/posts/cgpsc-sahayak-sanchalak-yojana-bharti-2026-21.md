@@ -5,7 +5,6 @@ date: 2026-12-26
 updated: 2026-12-26
 source: https://psc.cg.gov.in/
 summary: CGPSC सहायक संचालक (योजना) भर्ती: आवास एवं पर्यावरण विभाग में 21 पद। Online आवेदन की last date 27/01/2026 थी।
-draft: true
 banner: /banners/cgpsc-sahayak-sanchalak-yojana-bharti-2026-21-1798233820079.jpg
 ---
 
