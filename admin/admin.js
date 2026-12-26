@@ -333,6 +333,11 @@
     while (url.length > 600000 && q > 0.4) { q -= 0.1; url = cv.toDataURL('image/jpeg', q); }
     return url;
   }
+  // auto banner me chhupa nishaan (JPEG comment "rp-auto"): build.js aisi image ko page par dobara nahi dikhata, sirf share preview me lagata hai
+  function markAuto(url) {
+    var i = url.indexOf(',') + 1, bin = atob(url.slice(i));
+    return url.slice(0, i) + btoa(bin.slice(0, 2) + '\xFF\xFE\x00\x09rp-auto' + bin.slice(2));
+  }
   function newCanvas() { var cv = document.createElement('canvas'); cv.width = BW; cv.height = BH; return cv; }
   // apni photo: poori dikhti hai (kat-ti nahi), bachi jagah safed
   function bannerFromFile(file) {
@@ -414,7 +419,7 @@
       x.font = '700 36px ' + F; x.fillStyle = '#ffffff';
       x.fillText(wrap(x, facts.join('  •  '), BW - 180, 1)[0], 92, 536);
     }
-    return toJpeg(cv);
+    return markAuto(toJpeg(cv));
   }
   async function pickBanner(id, data) {
     var mode = $(id).value, file = $(id + '-file').files[0];

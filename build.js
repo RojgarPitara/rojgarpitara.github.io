@@ -283,7 +283,9 @@ ${extraJs}
 
 /* ---------- banner: static/banners/ me rakhi tasveer ---------- */
 const bannerOf = (v) => (/^\/banners\/[a-z0-9-]+\.jpg$/.test(v || '') && fs.existsSync(path.join(ROOT, 'static', v)) ? v : '');
-const bannerImg = (src, alt) => (src ? `<img class="post-banner" src="${src}" alt="${esc(alt)}" width="1200" height="630">` : '');
+// admin ki auto banwayi image upar wale header jaisi hi hoti hai, isliye page par nahi dikhate (og:image me rehti hai)
+const isAutoBanner = (src) => fs.readFileSync(path.join(ROOT, 'static', src)).subarray(0, 40).includes('rp-auto');
+const bannerImg = (src, alt) => (src && !isAutoBanner(src) ? `<img class="post-banner" src="${src}" alt="${esc(alt)}" width="1200" height="630">` : '');
 
 /* ---------- category ke rang wala post header ---------- */
 const CATS = { 'latest-job': 'Latest Job', 'admit-card': 'Admit Card', result: 'Result', yojana: 'Yojana', 'mock-test': 'Mock Test' };
