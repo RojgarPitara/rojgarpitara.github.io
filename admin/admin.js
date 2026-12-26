@@ -463,9 +463,13 @@
   // ---------- Tabs ----------
   function tab(which) {
     var ids = ['new', 'qp', 'tg', 'mg', 'st', 'ln'];
+    var adding = which === 'new' || which === 'qp';
+    $('pick').hidden = !adding;
+    var kind = which === 'qp' ? $('qp-type').value : 'job';
+    Array.prototype.forEach.call($('pick').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-k') === kind ? 'on' : ''; });
     ids.forEach(function (k) {
       $('panel-' + k).hidden = k !== which;
-      $('tab-' + k).className = 'atab' + (k === which ? ' on' : '');
+      if (k !== 'qp') $('tab-' + k).className = 'atab' + (k === which || (k === 'new' && adding) ? ' on' : '');
     });
     window.scrollTo(0, 0);
     if (which === 'tg') loadList();
@@ -477,7 +481,17 @@
   $('tab-tg').addEventListener('click', function () { tab('tg'); });
   $('tab-st').addEventListener('click', function () { tab('st'); });
   $('tab-mg').addEventListener('click', function () { tab('mg'); });
-  $('tab-qp').addEventListener('click', function () { tab('qp'); });
+  $('pick').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var k = b.getAttribute('data-k');
+    if (k === 'job') return tab('new');
+    if (k !== $('qp-type').value) {
+      // dusre type ka likha text / edit saath na chale
+      if ($('qp-md').value.trim() && !confirm('लिखा हुआ .md टेक्स्ट हट जाएगा। आगे बढ़ें?')) return;
+      qpReset(); $('qp-type').value = k; qpType();
+    }
+    tab('qp');
+  });
   $('tab-ln').addEventListener('click', function () { tab('ln'); });
 
   // ---------- Site settings: links, footer, ads, pages ----------
@@ -553,7 +567,7 @@
   var PREFIX = { admit: 'admit:', oldpaper: 'old:' };
   function qpType() {
     var t = $('qp-type').value;
-    $('qp-pdf-row').hidden = t !== 'oldpaper';
+    $('qp-pdf-row').hidden = $('qp-first').hidden = t !== 'oldpaper';
     $('qp-dl').href = '/admin/' + TPL[t] + '-template.md';
     qpShow();
   }
@@ -774,7 +788,7 @@
     var fm = ['title: ' + title, 'section: jobs', 'date: ' + date, 'updated: ' + today()];
     var org = oneLine($('f-org').value);
     if (org) fm.push('org: ' + org);
-    var cat = $('f-cat').value;
+    var cat = $('f-cat').value || 'latest-job';
     if (cat !== 'latest-job') fm.push('category: ' + THEMES[cat][0]);
     var v = oneLine($('f-vac').value); if (v) fm.push('vacancies: ' + v);
     { var b = oneLine($('f-ben').value); if (b) fm.push('benefit: ' + b); }

@@ -30,13 +30,20 @@
       <div id="ov" class="ov" aria-label="एक नज़र में"></div>
 
       <nav class="atabs" aria-label="Admin मेन्यू">
-        <button id="tab-new" class="atab on" type="button"><i>✍️</i><span>New Post</span></button>
-        <button id="tab-qp" class="atab" type="button"><i>⬆️</i><span>Upload</span></button>
+        <button id="tab-new" class="atab on" type="button"><i>✍️</i><span>नया डालें</span></button>
         <button id="tab-tg" class="atab" type="button"><i>📣</i><span>Telegram</span></button>
         <button id="tab-mg" class="atab" type="button"><i>🗂️</i><span>Manage</span></button>
         <button id="tab-st" class="atab" type="button"><i>📊</i><span>Visitors</span></button>
         <button id="tab-ln" class="atab" type="button"><i>⚙️</i><span>Site</span></button>
       </nav>
+
+      <div id="pick" class="pick" role="group" aria-label="क्या डालना है?">
+        <h2>क्या डालना है?</h2>
+        <button type="button" data-k="job" class="on"><i>💼</i><b>नौकरी / Result / योजना</b><small>खाने भरकर लिखो</small></button>
+        <button type="button" data-k="admit"><i>🎫</i><b>Admit Card</b><small>.md फ़ाइल या paste</small></button>
+        <button type="button" data-k="paper"><i>🧠</i><b>Quiz / Mock Test</b><small>सवाल वाली .md</small></button>
+        <button type="button" data-k="oldpaper"><i>📚</i><b>पुराना पेपर</b><small>PDF + .md</small></button>
+      </div>
 
       <div id="panel-new">
         <form id="newpost" class="afrm" autocomplete="off">
@@ -56,7 +63,7 @@
             <input id="f-title" type="text" required placeholder="जैसे Patwari Recruitment 2027: 1000 पदों पर भर्ती">
 
             <label for="f-cat">Category (banner का रंग)</label>
-            <select id="f-cat"><option value="latest-job">Latest Job (नीला)</option><option value="result">Result (Teal)</option><option value="yojana">Yojana (हरा)</option><option value="admit-card">Admit Card (नारंगी)</option></select>
+            <select id="f-cat"><option value="latest-job">Latest Job (नीला)</option><option value="result">Result (Teal)</option><option value="yojana">Yojana (हरा)</option></select>
 
             <label for="f-org">विभाग / संस्था</label>
             <input id="f-org" type="text" placeholder="जैसे Vyapam">
@@ -112,9 +119,9 @@
       <div id="panel-qp" hidden>
         <form id="qpform" class="afrm" autocomplete="off">
           <div id="qp-edit" class="msg info" hidden></div>
-          <section class="tool-box fs">
-            <h2><b>1</b> क्या डालना है?</h2>
-            <select id="qp-type">
+          <section id="qp-first" class="tool-box fs" hidden>
+            <h2>📎 पेपर की PDF</h2>
+            <select id="qp-type" hidden>
               <option value="paper">🧠 Quiz &amp; GK (option वाले सवाल)</option>
               <option value="admit">🎫 Admit Card</option>
               <option value="oldpaper">📚 पुराना प्रश्न पत्र (PDF)</option>
@@ -126,7 +133,7 @@
             </div>
           </section>
           <section class="tool-box fs">
-            <h2><b>2</b> .md फ़ाइल चुनो</h2>
+            <h2><b>1</b> .md फ़ाइल चुनो या paste करो</h2>
             <p class="muted"><button id="qp-sample" class="btn btn-sm btn-ghost" type="button">✨ नमूना भरो</button> <a id="qp-dl" href="/admin/question-paper-template.md" download>⬇ नमूना फ़ाइल</a></p>
             <input id="qp-file" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain">
             <label for="qp-md">या पूरा टेक्स्ट यहाँ paste करो / बदलो</label>
@@ -134,7 +141,7 @@
             <div id="qp-chk" class="chk" aria-live="polite"></div>
           </section>
           <section class="tool-box fs">
-            <h2><b>3</b> प्रकाशन</h2>
+            <h2><b>2</b> प्रकाशन</h2>
             <label for="qp-slug">फ़ाइल का नाम <small class="muted">(अंग्रेज़ी)</small></label>
             <input id="qp-slug" type="text" placeholder="जैसे cg-patwari-2024" autocapitalize="none" spellcheck="false">
             <label for="qp-bn">Banner</label>
