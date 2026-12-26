@@ -888,3 +888,22 @@ th{background:var(--navy);color:#fff}
 @media (min-width:700px){.tool-hub{grid-template-columns:repeat(4,1fr)}}
 .qn{word-break:normal;overflow-wrap:normal}
 @media (max-width:400px){.qgrid{gap:6px}.qgrid a{padding-left:1px;padding-right:1px}.qn{font-size:11px;letter-spacing:-.2px}}
+
+/* ---------- category header ---------- */
+.hero-card{--c1:#475A85;--c2:#2E3B5C;--ac:#AFC0E8;color:#fff;border-radius:12px;padding:16px;margin-bottom:12px;border-bottom:5px solid var(--ac);
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px),linear-gradient(135deg,var(--c1),var(--c2))}
+.th-latest-job{--c1:#1D4E9E;--c2:#0B2A5B;--ac:#60A5FA}
+.th-admit-card{--c1:#B84A0B;--c2:#7C2D12;--ac:#FDBA74}
+.th-result{--c1:#0F766E;--c2:#134E4A;--ac:#5EEAD4}
+.th-yojana{--c1:#256B35;--c2:#14421F;--ac:#A3D977}
+.th-mock-test{--c1:#5B3CC4;--c2:#312E81;--ac:#C4B5FD}
+.hero-card{position:relative;overflow:hidden}
+.hero-sticker{position:absolute;right:6px;bottom:2px;font-size:72px;line-height:1;opacity:.22;transform:rotate(-12deg);pointer-events:none}
+.hero-card h1,.hero-card p{position:relative;z-index:1}
+.hero-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.hero-cat,.hero-status{font-size:13px;font-weight:700;border-radius:99px;padding:2px 12px}
+.hero-cat{border:1px solid var(--ac)}
+.hero-status{background:var(--ac);color:#111827}
+.hero-card h1{color:#fff;margin:10px 0 2px;font-size:clamp(20px,5.4vw,30px);line-height:1.4;overflow-wrap:anywhere}
+.hero-card .hero-dept{margin:0;color:#E5E7EB;font-size:15px}
+.hero-card .hero-date{display:inline-block;margin:12px 0 0;background:rgba(0,0,0,.28);border-left:4px solid var(--ac);border-radius:6px;padding:5px 12px;color:#fff}

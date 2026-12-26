@@ -290,7 +290,7 @@
 
   // ---------- Edit: publish hone ke baad bhi badlo ----------
   var editing = null; // nayi post wale form me jo post khuli hai
-  var KNOWN = ['title', 'section', 'date', 'updated', 'org', 'vacancies', 'benefit', 'lastdate', 'source', 'summary', 'draft', 'important'];
+  var KNOWN = ['title', 'section', 'date', 'updated', 'org', 'vacancies', 'benefit', 'lastdate', 'source', 'summary', 'draft', 'important', 'category'];
   function demoMd(type) {
     return type === 'post' ? '---\ntitle: डेमो पोस्ट\nsection: jobs\ndate: 2026-12-01\nsource: https://example.com/a\nsummary: डेमो\n---\n\nडेमो टेक्स्ट' : SAMPLES[type === 'oldpaper' ? 'oldpaper' : type];
   }
@@ -307,6 +307,7 @@
       $('f-title').value = m.title || ''; $('f-date').value = m.date || today(); $('f-lastdate').value = m.lastdate || '';
       $('f-source').value = m.source || ''; $('f-summary').value = m.summary || ''; $('f-org').value = m.org || '';
       $('f-vac').value = m.vacancies || ''; $('f-ben').value = m.benefit || '';
+      $('f-cat').value = themeKey(m.category, 'latest-job');
       $('f-draft').checked = /^(true|yes|1)$/i.test(m.draft || ''); $('f-imp').checked = /^(true|yes|1)$/i.test(m.important || '');
       $('f-body').value = r.body; $('f-slug').value = slug; $('f-slug').readOnly = true; $('f-over').checked = true;
       // jo lines form me nahi hain (banner, moved_from ...) wo bachi rehti hain
@@ -357,25 +358,62 @@
     if (lines.length > max) { lines = lines.slice(0, max); lines[max - 1] += '…'; }
     return lines;
   }
+  // category ke rang (assets/style.css ke .th-* jaise hi)
+  var THEMES = {
+    'latest-job': ['Latest Job', '#1D4E9E', '#0B2A5B', '#60A5FA'],
+    'admit-card': ['Admit Card', '#B84A0B', '#7C2D12', '#FDBA74'],
+    result: ['Result', '#0F766E', '#134E4A', '#5EEAD4'],
+    yojana: ['Yojana', '#256B35', '#14421F', '#A3D977'],
+    'mock-test': ['Mock Test', '#5B3CC4', '#312E81', '#C4B5FD'],
+    default: ['Old Paper', '#475A85', '#2E3B5C', '#AFC0E8']
+  };
+  var ICONS = { 'latest-job': '💼', 'admit-card': '🎫', result: '🏆', yojana: '🌱', 'mock-test': '📝', default: '📚' };
+  function themeKey(category, fallback) {
+    var k = String(category || '').trim().toLowerCase().replace(/\s+/g, '-');
+    return THEMES[k] ? k : fallback;
+  }
   async function autoBanner(d) {
     var F = '"Inter","Hind",sans-serif';
-    try { await Promise.all([document.fonts.load('700 60px Inter'), document.fonts.load('700 60px Hind', 'भर्ती')]); } catch (_) {}
+    try { await Promise.all([document.fonts.load('700 60px Inter'), document.fonts.load('700 60px Hind', 'भर्ती'), document.fonts.load('500 36px Hind', 'भर्ती')]); } catch (_) {}
+    var t = THEMES[d.theme] || THEMES['latest-job'];
     var cv = newCanvas(), x = cv.getContext('2d');
-    x.fillStyle = '#123B63'; x.fillRect(0, 0, BW, BH);
-    x.fillStyle = '#ffffff'; x.fillRect(40, 130, BW - 80, BH - 250);
-    x.fillStyle = '#ffffff'; x.font = '700 52px ' + F; x.textBaseline = 'middle';
-    x.fillText('Rojgar', 48, 68);
-    x.fillStyle = '#F59E0B'; x.fillText('Pitara', 48 + x.measureText('Rojgar').width, 68);
-    x.fillStyle = '#123B63'; x.font = '700 60px ' + F;
-    wrap(x, d.title, BW - 160, 4).forEach(function (l, i) { x.fillText(l, 80, 195 + i * 82); });
+    var g = x.createLinearGradient(0, 0, BW, BH); g.addColorStop(0, t[1]); g.addColorStop(1, t[2]);
+    x.fillStyle = g; x.fillRect(0, 0, BW, BH);
+    x.strokeStyle = 'rgba(255,255,255,.05)'; x.lineWidth = 4;
+    for (var i = -BH; i < BW; i += 30) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i + BH, BH); x.stroke(); }
+    x.fillStyle = t[3]; x.fillRect(0, BH - 16, BW, 16);
+    x.textBaseline = 'middle';
+    var key = THEMES[d.theme] ? d.theme : 'latest-job';
+    x.save(); x.globalAlpha = 0.22; x.translate(BW - 150, 400); x.rotate(-0.2); x.textAlign = 'center';
+    x.font = '190px sans-serif'; x.fillStyle = '#ffffff'; x.fillText(ICONS[key], 0, 0); x.restore();
+    x.font = '700 32px ' + F;
+    x.strokeStyle = t[3]; x.lineWidth = 3; x.strokeRect(60, 48, x.measureText(t[0]).width + 44, 62);
+    x.fillStyle = '#ffffff'; x.fillText(t[0], 82, 80);
+    x.textAlign = 'right';
+    x.fillText('Rojgar', BW - 60 - x.measureText('Pitara').width, 80);
+    x.fillStyle = '#F59E0B'; x.fillText('Pitara', BW - 60, 80);
+    x.textAlign = 'left';
+    // lamba title ho to akshar chhote karo
+    var size = 68, lines;
+    do { x.font = '700 ' + size + 'px ' + F; lines = wrap(x, d.title, BW - 120, 9); size -= 4; } while (lines.length > 3 && size > 40);
+    lines = wrap(x, d.title, BW - 120, 3);
+    var lh = Math.round((size + 4) * 1.35), y = 185;
+    x.fillStyle = '#ffffff';
+    lines.forEach(function (l) { x.fillText(l, 60, y); y += lh; });
+    var dept = d.org || d.exam;
+    if (dept) { x.font = '500 36px ' + F; x.fillStyle = '#E5E7EB'; x.fillText(wrap(x, dept, BW - 120, 1)[0], 60, y); }
     var facts = [];
-    if (d.org) facts.push(d.org);
+    var nice = function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split('-').reverse().join('-') : v; };
     if (d.vacancies) facts.push(d.vacancies + ' पद');
-    if (d.lastdate) facts.push('Last Date: ' + d.lastdate.split('-').reverse().join('-'));
-    if (d.questions) facts.push(d.questions + ' सवाल');
-    x.fillStyle = '#F59E0B'; x.fillRect(0, BH - 90, BW, 90);
-    x.fillStyle = '#172033'; x.font = '700 38px ' + F;
-    x.fillText(wrap(x, facts.join('  •  ') || 'पूरी जानकारी rojgarpitara पर', BW - 96, 1)[0], 48, BH - 44);
+    if (d.lastdate) facts.push('अंतिम तिथि: ' + nice(d.lastdate));
+    if (d.examdate) facts.push('परीक्षा तिथि: ' + nice(d.examdate));
+    if (d.questions) facts.push((d.questions.length || d.questions) + ' सवाल');
+    if (facts.length) {
+      x.fillStyle = 'rgba(0,0,0,.3)'; x.fillRect(60, 496, BW - 120, 76);
+      x.fillStyle = t[3]; x.fillRect(60, 496, 10, 76);
+      x.font = '700 36px ' + F; x.fillStyle = '#ffffff';
+      x.fillText(wrap(x, facts.join('  •  '), BW - 180, 1)[0], 92, 536);
+    }
     return toJpeg(cv);
   }
   async function pickBanner(id, data) {
@@ -605,7 +643,8 @@
         var file = $('qp-pdf').files[0];
         var d = await callPublish({ action: 'save', type: r.kind, slug: slug, content: content, overwrite: over,
           pdf: r.kind === 'oldpaper' && file ? await readAsDataUrl(file) : '',
-          image: over && $('qp-bn').value === 'auto' ? '' : await pickBanner('qp-bn', { title: r.title, questions: r.n, org: r.meta.org }) });
+          image: over && $('qp-bn').value === 'auto' ? '' : await pickBanner('qp-bn', { title: r.title, questions: r.n, org: r.meta.org, exam: r.meta.exam, examdate: r.meta.examdate,
+            theme: themeKey(r.meta.category, r.kind === 'admit' ? 'admit-card' : r.kind === 'oldpaper' ? 'default' : 'mock-test') }) });
         say(d.message, 'ok');
       }
       qpReset();
@@ -629,7 +668,7 @@
     var r = String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).slice(0, 8).join('-');
     return /[a-z]{3}/.test(r) ? r.slice(0, 70).replace(/-+$/, '') : '';
   }
-  var FIELDS = ['f-title', 'f-date', 'f-lastdate', 'f-source', 'f-summary', 'f-org', 'f-vac', 'f-ben', 'f-body', 'f-slug'];
+  var FIELDS = ['f-title', 'f-date', 'f-lastdate', 'f-source', 'f-summary', 'f-org', 'f-vac', 'f-ben', 'f-cat', 'f-body', 'f-slug'];
   var DKEY = 'rp_admin_draft';
   function saveDraft() {
     if (editing) return; // edit karte waqt naya draft kharab na ho
@@ -645,7 +684,7 @@
     try {
       var o = JSON.parse(localStorage.getItem(DKEY) || 'null');
       if (!o || (!o['f-title'] && !o['f-body'])) return;
-      FIELDS.forEach(function (k) { if (o[k] != null) $(k).value = o[k]; });
+      FIELDS.forEach(function (k) { if (o[k]) $(k).value = o[k]; });
       $('f-draft').checked = !!o['f-draft'];
       var n = $('draftnote');
       n.textContent = '📝 पिछला अधूरा ड्राफ़्ट वापस आ गया (इसी फ़ोन में सेव था)। नया शुरू करना हो तो नीचे "🧹 Clear" दबाओ।';
@@ -699,6 +738,7 @@
     $('f-org').value = m.org || '';
     $('f-vac').value = m.vacancies || '';
     $('f-ben').value = m.benefit || '';
+    $('f-cat').value = themeKey(m.category, 'latest-job');
     $('f-draft').checked = /^(true|yes|1)$/i.test(m.draft || '');
     $('f-body').value = r.body;
     onEdit();
@@ -729,6 +769,8 @@
     var fm = ['title: ' + title, 'section: jobs', 'date: ' + date, 'updated: ' + today()];
     var org = oneLine($('f-org').value);
     if (org) fm.push('org: ' + org);
+    var cat = $('f-cat').value;
+    if (cat !== 'latest-job') fm.push('category: ' + THEMES[cat][0]);
     var v = oneLine($('f-vac').value); if (v) fm.push('vacancies: ' + v);
     { var b = oneLine($('f-ben').value); if (b) fm.push('benefit: ' + b); }
     if (last) fm.push('lastdate: ' + last);
@@ -762,7 +804,7 @@
             // purani post badalte waqt "auto" purana banner nahi badalta
             image: $('f-over').checked && $('f-bn').value === 'auto' ? '' : await pickBanner('f-bn', {
               title: oneLine($('f-title').value), org: oneLine($('f-org').value),
-              vacancies: oneLine($('f-vac').value), lastdate: $('f-lastdate').value
+              vacancies: oneLine($('f-vac').value), lastdate: $('f-lastdate').value, theme: $('f-cat').value
             })
           })
         });

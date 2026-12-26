@@ -16,10 +16,11 @@
   } catch (e) {}
   if (!vid) vid = ('t' + Math.random().toString(36).slice(2) + '00000000').slice(0, 16);
   try { sessionStorage.setItem('rp_seen', seen + '|' + path + '|'); } catch (e) {}
+  // on_conflict mat lagao: uske liye SELECT permission chahiye jo anon ko nahi hai. Duplicate ko database khud rok deta hai.
   try {
-    fetch(c.u + '/rest/v1/page_views?on_conflict=day,path,vid', {
+    fetch(c.u + '/rest/v1/page_views', {
       method: 'POST', keepalive: true,
-      headers: { apikey: c.k, Authorization: 'Bearer ' + c.k, 'Content-Type': 'application/json', Prefer: 'resolution=ignore-duplicates,return=minimal' },
+      headers: { apikey: c.k, Authorization: 'Bearer ' + c.k, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
       body: JSON.stringify({ path: path.slice(0, 200) || '/', vid: vid })
     }).catch(function () {});
   } catch (e) {}

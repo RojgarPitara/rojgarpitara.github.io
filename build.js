@@ -285,6 +285,27 @@ ${extraJs}
 const bannerOf = (v) => (/^\/banners\/[a-z0-9-]+\.jpg$/.test(v || '') && fs.existsSync(path.join(ROOT, 'static', v)) ? v : '');
 const bannerImg = (src, alt) => (src ? `<img class="post-banner" src="${src}" alt="${esc(alt)}" width="1200" height="630">` : '');
 
+/* ---------- category ke rang wala post header ---------- */
+const CATS = { 'latest-job': 'Latest Job', 'admit-card': 'Admit Card', result: 'Result', yojana: 'Yojana', 'mock-test': 'Mock Test' };
+const CAT_ICONS = { 'latest-job': '💼', 'admit-card': '🎫', result: '🏆', yojana: '🌱', 'mock-test': '📝', default: '📚' };
+const themeOf = (category, fallback) => {
+  const key = String(category || '').trim().toLowerCase().replace(/\s+/g, '-');
+  return Object.hasOwn(CATS, key) ? key : fallback;
+};
+// .md me likha status / important_date / department auto wali value se upar rehta hai. Jo khaali ho wo dikhta hi nahi.
+function hero({ meta, theme, label, title, dept, dateLabel, date, status }) {
+  const st = meta.status || status;
+  const dp = meta.department || dept;
+  const dt = meta.important_date || date;
+  const dl = meta.date_label || dateLabel || 'महत्वपूर्ण तिथि';
+  return `<div class="hero-card th-${theme}">
+<div class="hero-top"><span class="hero-cat">${CAT_ICONS[theme]} ${esc(label)}</span>${st ? `<span class="hero-status">${esc(st)}</span>` : ''}</div>
+<span class="hero-sticker" aria-hidden="true">${CAT_ICONS[theme]}</span>
+<h1>${esc(title)}</h1>
+${dp ? `<p class="hero-dept">${esc(dp)}</p>` : ''}${dt ? `<p class="hero-date">📅 ${esc(dl)}: <strong>${esc(dt)}</strong></p>` : ''}
+</div>`;
+}
+
 /* ---------- load posts ---------- */
 const postsDir = path.join(ROOT, 'content', 'posts');
 const posts = [];
@@ -327,6 +348,8 @@ for (const file of fs.existsSync(postsDir) ? fs.readdirSync(postsDir).sort() : [
     important: meta.important || '',
     source: meta.source,
     summary: meta.summary,
+    meta,
+    theme: themeOf(meta.category, 'latest-job'),
     draft: isDraft,
     words,
     body,
@@ -366,7 +389,7 @@ const papers = [];
     bad.push(...q.errors.slice(0, 5));
     if (bad.length) { warnings.push(`[papers/${file}] साइट पर नहीं जोड़ा: ${bad.join('; ')}`); continue; }
     papers.push({
-      slug, type, draft, title: meta.title, exam: meta.exam || '', year: meta.year || '',
+      slug, type, draft, meta, title: meta.title, exam: meta.exam || '', year: meta.year || '',
       date: meta.date, summary: meta.summary, pdf: meta.pdf || '', source: meta.source || '',
       duration: Math.max(0, parseInt(meta.duration, 10) || 0), negative: Math.max(0, parseFloat(meta.negative) || 0),
       intro: q.intro, questions: q.questions, banner: bannerOf(meta.banner), url: `/${PSEC[type].dir}/${slug}/`,
@@ -407,7 +430,7 @@ for (const [kind, x] of Object.entries(EXTRA)) {
     if (kind === 'old' && !pdfOf(meta.pdf)) bad.push('pdf नहीं है');
     if (kind === 'old' && /^\/pdfs\//.test(meta.pdf || '') && !fs.existsSync(path.join(ROOT, 'static', meta.pdf))) bad.push(`PDF फ़ाइल static${meta.pdf} नहीं मिली`);
     if (bad.length) { warnings.push(`[${x.content}/${file}] साइट पर नहीं जोड़ा: ${bad.join('; ')}`); continue; }
-    extra[kind].push({ slug, draft, title: meta.title, org: meta.org || '', exam: meta.exam || '', year: meta.year || '', date: meta.date, updated: isDate(meta.updated) ? meta.updated : meta.date,
+    extra[kind].push({ slug, draft, meta, title: meta.title, org: meta.org || '', exam: meta.exam || '', year: meta.year || '', date: meta.date, updated: isDate(meta.updated) ? meta.updated : meta.date,
       examdate: meta.examdate || '', link: meta.link || '', source: meta.source || '', summary: meta.summary, pdf: pdfOf(meta.pdf), body, banner: bannerOf(meta.banner), url: `/${x.dir}/${slug}/` });
   }
   extra[kind].sort((a, b) => (b.year + b.date).localeCompare(a.year + a.date));
@@ -614,8 +637,11 @@ function buildPost(p) {
 <nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <a href="/${s.id}/">${esc(s.name)}</a> › <span>${esc(p.title)}</span></nav>
 <article class="post">
   <header>
-    <div class="post-tags">${lastBadge(p)}</div>
-    <h1>${esc(p.title)}</h1>
+    ${hero({
+      meta: p.meta, theme: p.theme, label: CATS[p.theme], title: p.title, dept: p.org,
+      dateLabel: 'अंतिम तिथि', date: p.lastdate ? fmtDate(p.lastdate) : '',
+      status: isExpired(p) ? 'Closed' : dayDiff(p.date, TODAY) <= 7 ? 'New' : p.lastdate ? 'Active' : '',
+    })}
     <p class="post-by">📅 Published: ${esc(fmtDate(p.date))}${p.updated !== p.date ? ' · Updated: ' + esc(fmtDate(p.updated)) : ''} · ${esc(cfg.name)} Team</p>
     ${(cfg.telegramUrl || cfg.whatsappUrl) ? `<div class="follow-strip"><span>📢 नई भर्ती की सूचना सबसे पहले पाएँ</span>${joinRow('join-sm')}</div>` : ''}
     <p class="post-sum">${esc(p.summary)}</p>
@@ -770,7 +796,7 @@ ${introHtml}${qs}${p.questions.length ? `<p><a class="btn btn-official" href="/m
         extraJs: (type === 'mock' ? `<script src="/assets/quiz.js?v=${QUIZ_V}" defer></script>` : '') + katexJs,
         body: `<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <a href="/${s.dir}/">${s.name}</a> › <span>${esc(p.title)}</span></nav>
 <article class="post">
-<header><h1>${esc(p.title)}</h1><p class="post-sum">${esc(p.summary)}</p></header>
+<header>${hero({ meta: p.meta, theme: themeOf(p.meta.category, 'mock-test'), label: CATS[themeOf(p.meta.category, 'mock-test')], title: p.title, dept: p.exam })}<p class="post-sum">${esc(p.summary)}</p></header>
 ${bannerImg(p.banner, p.title)}
 ${joinRow()}
 ${adSlot('top')}
@@ -809,13 +835,18 @@ ${adSlot('top')}${groups}${adSlot('bottom')}`,
       const content = p.body.trim() ? `<div class="content">${renderMarkdown(p.body).parts.map((v) => v.html).join('\n')}</div>` : '';
       const facts = [['विभाग', p.org], ['परीक्षा', p.exam], ['साल', p.year], ['परीक्षा तिथि', examDay(p.examdate)]].filter((f) => f[1]);
       const dl = facts.length ? `<dl class="quick">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
+      const theme = themeOf(p.meta.category, kind === 'admit' ? 'admit-card' : 'default');
+      const head = hero({
+        meta: p.meta, theme, label: CATS[theme] || 'Old Paper', title: p.title, dept: p.org || p.exam,
+        dateLabel: 'परीक्षा तिथि', date: kind === 'admit' ? examDay(p.examdate) : '', status: kind === 'admit' && p.link ? 'Out Now' : '',
+      });
       const action = kind === 'old' ? pdfBox(p.pdf) : p.link ? `<p><a class="btn btn-official" href="${esc(p.link)}" target="_blank" rel="noopener nofollow">🎫 Admit Card Download करें ↗</a></p>` : '';
       writeOut(`${x.dir}/${p.slug}/index.html`, layout({
         title: p.title, desc: p.summary, p: p.url, active: x.dir, type: 'article', image: p.banner, noindex: p.draft,
         extraJs: kind === 'old' && p.pdf.startsWith('/pdfs/') ? `<script src="/assets/pdfview.js?v=${PDFV}" type="module"></script>` : '',
         body: `<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <a href="/${x.dir}/">${x.name}</a> › <span>${esc(p.title)}</span></nav>
 <article class="post">
-<header><h1>${esc(p.title)}</h1><p class="post-sum">${esc(p.summary)}</p></header>
+<header>${head}<p class="post-sum">${esc(p.summary)}</p></header>
 ${bannerImg(p.banner, p.title)}
 ${joinRow()}
 ${adSlot('top')}
@@ -864,7 +895,7 @@ function buildSearch() {
 
 function build404() {
   const body = `<div class="page-head"><h1>Page Not Found (404)</h1><p>यह लिंक गलत है या पोस्ट हटा दी गई है। नीचे से सही सेक्शन खोलें।</p></div>
-<div class="hero-links"><a class="pill pill-job" href="/jobs/">Recruitment</a></div>`;
+<div class="hero-links">${NAV.map(([, dir, name]) => `<a class="pill pill-job" href="/${dir}/">${esc(name)}</a>`).join(' ')}</div>`;
   writeOut('404.html', layout({ title: 'Page Not Found', desc: 'Page Not Found', p: '/404/', body, noindex: true }));
 }
 
@@ -894,7 +925,7 @@ function buildFeeds() {
   // paper se bana mock alag entry nahi banata: Telegram par ek hi post jati hai
   const paperFeed = [...paperList.paper, ...paperList.mock].filter((p) => !p.draft && !p.fromPaper).map((p) => {
     const kind = p.url.startsWith('/mock-test/') ? 'mock' : 'paper';
-    return { banner: p.banner, key: `${kind}:${p.slug}`, slug: p.slug, kind, title: p.title, sectionName: PSEC[kind].name, url: p.url, date: p.date, exam: p.exam, year: p.year, questions: p.questions.length, duration: p.duration, hasMock: kind === 'paper' && p.questions.length > 0 };
+    return { banner: p.banner, theme: themeOf(p.meta.category, 'mock-test'), key: `${kind}:${p.slug}`, slug: p.slug, kind, title: p.title, sectionName: PSEC[kind].name, url: p.url, date: p.date, exam: p.exam, year: p.year, questions: p.questions.length, duration: p.duration, hasMock: kind === 'paper' && p.questions.length > 0 };
   });
   writeOut('posts.json', JSON.stringify(pub.map((p) => ({
     key: p.slug,
@@ -910,8 +941,9 @@ function buildFeeds() {
     vacancies: p.vacancies || '',
     benefit: p.benefit || '',
     summary: p.summary || '',
+    theme: p.theme,
     banner: p.banner
-  })).concat(paperFeed, Object.entries(EXTRA).flatMap(([kind, x]) => extra[kind].filter((p) => !p.draft).map((p) => ({ banner: p.banner, key: `${kind}:${p.slug}`, slug: p.slug, kind, title: p.title, sectionName: x.name, url: p.url, date: p.date, org: p.org, exam: p.exam, year: p.year, examdate: p.examdate }))))));
+  })).concat(paperFeed, Object.entries(EXTRA).flatMap(([kind, x]) => extra[kind].filter((p) => !p.draft).map((p) => ({ banner: p.banner, theme: themeOf(p.meta.category, kind === 'admit' ? 'admit-card' : 'default'), key: `${kind}:${p.slug}`, slug: p.slug, kind, title: p.title, sectionName: x.name, url: p.url, date: p.date, org: p.org, exam: p.exam, year: p.year, examdate: p.examdate }))))));
 }
 
 function buildAdmin() {
