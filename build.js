@@ -123,10 +123,10 @@ function renderMarkdown(md) {
     if (!t) { flushPara(); i++; continue; }
 
     let m;
-    if ((m = t.match(/^(#{2,3})\s+(.+)$/))) {
+    if ((m = t.match(/^(#{1,3})\s+(.+)$/))) {
       flushPara();
       const level = m[1].length;
-      if (level === 2) {
+      if (level <= 2) { // "# " bhi h2: page ka h1 upar header me hai
         const id = `s${toc.length + 1}`;
         toc.push({ id, text: m[2].replace(/\*\*/g, '') });
         parts.push({ type: 'h2', html: `<h2 id="${id}">${inline(m[2])}</h2>` });
@@ -239,7 +239,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robot
 <meta property="og:locale" content="hi_IN">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="${esc(SITE + (image || '/assets/og.jpg'))}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="${esc(SITE + (image || '/assets/og.jpg'))}">
-<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
@@ -253,7 +253,7 @@ ${extraHead}
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-head2">
   <div class="wrap topbar">
-    <a class="brand" href="/" aria-label="${esc(cfg.name)} Home"><img src="/assets/logo.svg" alt="" width="38" height="38"><span class="brand-txt"><span class="brand-name">Rojgar<b>Pitara</b></span><small>Jobs • GK Quiz • Mock Test</small></span></a>
+    <a class="brand" href="/" aria-label="${esc(cfg.name)} Home"><img class="brand-logo" src="/assets/logo-wide.png" alt="${esc(cfg.name)}"></a>
     <form class="head-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search: भर्ती या पेपर" aria-label="Search"><button type="submit" aria-label="Search">🔍</button></form>
     <div class="bar-ic"><a class="ic-search" href="/search/" aria-label="Search">🔍</a><button id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainnav">☰</button></div>
   </div>
@@ -301,7 +301,7 @@ function hero({ meta, theme, label, title, dept, dateLabel, date, status }) {
   const dt = meta.important_date || date;
   const dl = meta.date_label || dateLabel || 'महत्वपूर्ण तिथि';
   return `<div class="hero-card th-${theme}">
-<div class="hero-top"><span class="hero-cat">${CAT_ICONS[theme]} ${esc(label)}</span>${st ? `<span class="hero-status">${esc(st)}</span>` : ''}</div>
+<div class="hero-top"><span class="hero-cat">${CAT_ICONS[theme]} ${esc(label)}</span>${st ? `<span class="hero-status">${esc(st)}</span>` : ''}<img class="hero-logo" src="/assets/logo-wide.png" alt="RojgarPitara"></div>
 <span class="hero-sticker" aria-hidden="true">${CAT_ICONS[theme]}</span>
 <h1>${esc(title)}</h1>
 ${dp ? `<p class="hero-dept">${esc(dp)}</p>` : ''}${dt ? `<p class="hero-date">📅 ${esc(dl)}: <strong>${esc(dt)}</strong></p>` : ''}
@@ -686,7 +686,7 @@ ${latestSide(p.slug)}`;
       datePublished: p.date, dateModified: p.updated, inLanguage: 'hi-IN',
       mainEntityOfPage: url,
       author: { '@type': 'Organization', name: cfg.name, url: SITE },
-      publisher: { '@type': 'Organization', name: cfg.name, url: SITE, logo: { '@type': 'ImageObject', url: SITE + '/assets/logo.svg' } },
+      publisher: { '@type': 'Organization', name: cfg.name, url: SITE, logo: { '@type': 'ImageObject', url: SITE + '/assets/logo-icon.png' } },
     },
     {
       '@context': 'https://schema.org', '@type': 'BreadcrumbList',

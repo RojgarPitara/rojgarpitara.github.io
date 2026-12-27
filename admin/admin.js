@@ -90,67 +90,28 @@
     lines.push('👉 पूरी जानकारी:', new URL(p.url, location.href).href);
     return 'https://wa.me/?text=' + encodeURIComponent(lines.join('\n'));
   }
-  $('list').addEventListener('click', function (e) {
+  $('panel').addEventListener('click', function (e) {
     var a = e.target.closest('a[data-wa]'); if (!a) return;
     var o = waOpened(); o[a.getAttribute('data-wa')] = 1;
     try { localStorage.setItem(WA_KEY, JSON.stringify(o)); } catch (_) {}
-    a.textContent = '✓ WhatsApp (दोबारा)';
+    a.textContent = '✓ WhatsApp';
   });
 
-  async function loadList() {
-    var list = $('list');
-    list.innerHTML = '<p class="muted">लोड हो रहा है…</p>';
-    try {
-      var posts = DEMO ? demoPosts : await (await fetch('/posts.json?t=' + Date.now(), { cache: 'no-store' })).json();
-      var q = await sb.from('telegram_posts').select('slug,status');
-      if (q.error) throw new Error('टेबल पढ़ने में दिक्कत: ' + q.error.message);
-      var views = {};
-      try { (await getStats()).top.forEach(function (t) { views[t.path] = t.visitors; }); } catch (_) {}
-      var sent = {};
-      (q.data || []).forEach(function (x) { sent[x.slug] = x.status; });
-
-      if (!posts.length) { list.innerHTML = '<p class="muted">अभी कोई पोस्ट प्रकाशित नहीं है।</p>'; return; }
-      list.innerHTML = posts.slice(0, 100).map(function (p) {
-        var key = p.key || p.slug;
-        var done = sent[key] === 'sent' || (p.kind === 'paper' && sent['mock:' + p.slug] === 'sent');
-        return '<div class="admin-row" data-state="' + (done ? 'done' : 'todo') + '" data-slug="' + esc(key) + '">' +
-          '<div class="t"><strong>' + esc(p.title) + '</strong><small>' + esc(p.sectionName) + (views[p.url] != null ? ' · 👁 ' + fmt(views[p.url]) + ' लोग' : (DEMO && demoViews[p.slug] ? ' · 👁 ' + demoViews[p.slug] + ' लोग' : '')) + ' · <a href="' + esc(p.url) + '" target="_blank" rel="noopener">पोस्ट खोलें</a></small></div>' +
-          '<div class="share-btns"><a class="btn btn-wa" target="_blank" rel="noopener" data-wa="' + esc(key) + '" href="' + esc(waLink(p)) + '">' + (waOpened()[key] ? '✓ WhatsApp (दोबारा)' : 'WhatsApp पर भेजें') + '</a>' +
-          (done ? '<span class="sent">✅ Telegram Sent</span>' : '<button class="btn" data-send="' + esc(key) + '">Send to Telegram</button>') + '</div>' +
-          '</div>';
-      }).join('');
-      applyTgFilter();
-    } catch (e) {
-      list.innerHTML = '';
-      say(e.message || 'सूची लोड नहीं हुई।', 'err');
-    }
+  var sentMap = {};
+  async function loadSent() {
+    var q = await sb.from('telegram_posts').select('slug,status');
+    if (q.error) throw new Error('टेबल पढ़ने में दिक्कत: ' + q.error.message);
+    sentMap = {};
+    (q.data || []).forEach(function (x) { sentMap[x.slug] = x.status; });
   }
-
-  var tgFilter = 'all';
-  function applyTgFilter() {
-    var rows = document.querySelectorAll('#list .admin-row'), shown = 0, todo = 0, done = 0;
-    Array.prototype.forEach.call(rows, function (r) {
-      var st = r.getAttribute('data-state');
-      if (st === 'done') done++; else todo++;
-      var on = tgFilter === 'all' || tgFilter === st;
-      r.hidden = !on; if (on) shown++;
-    });
-    Array.prototype.forEach.call(document.querySelectorAll('#tg-filter .chip-b'), function (b) {
-      var f = b.getAttribute('data-f');
-      b.classList.toggle('on', f === tgFilter);
-      b.textContent = f === 'all' ? 'All (' + rows.length + ')' : f === 'todo' ? 'Pending (' + todo + ')' : 'Sent (' + done + ')';
-    });
-    var old = document.getElementById('tg-empty'); if (old) old.remove();
-    if (rows.length && !shown) {
-      var d = document.createElement('p'); d.id = 'tg-empty'; d.className = 'muted'; d.textContent = 'इस फ़िल्टर में कोई पोस्ट नहीं।';
-      $('list').appendChild(d);
-    }
+  function isSent(p) { return sentMap[p.key || p.slug] === 'sent' || (p.kind === 'paper' && sentMap['mock:' + p.slug] === 'sent'); }
+  async function livePosts() { return DEMO ? demoPosts : await (await fetch('/posts.json?t=' + Date.now(), { cache: 'no-store' })).json(); }
+  function shareBtns(p) {
+    var key = p.key || p.slug;
+    return (isSent(p) ? '<span class="sent">✅ Telegram पर गई</span>' : '<button class="btn btn-sm" data-send="' + esc(key) + '">✈️ Telegram</button>') +
+      '<a class="btn btn-sm btn-wa" target="_blank" rel="noopener" data-wa="' + esc(key) + '" href="' + esc(waLink(p)) + '">' + (waOpened()[key] ? '✓ WhatsApp' : 'WhatsApp') + '</a>';
   }
-  $('tg-filter').addEventListener('click', function (e) {
-    var b = e.target.closest('.chip-b'); if (!b) return;
-    tgFilter = b.getAttribute('data-f'); applyTgFilter();
-  });
-  $('tg-refresh').addEventListener('click', function () { say(''); loadList(); });
+  function refreshViews() { if (!$('panel-mg').hidden) loadManage(); else loadHome(); }
 
   async function getToken() {
     var cur = await sb.auth.getSession();
@@ -181,7 +142,7 @@
     } catch (e) {
       say(e.message || 'नेटवर्क की दिक्कत। दोबारा कोशिश करो।', 'err');
     }
-    loadList();
+    refreshViews();
   }
   // ---------- आँकड़े ----------
   var statsCache = null;
@@ -243,18 +204,26 @@
     try { newFnOk = (await callPublish({ action: 'ping' })).v >= 3; } catch (_) { newFnOk = false; }
     return newFnOk;
   }
-  function mgRow(title, sub, slug, isHidden, type) {
+  var mgFilter = 'all';
+  function mgRow(p, title, sub, slug, isHidden, type) {
     var a = ' data-type="' + type + '" data-slug="' + esc(slug) + '"';
-    return '<div class="admin-row" data-slug="' + esc(slug) + '"><div class="t"><strong>' + esc(title) + '</strong><small>' + esc(sub) + '</small></div>' +
-      '<div class="row-btns"><button class="btn btn-sm" data-mg="edit"' + a + '>✏️ Edit</button><button class="btn btn-sm btn-ghost" data-mg="banner"' + a + '>🖼 Banner</button><button class="btn btn-sm btn-ghost" data-mg="' + (isHidden ? 'show' : 'hide') + '"' + a + '>' + (isHidden ? '👁 Show' : '🙈 Hide') + '</button>' +
-      '<button class="btn btn-sm btn-danger" data-mg="delete"' + a + '>🗑 Delete</button></div></div>';
+    var state = isHidden ? 'hidden' : isSent(p) ? 'done' : 'todo';
+    return '<div class="admin-row mg-row" data-state="' + state + '" data-kind="' + type + '">' +
+      '<div class="t"><strong>' + esc(title) + '</strong><small>' + esc(sub) + (p ? ' · <a href="' + esc(p.url) + '" target="_blank" rel="noopener">खोलें</a>' : '') + '</small></div>' +
+      (p ? '<div class="share-btns">' + shareBtns(p) + '</div>' : '') +
+      '<details class="more"><summary aria-label="और विकल्प">⋮</summary><div>' +
+      '<button data-mg="edit"' + a + '>✏️ Edit</button><button data-mg="banner"' + a + '>🖼 Banner</button>' +
+      '<button data-mg="' + (isHidden ? 'show' : 'hide') + '"' + a + '>' + (isHidden ? '👁 Show' : '🙈 Hide') + '</button>' +
+      '<button class="del" data-mg="delete"' + a + '>🗑 Delete</button></div></details></div>';
   }
   async function loadManage() {
     var box = $('mglist');
     box.innerHTML = '<p class="muted">लोड हो रहा है…</p>';
     try {
-      var live = DEMO ? demoPosts.filter(function (p) { return demoRemoved.indexOf(p.slug) === -1 && demoHidden.indexOf(p.slug) === -1; })
-                      : await (await fetch('/posts.json?t=' + Date.now(), { cache: 'no-store' })).json();
+      var live = (await livePosts()).filter(function (p) { return !DEMO || (demoRemoved.indexOf(p.slug) === -1 && demoHidden.indexOf(p.slug) === -1); });
+      try { await loadSent(); } catch (e) { say(e.message, 'err'); }
+      var views = {};
+      try { (await getStats()).top.forEach(function (t) { views[t.path] = t.visitors; }); } catch (_) {}
       // purana function admit/oldpaper ko "post" samajh leta hai, isliye pehle jaanch
       var fresh = await hasNewFn();
       var html = fresh ? '' : '<div class="msg err">' + esc(OLD_V) + '</div>';
@@ -265,27 +234,42 @@
         var byslug = {};
         live.forEach(function (p) { if (g.kinds.indexOf(p.kind || 'job') !== -1 && !byslug[p.slug]) byslug[p.slug] = p; });
         var all = DEMO ? Object.keys(byslug) : (await callPublish({ action: 'list', type: g.type })).slugs;
-        html += '<h2 style="font-size:19px;margin:18px 0 6px">' + esc(g.label) + ' (' + all.length + ')</h2>' +
-          (all.length ? all.map(function (x) {
-            var p = byslug[x];
-            if (p) mgInfo[g.type + ':' + x] = p;
-            return mgRow(p ? p.title : x, p ? p.sectionName : 'छुपी हुई / ड्राफ़्ट · ' + x + '.md', x, !p, g.type);
-          }).join('') : '<p class="muted">कोई नहीं।</p>');
+        all.forEach(function (x) {
+          var p = byslug[x];
+          if (p) mgInfo[g.type + ':' + x] = p;
+          var sub = g.label + (p ? (views[p.url] != null ? ' · 👁 ' + fmt(views[p.url]) : '') : ' · छुपी हुई / ड्राफ़्ट');
+          html += mgRow(p, p ? p.title : x, sub, x, !p, g.type);
+        });
       }
-      box.innerHTML = html;
+      box.innerHTML = html + '<p id="mg-empty" class="muted" hidden>कोई पोस्ट नहीं मिली।</p>';
       filterMg();
     } catch (e) { box.innerHTML = ''; say(e.message || 'सूची नहीं मिली।', 'err'); }
   }
 
   var demoRemoved = [], mgInfo = {};
   function filterMg() {
-    var q = ($('mg-q').value || '').trim().toLowerCase();
-    Array.prototype.forEach.call(document.querySelectorAll('#mglist .admin-row'), function (r) {
-      r.hidden = !!q && r.textContent.toLowerCase().indexOf(q) === -1;
+    var q = ($('mg-q').value || '').trim().toLowerCase(), type = $('mg-type').value, shown = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('#mglist .mg-row'), function (r) {
+      var ok = (!q || r.querySelector('.t').textContent.toLowerCase().indexOf(q) !== -1) &&
+        (!type || r.getAttribute('data-kind') === type) && (mgFilter === 'all' || r.getAttribute('data-state') === mgFilter);
+      r.hidden = !ok; if (ok) shown++;
+    });
+    var empty = $('mg-empty'); if (empty) empty.hidden = !!shown;
+    Array.prototype.forEach.call(document.querySelectorAll('#mg-filter .chip-b'), function (b) {
+      b.classList.toggle('on', b.getAttribute('data-f') === mgFilter);
     });
   }
   $('mg-q').addEventListener('input', filterMg);
+  $('mg-type').addEventListener('change', filterMg);
+  $('mg-filter').addEventListener('click', function (e) {
+    var b = e.target.closest('.chip-b'); if (!b) return;
+    mgFilter = b.getAttribute('data-f'); filterMg();
+  });
   $('mg-refresh').addEventListener('click', function () { say(''); loadManage(); });
+  // ek waqt me ek hi ⋮ menu khula rahe
+  document.addEventListener('click', function (e) {
+    Array.prototype.forEach.call(document.querySelectorAll('details.more[open]'), function (d) { if (!d.contains(e.target) || e.target.closest('button')) d.open = false; });
+  });
   $('mglist').addEventListener('click', async function (e) {
     var b = e.target.closest('button[data-mg]');
     if (!b) return;
@@ -310,6 +294,7 @@
         say(r.message, 'ok');
       }
     } catch (err) { say(err.message, 'err'); }
+    window.scrollTo(0, 0);
     loadManage();
   });
 
@@ -339,7 +324,7 @@
       editing = { extra: Object.keys(m).filter(function (k) { return KNOWN.indexOf(k) === -1; }).map(function (k) { return k + ': ' + m[k]; }) };
       $('f-edit').textContent = '✏️ Edit हो रही है: ' + slug + ' — बदलकर Save दबाओ। (Clear दबाने से edit बंद होगा)';
       $('f-edit').hidden = false;
-      tab('new'); refresh();
+      tab('new'); goStep(0); refresh();
     } else {
       qpReset();
       $('qp-type').value = type; qpType();
@@ -402,6 +387,14 @@
     var k = String(category || '').trim().toLowerCase().replace(/\s+/g, '-');
     return THEMES[k] ? k : fallback;
   }
+  function loadLogo() {
+    return new Promise(function (ok) {
+      var im = new Image();
+      im.onload = function () { ok(im); };
+      im.onerror = function () { ok(null); };
+      im.src = '/assets/logo-wide.png';
+    });
+  }
   async function autoBanner(d) {
     var F = '"Inter","Hind",sans-serif';
     try { await Promise.all([document.fonts.load('700 60px Inter'), document.fonts.load('700 60px Hind', 'भर्ती'), document.fonts.load('500 36px Hind', 'भर्ती')]); } catch (_) {}
@@ -419,10 +412,16 @@
     x.font = '700 32px ' + F;
     x.strokeStyle = t[3]; x.lineWidth = 3; x.strokeRect(60, 48, x.measureText(t[0]).width + 44, 62);
     x.fillStyle = '#ffffff'; x.fillText(t[0], 82, 80);
-    x.textAlign = 'right';
-    x.fillText('Rojgar', BW - 60 - x.measureText('Pitara').width, 80);
-    x.fillStyle = '#F59E0B'; x.fillText('Pitara', BW - 60, 80);
-    x.textAlign = 'left';
+    var logo = await loadLogo();
+    if (logo) {
+      var k = Math.min(300 / logo.width, 118 / logo.height), lw = logo.width * k, lhh = logo.height * k;
+      x.fillRect(BW - 40 - lw - 28, 18, lw + 28, lhh + 20);
+      x.drawImage(logo, BW - 40 - lw - 14, 28, lw, lhh);
+    } else {
+      x.textAlign = 'right';
+      x.fillText('RojgarPitara', BW - 60, 80);
+      x.textAlign = 'left';
+    }
     // lamba title ho to akshar chhote karo
     var size = 68, lines;
     do { x.font = '700 ' + size + 'px ' + F; lines = wrap(x, d.title, BW - 120, 9); size -= 4; } while (lines.length > 3 && size > 40);
@@ -487,25 +486,36 @@
 
   // ---------- Tabs ----------
   function tab(which) {
-    var ids = ['new', 'qp', 'tg', 'mg', 'st', 'ln'];
     var adding = which === 'new' || which === 'qp';
     $('pick').hidden = !adding;
     var kind = which === 'qp' ? $('qp-type').value : 'job';
     Array.prototype.forEach.call($('pick').querySelectorAll('button'), function (b) { b.className = b.getAttribute('data-k') === kind ? 'on' : ''; });
-    ids.forEach(function (k) {
+    ['home', 'new', 'qp', 'mg', 'ln'].forEach(function (k) {
       $('panel-' + k).hidden = k !== which;
       if (k !== 'qp') $('tab-' + k).className = 'atab' + (k === which || (k === 'new' && adding) ? ' on' : '');
     });
     window.scrollTo(0, 0);
-    if (which === 'tg') loadList();
+    if (which === 'home') loadHome();
     if (which === 'mg') loadManage();
-    if (which === 'st') loadStats();
     if (which === 'ln') loadLinks();
   }
-  $('tab-new').addEventListener('click', function () { tab('new'); });
-  $('tab-tg').addEventListener('click', function () { tab('tg'); });
-  $('tab-st').addEventListener('click', function () { tab('st'); });
-  $('tab-mg').addEventListener('click', function () { tab('mg'); });
+  ['home', 'new', 'mg'].forEach(function (k) { $('tab-' + k).addEventListener('click', function () { say(''); tab(k); }); });
+  $('st-box').addEventListener('toggle', function () { if (this.open) loadStats(); });
+
+  // नई पोस्ट: एक बार में एक step
+  var stepNow = 0, stepEls = document.querySelectorAll('#newpost .fs');
+  function goStep(n) {
+    stepNow = Math.max(0, Math.min(stepEls.length - 1, n));
+    Array.prototype.forEach.call(stepEls, function (s, i) { s.hidden = i !== stepNow; });
+    Array.prototype.forEach.call($('steps').children, function (b, i) { b.classList.toggle('on', i === stepNow); });
+    $('st-back').hidden = stepNow === 0;
+    $('st-next').hidden = stepNow === stepEls.length - 1;
+    $('save').hidden = stepNow !== stepEls.length - 1;
+  }
+  $('steps').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) goStep(+b.getAttribute('data-s')); });
+  $('st-back').addEventListener('click', function () { goStep(stepNow - 1); window.scrollTo(0, 0); });
+  $('st-next').addEventListener('click', function () { goStep(stepNow + 1); window.scrollTo(0, 0); });
+  goStep(0);
   $('pick').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
     var k = b.getAttribute('data-k');
@@ -835,7 +845,7 @@
     try {
       if (DEMO) {
         await sleep(700);
-        say('Save हो गई ✅ (डेमो: असल में फ़ाइल "content/posts/' + r.slug + '.md" के नाम से GitHub में जाती, साइट अपने-आप बनती, और 1-2 मिनट में पोस्ट live होती। फिर "Telegram पर भेजें" टैब से भेजते।)', 'ok');
+        say('Save हो गई ✅ (डेमो: असल में फ़ाइल "content/posts/' + r.slug + '.md" के नाम से GitHub में जाती, साइट अपने-आप बनती, और 1-2 मिनट में पोस्ट live होती। फिर "सभी पोस्ट" टैब से भेजते।)', 'ok');
       } else {
         var cur = await sb.auth.getSession();
         var token = cur.data.session && cur.data.session.access_token;
@@ -853,10 +863,10 @@
           })
         });
         var data = await res.json().catch(function () { return {}; });
-        if (res.ok && data.ok) say((data.message || 'Save हो गई ✅') + ' पोस्ट लाइव होने के बाद Telegram टैब से अलग से भेज सकते हो।', 'ok');
+        if (res.ok && data.ok) say((data.message || 'Save हो गई ✅') + ' पोस्ट लाइव होने के बाद "सभी पोस्ट" टैब से अलग से भेज सकते हो।', 'ok');
         else say(data.message || ('गड़बड़ी (' + res.status + ')'), res.status === 409 ? 'info' : 'err');
         if (res.ok && data.ok) {
-          endEdit(); $('newpost').reset(); clearDraft(); $('f-date').value = today(); refresh();
+          endEdit(); $('newpost').reset(); goStep(0); clearDraft(); $('f-date').value = today(); refresh();
           window.scrollTo(0, 0);
         }
       }
@@ -875,22 +885,39 @@
   function endEdit() { editing = null; $('f-slug').readOnly = false; $('f-edit').hidden = true; }
   $('clearform').addEventListener('click', function () {
     if (!DEMO && ($('f-title').value || $('f-body').value) && !confirm('फ़ॉर्म का सब कुछ साफ़ कर दें?')) return;
-    var was = !!editing; endEdit(); $('newpost').reset(); if (!was) clearDraft(); $('f-date').value = today(); refresh(); say('');
+    var was = !!editing; endEdit(); $('newpost').reset(); goStep(0); if (!was) clearDraft(); $('f-date').value = today(); refresh(); say('');
   });
   restoreDraft(); refresh(); qpType();
 
-  // ऊपर की एक-नज़र पट्टी: आज के visitors, कुल visitors, live posts
-  async function loadOverview() {
-    var box = $('ov');
+  // Home: आँकड़े, भेजने को बाकी पोस्ट, पास आती आखिरी तारीख
+  async function loadHome() {
+    var ov = $('ov'), todoBox = $('h-todo'), soonBox = $('h-soon');
+    todoBox.innerHTML = soonBox.innerHTML = '<p class="muted">लोड हो रहा है…</p>';
+    var posts;
+    try { posts = await livePosts(); } catch (_) { todoBox.innerHTML = soonBox.innerHTML = '<p class="muted">सूची लोड नहीं हुई।</p>'; return; }
     try {
       var s = await getStats();
-      var posts = DEMO ? demoPosts.length : (await (await fetch('/posts.json?t=' + Date.now(), { cache: 'no-store' })).json()).filter(function (p) { return !p.kind || p.kind === 'job'; }).length;
       var c = function (l, v) { return '<div class="ov-c"><b>' + fmt(v) + '</b><small>' + l + '</small></div>'; };
-      box.innerHTML = c('आज के विज़िटर', s.today_visitors) + c('कुल विज़िटर', s.total_visitors) + c('लाइव पोस्ट', posts);
-    } catch (_) { box.innerHTML = ''; }
+      ov.innerHTML = c('आज के विज़िटर', s.today_visitors) + c('कुल विज़िटर', s.total_visitors) + c('लाइव पोस्ट', posts.length);
+    } catch (_) { ov.innerHTML = ''; }
+    try {
+      await loadSent();
+      var todo = posts.filter(function (p) { return !isSent(p); });
+      $('h-todo-n').textContent = todo.length;
+      todoBox.innerHTML = todo.slice(0, 5).map(function (p) {
+        return '<div class="admin-row"><div class="t"><strong>' + esc(p.title) + '</strong><small>' + esc(p.sectionName) + '</small></div><div class="share-btns">' + shareBtns(p) + '</div></div>';
+      }).join('') || '<p class="muted">सब पोस्ट भेजी जा चुकी हैं ✅</p>';
+    } catch (e) { $('h-todo-n').textContent = ''; todoBox.innerHTML = '<p class="muted">' + esc(e.message) + '</p>'; }
+    var now = Date.parse(today());
+    var soon = posts.filter(function (p) { var d = (Date.parse(p.lastdate) - now) / 86400000; return d >= 0 && d <= 10; })
+      .sort(function (a, b) { return a.lastdate < b.lastdate ? -1 : 1; });
+    soonBox.innerHTML = soon.map(function (p) {
+      var d = Math.round((Date.parse(p.lastdate) - now) / 86400000);
+      return '<div class="admin-row"><div class="t"><strong>' + esc(p.title) + '</strong><small>' + (d ? d + ' दिन बाकी' : 'आज आखिरी दिन') + ' · <a href="' + esc(p.url) + '" target="_blank" rel="noopener">खोलें</a></small></div></div>';
+    }).join('') || '<p class="muted">अगले 10 दिन में कोई आखिरी तारीख नहीं।</p>';
   }
 
-  $('list').addEventListener('click', function (e) {
+  $('panel').addEventListener('click', function (e) {
     var b = e.target.closest('button[data-send]');
     if (b) sendPost(b.getAttribute('data-send'), b);
   });
@@ -903,8 +930,7 @@
     say('');
     session = r.data.session;
     show(true);
-    tab('new');
-    loadOverview();
+    tab('home');
   });
 
   $('logout').addEventListener('click', async function () {
@@ -917,6 +943,6 @@
   sb.auth.getSession().then(function (r) {
     session = r.data.session;
     show(!!session);
-    if (session) { tab('new'); loadOverview(); }
+    if (session) tab('home');
   });
 })();

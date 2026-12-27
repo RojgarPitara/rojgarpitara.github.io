@@ -921,3 +921,38 @@ th{background:var(--navy);color:#fff}
 
 .share-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .share-btns .btn-wa{background:#157a3c;color:#fff;border-color:#157a3c;text-decoration:none}
+
+/* logo */
+.site-head2 .brand img.brand-logo,.brand img.brand-logo{display:block;height:50px;width:auto;background:#fff;border-radius:8px;padding:3px 8px}
+@media (max-width:360px){.site-head2 .brand img.brand-logo{height:44px}}
+.hero-top{justify-content:flex-start}
+.hero-logo{margin-left:auto;height:44px;width:auto;background:#fff;border-radius:8px;padding:3px 8px}
+
+/* admin: naya dhancha */
+.admin-page #pick{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.admin-page #pick button{padding:8px 2px;min-height:0}
+.admin-page #pick small{display:none}
+.admin-page #pick b{font-size:12px;line-height:1.35}
+.admin-page .savebar{position:static;display:flex;gap:8px;margin:12px 0 90px}
+.admin-page .savebar .btn:not(.btn-ghost){flex:1}
+.admin-page .savebar [hidden],.admin-page .steps~.fs[hidden]{display:none!important}
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:10px 0}
+.steps button{border:0;border-bottom:4px solid var(--line);background:transparent;font:600 12.5px var(--font);color:var(--muted);padding:8px 0;cursor:pointer}
+.steps button.on{border-bottom-color:var(--accent);color:var(--navy)}
+.hh{font-size:18px;margin:18px 0 8px}
+#st-box{margin:18px 0 90px}
+#st-box summary{cursor:pointer;font-weight:700}
+.admin-page .srch{width:100%;box-sizing:border-box}
+#mg-type{flex:1}
+#mglist{margin:10px 0 130px}
+.admin-page .mg-row{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+.admin-page .mg-row[hidden]{display:none}
+.mg-row .t{padding-right:40px}
+.more{position:absolute;right:6px;top:6px}
+.more summary{list-style:none;cursor:pointer;font-size:24px;line-height:1;padding:4px 12px;border-radius:8px}
+.more summary::-webkit-details-marker{display:none}
+.more div{position:absolute;right:0;top:36px;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);min-width:150px;padding:4px}
+.more div button{display:block;width:100%;text-align:left;border:0;background:transparent;font:500 15px var(--font);padding:10px 12px;cursor:pointer;color:var(--ink)}
+.more div .del{color:#b91c1c}
+.admin-page .atabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#h-todo .admin-row{flex-direction:column;align-items:stretch;gap:8px}
