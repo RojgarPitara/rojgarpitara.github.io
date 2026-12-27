@@ -771,12 +771,12 @@ ${adSlot('top')}${groups}${adSlot('bottom')}`,
       const introHtml = p.intro ? `<div class="content">${renderMarkdown(p.intro).parts.map((x) => x.html).join('\n')}</div>` : '';
       let main;
       if (type === 'paper') {
-        const qs = p.questions.map((q, i) => `<div class="qq"><p class="qt"><b>Q${i + 1}.</b> ${multiline(q.q)}</p><ol class="qlist" type="A">${q.o.map((o) => `<li>${inline(o)}</li>`).join('')}</ol><details><summary>उत्तर देखें</summary><p><strong>सही उत्तर: ${'ABCDE'[q.a]}) ${inline(q.o[q.a])}</strong></p>${q.e ? `<p>${inline(q.e)}</p>` : ''}</details></div>`).join('');
+        const qs = p.questions.map((q, i) => `<div class="qq"><p class="qt"><b>Q${i + 1}.</b> ${multiline(q.q)}${q.x ? ` <span class="exam-tag">${esc(q.x)}</span>` : ''}</p><ol class="qlist" type="A">${q.o.map((o) => `<li>${inline(o)}</li>`).join('')}</ol><details><summary>उत्तर देखें</summary><p><strong>सही उत्तर: ${'ABCDE'[q.a]}) ${inline(q.o[q.a])}</strong></p>${q.e ? `<p>${inline(q.e)}</p>` : ''}</details></div>`).join('');
         main = `${p.questions.length ? '<button id="show-all" class="btn btn-ghost" type="button" hidden>👁 सभी उत्तर दिखाओ</button>' : ''}${p.pdf ? `<a class="btn btn-official" href="${esc(p.pdf)}" target="_blank" rel="noopener nofollow">📥 PDF Download / देखें</a>` : ''}
 ${p.questions.length ? `<a class="btn btn-official" href="/mock-test/${p.slug}/">📝 इसी पेपर का Mock Test दो</a>` : ''}
 ${introHtml}${qs}${p.questions.length ? `<p><a class="btn btn-official" href="/mock-test/${p.slug}/">📝 अब इसी पेपर का Mock Test दो</a></p>` : ''}`;
       } else {
-        const qs = p.questions.map((q, i) => `<fieldset class="qq" data-a="${q.a}"><p class="qt"><b>Q${i + 1}.</b> ${multiline(q.q)}</p>${q.o.map((o, j) => `<label class="qo"><input type="radio" name="q${i}" value="${j}"> <span>${'ABCDE'[j]}) ${inline(o)}</span></label>`).join('')}${q.e ? `<p class="qexp" hidden>💡 ${inline(q.e)}</p>` : ''}</fieldset>`).join('');
+        const qs = p.questions.map((q, i) => `<fieldset class="qq" data-a="${q.a}"><p class="qt"><b>Q${i + 1}.</b> ${multiline(q.q)}${q.x ? ` <span class="exam-tag">${esc(q.x)}</span>` : ''}</p>${q.o.map((o, j) => `<label class="qo"><input type="radio" name="q${i}" value="${j}"> <span>${'ABCDE'[j]}) ${inline(o)}</span></label>`).join('')}${q.e ? `<p class="qexp" hidden>💡 ${inline(q.e)}</p>` : ''}</fieldset>`).join('');
         main = `${p.fromPaper ? `<p><a class="btn btn-ghost" href="/question-papers/${p.slug}/">📄 पेपर और उत्तर देखें</a></p>` : ''}${introHtml}
 <dl class="quick"><div><dt>कुल सवाल</dt><dd>${p.questions.length}</dd></div><div><dt>समय</dt><dd>${p.duration ? p.duration + ' मिनट' : 'कोई सीमा नहीं'}</dd></div><div><dt>Negative Marking</dt><dd>${p.negative || 'नहीं'}</dd></div></dl>
 <form id="quiz" data-min="${p.duration}" data-neg="${p.negative}">

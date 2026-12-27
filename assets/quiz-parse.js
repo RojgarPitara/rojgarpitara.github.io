@@ -7,15 +7,19 @@
   var ANS = /^(?:answer|ans|सही उत्तर|उत्तर)\s*[:\-]\s*\(?([A-Ea-e])(?![A-Za-z])/i;
   var EXP = /^(?:explanation|exp|व्याख्या)\s*[:\-]\s*(.*)$/i;
 
+  // "Exam: CG Vyapam (SAAF) 2021" = ye sawaal kis pariksha me puchha gaya (jis sawaal me likho, sirf usi me badge)
+  var TAG = /^(?:exam|पूछा गया)\s*[:\-]\s*(.*)$/i;
+
   function parse(body) {
     var lines = String(body || '').replace(/\r\n/g, '\n').split('\n');
     var intro = [], list = [], errors = [], cur = null, mode = '';
     lines.forEach(function (raw) {
       var t = raw.trim().replace(/\*\*/g, '').replace(/^#{1,6}\s+/, '').replace(/^[-*]\s+(?=\(?[A-Ea-e][).])/, '').trim();
       var m;
-      if ((m = t.match(Q))) { cur = { q: m[1], o: [], a: -1, e: '' }; list.push(cur); mode = 'q'; return; }
+      if ((m = t.match(Q))) { cur = { q: m[1], o: [], a: -1, e: '', x: '' }; list.push(cur); mode = 'q'; return; }
       if (!cur) { intro.push(raw); return; }
       if (!t || /^(-{3,}|\*{3,}|_{3,})$/.test(t)) return;
+      if ((m = t.match(TAG))) { cur.x = m[1].replace(/^\[(.*)\]$/, '$1').trim(); return; }
       if ((m = t.match(ANS))) { cur.a = m[1].toUpperCase().charCodeAt(0) - 65; mode = 'a'; return; }
       if ((m = t.match(EXP))) { cur.e = m[1]; mode = 'e'; return; }
       // "सुमेलित कीजिए" me a) b) c) d) wali list ke baad asli A) B) aate hain: pehli list sawaal ka hissa hai
