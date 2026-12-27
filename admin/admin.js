@@ -392,12 +392,12 @@
       var im = new Image();
       im.onload = function () { ok(im); };
       im.onerror = function () { ok(null); };
-      im.src = '/assets/logo-wide.png';
+      im.src = '/assets/logo-light.png';
     });
   }
   async function autoBanner(d) {
-    var F = '"Inter","Hind",sans-serif';
-    try { await Promise.all([document.fonts.load('700 60px Inter'), document.fonts.load('700 60px Hind', 'भर्ती'), document.fonts.load('500 36px Hind', 'भर्ती')]); } catch (_) {}
+    var F = '"Plus Jakarta Sans","Mukta",sans-serif';
+    try { await Promise.all([document.fonts.load('700 60px "Plus Jakarta Sans"'), document.fonts.load('700 60px Mukta', 'भर्ती'), document.fonts.load('500 36px Mukta', 'भर्ती')]); } catch (_) {}
     var t = THEMES[d.theme] || THEMES['latest-job'];
     var cv = newCanvas(), x = cv.getContext('2d');
     var g = x.createLinearGradient(0, 0, BW, BH); g.addColorStop(0, t[1]); g.addColorStop(1, t[2]);
@@ -415,8 +415,7 @@
     var logo = await loadLogo();
     if (logo) {
       var k = Math.min(300 / logo.width, 118 / logo.height), lw = logo.width * k, lhh = logo.height * k;
-      x.fillRect(BW - 40 - lw - 28, 18, lw + 28, lhh + 20);
-      x.drawImage(logo, BW - 40 - lw - 14, 28, lw, lhh);
+      x.drawImage(logo, BW - 40 - lw, 22, lw, lhh);
     } else {
       x.textAlign = 'right';
       x.fillText('RojgarPitara', BW - 60, 80);

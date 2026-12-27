@@ -242,7 +242,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robot
 <link rel="icon" href="/assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/assets/style.css?v=${CSS_V}">
 ${ldJson}
 ${ADS ? `<script>var c='';try{c=localStorage.getItem('rp_consent')}catch(e){}(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=c==='yes'?0:1;</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(cfg.adsense.client)}" crossorigin="anonymous"></script>` : ''}
@@ -254,8 +254,8 @@ ${extraHead}
 <header class="site-head2">
   <div class="wrap topbar">
     <a class="brand" href="/" aria-label="${esc(cfg.name)} Home"><img class="brand-logo" src="/assets/logo-wide.png" alt="${esc(cfg.name)}"></a>
-    <form class="head-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search: भर्ती या पेपर" aria-label="Search"><button type="submit" aria-label="Search">🔍</button></form>
-    <div class="bar-ic"><a class="ic-search" href="/search/" aria-label="Search">🔍</a><button id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainnav">☰</button></div>
+    <form class="head-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search: भर्ती या पेपर" aria-label="Search"><button type="submit" aria-label="Search">${ic('search')}</button></form>
+    <div class="bar-ic"><a class="ic-search" href="/search/" aria-label="Search">${ic('search')}</a><button id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainnav">${ic('menu')}${ic('close')}</button></div>
   </div>
   <nav id="mainnav" class="navbar" aria-label="Main menu"><div class="wrap nav"><a href="/"${active === 'home' ? ' class="on"' : ''}>Home</a>${nav}</div></nav>
 </header>
@@ -264,22 +264,44 @@ ${body}
 </main>
 <footer class="site-foot">
   <div class="wrap">
+    <a class="foot-logo" href="/"><img src="/assets/logo-light.png" alt="${esc(cfg.name)}"></a>
+    <p class="foot-tag">सरकारी नौकरी, सब एक जगह</p>
     <div class="foot-cols">
       <div><h3>Categories</h3><ul>${NAV.map(([, dir, name]) => `<li><a href="/${dir}/">${esc(name)}</a></li>`).join('')}</ul></div>
       <div><h3>Quick Links</h3><ul><li><a href="/about/">About Us</a></li><li><a href="/contact/">Contact Us</a></li><li><a href="/privacy-policy/">Privacy Policy</a></li><li><a href="/disclaimer/">Disclaimer</a></li><li><a href="/terms/">Terms &amp; Conditions</a></li></ul></div>
-      <div><h3>Contact</h3><ul>${cfg.contactEmail ? `<li>✉️ <a href="mailto:${esc(cfg.contactEmail)}">${esc(cfg.contactEmail)}</a></li>` : ''}${cfg.whatsappUrl ? `<li>💬 <a href="${esc(cfg.whatsappUrl)}" target="_blank" rel="noopener">${WA_NAME}</a></li>` : ''}${cfg.telegramUrl ? `<li>📢 <a href="${esc(cfg.telegramUrl)}" target="_blank" rel="noopener">Telegram Channel</a></li>` : ''}<li>🌐 ${esc(cfg.footerSite || cfg.domain)}</li><li><button type="button" class="foot-cookie" id="ck-open" hidden>Cookie Settings</button></li></ul></div>
+      <div><h3>Contact</h3><ul>${cfg.contactEmail ? `<li><a href="mailto:${esc(cfg.contactEmail)}">${esc(cfg.contactEmail)}</a></li>` : ''}${cfg.whatsappUrl ? `<li><a href="${esc(cfg.whatsappUrl)}" target="_blank" rel="noopener">${WA_NAME}</a></li>` : ''}${cfg.telegramUrl ? `<li><a href="${esc(cfg.telegramUrl)}" target="_blank" rel="noopener">Telegram Channel</a></li>` : ''}<li>${esc(cfg.footerSite || cfg.domain)}</li><li><button type="button" class="foot-cookie" id="ck-open" hidden>Cookie Settings</button></li></ul></div>
     </div>
     <p class="foot-note" lang="en">${esc(cfg.footerNote || `${cfg.name} is an information portal. We are not connected to any government department and we never charge money in the name of jobs. Always apply only on the official website.`)}</p>
     <p class="foot-copy">© ${new Date().getFullYear()} ${esc(cfg.name)} · ${esc(cfg.domain)}</p>
   </div>
 </footer>
-<nav class="bottom-nav" aria-label="Quick menu">${[['home', '', '🏠', 'Home'], ['jobs', 'jobs/', '💼', 'Jobs'], ['admit-card', 'admit-card/', '🎫', 'Admit'], ['question-papers', 'question-papers/', '🧠', 'Quiz'], ['old-papers', 'old-papers/', '📚', 'Papers'], ['tools', 'tools/', '🛠️', 'Tools']].map(([id, u, i, n]) => `<a href="/${u}"${on(id)}><i>${i}</i>${n}</a>`).join('')}</nav>
+<nav class="bottom-nav" aria-label="Quick menu">${[['home', '', ic('home'), 'Home'], ['jobs', 'jobs/', ic('jobs'), 'Jobs'], ['admit-card', 'admit-card/', ic('admit'), 'Admit'], ['question-papers', 'question-papers/', ic('quiz'), 'Quiz'], ['old-papers', 'old-papers/', ic('papers'), 'Papers'], ['tools', 'tools/', ic('tools'), 'Tools']].map(([id, u, i, n]) => `<a href="/${u}"${on(id)}><i>${i}</i>${n}</a>`).join('')}</nav>
 ${cfg.supabase && cfg.supabase.url && cfg.supabase.anonKey ? `<script>window.RP_PUB=${JSON.stringify({ u: cfg.supabase.url, k: cfg.supabase.anonKey })};</script>` : ''}
 <script src="/assets/app.js?v=${JS_V}" defer></script>
 ${extraJs}
 </body>
 </html>`;
 }
+
+/* ---------- line icons (emoji ki jagah) ---------- */
+const PATHS = {
+  home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
+  jobs: 'M4 8h16v12H4zM9 8V5h6v3M4 13h16',
+  admit: 'M3 7h18v4a2 2 0 000 4v3H3v-3a2 2 0 000-4zM14 7v11',
+  quiz: 'M9 9a3 3 0 115 2c-1 1-2 1.5-2 3M12 18h.01M12 2a10 10 0 100 20 10 10 0 000-20z',
+  papers: 'M5 4h5a2 2 0 012 2v14a2 2 0 00-2-2H5zM19 4h-5a2 2 0 00-2 2v14a2 2 0 012-2h5z',
+  tools: 'M14 7a4 4 0 005 5l-8 8a2.8 2.8 0 01-4-4zM14 7a4 4 0 015-4l-2 3 2 2 3-2a4 4 0 01-3 4',
+  age: 'M4 6h16v15H4zM4 10h16M8 3v5M16 3v5',
+  pdf: 'M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6',
+  percent: 'M19 5L5 19M7 9a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z',
+  photo: 'M4 5h16v14H4zM8 11a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM4 17l5-4 4 3 3-3 4 4',
+  search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  close: 'M6 6l12 12M18 6L6 18',
+};
+const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n] || PATHS.tools}"/></svg>`;
+const DIR_ICON = { 'jobs': 'jobs', 'admit-card': 'admit', 'question-papers': 'quiz', 'old-papers': 'papers', 'age-calculator': 'age', 'image-to-pdf': 'pdf', 'percentage-calculator': 'percent', 'photo-resize': 'photo' };
+const iconFor = (url) => ic(DIR_ICON[url.split('/').filter(Boolean).pop()]);
 
 /* ---------- banner: static/banners/ me rakhi tasveer ---------- */
 const bannerOf = (v) => (/^\/banners\/[a-z0-9-]+\.jpg$/.test(v || '') && fs.existsSync(path.join(ROOT, 'static', v)) ? v : '');
@@ -301,7 +323,7 @@ function hero({ meta, theme, label, title, dept, dateLabel, date, status }) {
   const dt = meta.important_date || date;
   const dl = meta.date_label || dateLabel || 'महत्वपूर्ण तिथि';
   return `<div class="hero-card th-${theme}">
-<div class="hero-top"><span class="hero-cat">${CAT_ICONS[theme]} ${esc(label)}</span>${st ? `<span class="hero-status">${esc(st)}</span>` : ''}<img class="hero-logo" src="/assets/logo-wide.png" alt="RojgarPitara"></div>
+<div class="hero-top"><span class="hero-cat">${CAT_ICONS[theme]} ${esc(label)}</span>${st ? `<span class="hero-status">${esc(st)}</span>` : ''}<img class="hero-logo" src="/assets/logo-light.png" alt="RojgarPitara"></div>
 <span class="hero-sticker" aria-hidden="true">${CAT_ICONS[theme]}</span>
 <h1>${esc(title)}</h1>
 ${dp ? `<p class="hero-dept">${esc(dp)}</p>` : ''}${dt ? `<p class="hero-date">📅 ${esc(dl)}: <strong>${esc(dt)}</strong></p>` : ''}
@@ -567,7 +589,7 @@ function buildHome() {
   const live = posts.filter((p) => !isExpired(p));
   const sorted = posts.slice().sort((a, b) => (b.updated || b.date).localeCompare(a.updated || a.date));
   const qs = [['/jobs/', '💼', 'Recruitment'], ['/admit-card/', '🎫', 'Admit Card'], ['/question-papers/', '🧠', 'Quiz & GK'], ['/old-papers/', '📚', 'Old Papers']].concat(tools.map((t) => [`/tools/${t.slug}/`, t.icon || '🛠️', (t.title || t.h1).replace(/\s*\(.*?\)/g, '')]));
-  const qHtml = `<nav class="qgrid" aria-label="Quick links">${qs.map(([u, i, n]) => `<a href="${u}"><span class="qi">${i}</span><span class="qn">${esc(n)}</span></a>`).join('')}</nav>`;
+  const qHtml = `<nav class="qgrid" aria-label="Quick links">${qs.map(([u, i, n]) => `<a href="${u}"><span class="qi">${iconFor(u)}</span><span class="qn">${esc(n)}</span></a>`).join('')}</nav>`;
   const soon = live.filter((p) => p.lastdate && dayDiff(TODAY, p.lastdate) <= 10).sort((a, b) => dayDiff(TODAY, a.lastdate) - dayDiff(TODAY, b.lastdate)).slice(0, 8);
   const soonHtml = soon.length
     ? `<section class="block"><div class="block-head"><h2>⏰ जल्दी करो: Last Date पास है</h2></div><div class="hscroll">${soon.map((p) => {
@@ -579,7 +601,8 @@ function buildHome() {
   const body = `
 <section class="banner">
   <div class="banner-in">
-    <h1>${esc(cfg.tagline)}</h1>
+    <span class="eyebrow">छत्तीसगढ़ और पूरे भारत की भर्ती</span>
+    <h1>सरकारी नौकरी की तैयारी, <em>सब एक जगह</em></h1>
     <p>भर्ती, Admit Card, Quiz & GK और पुराने प्रश्न पत्र, आधिकारिक लिंक के साथ</p>
     <form class="hero-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search: पटवारी, रेलवे, व्यापम" aria-label="Search"><button type="submit">Search</button></form>
   </div>
