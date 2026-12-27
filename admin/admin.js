@@ -73,6 +73,30 @@
     $('logout').hidden = !loggedIn;
   }
 
+  // WhatsApp: group me apne-aap bhejna possible nahi, isliye taiyar message ke saath WhatsApp kholte hain
+  var WA_KEY = 'rp_wa_opened';
+  function waOpened() { try { return JSON.parse(localStorage.getItem(WA_KEY)) || {}; } catch (_) { return {}; } }
+  function waLink(p) {
+    var day = function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split('-').reverse().join('-') : v; };
+    var icon = { mock: '📝', paper: '🧠', admit: '🎫', old: '📚' }[p.kind] || '📢';
+    var lines = [icon + ' *' + String(p.title).replace(/\*/g, '') + '*', ''];
+    if (p.org) lines.push('🏢 विभाग: ' + p.org);
+    if (p.exam) lines.push('🎯 परीक्षा: ' + p.exam);
+    if (p.vacancies) lines.push('🔢 कुल पद: ' + p.vacancies);
+    if (p.questions) lines.push('❓ सवाल: ' + p.questions);
+    if (p.lastdate) lines.push('📅 अंतिम तिथि: ' + day(p.lastdate));
+    if (p.examdate) lines.push('📅 परीक्षा तिथि: ' + day(p.examdate));
+    if (lines[lines.length - 1]) lines.push('');
+    lines.push('👉 पूरी जानकारी:', new URL(p.url, location.href).href);
+    return 'https://wa.me/?text=' + encodeURIComponent(lines.join('\n'));
+  }
+  $('list').addEventListener('click', function (e) {
+    var a = e.target.closest('a[data-wa]'); if (!a) return;
+    var o = waOpened(); o[a.getAttribute('data-wa')] = 1;
+    try { localStorage.setItem(WA_KEY, JSON.stringify(o)); } catch (_) {}
+    a.textContent = '✓ WhatsApp (दोबारा)';
+  });
+
   async function loadList() {
     var list = $('list');
     list.innerHTML = '<p class="muted">लोड हो रहा है…</p>';
@@ -91,7 +115,8 @@
         var done = sent[key] === 'sent' || (p.kind === 'paper' && sent['mock:' + p.slug] === 'sent');
         return '<div class="admin-row" data-state="' + (done ? 'done' : 'todo') + '" data-slug="' + esc(key) + '">' +
           '<div class="t"><strong>' + esc(p.title) + '</strong><small>' + esc(p.sectionName) + (views[p.url] != null ? ' · 👁 ' + fmt(views[p.url]) + ' लोग' : (DEMO && demoViews[p.slug] ? ' · 👁 ' + demoViews[p.slug] + ' लोग' : '')) + ' · <a href="' + esc(p.url) + '" target="_blank" rel="noopener">पोस्ट खोलें</a></small></div>' +
-          (done ? '<span class="sent">✅ Sent</span>' : '<button class="btn" data-send="' + esc(key) + '">Send to Telegram</button>') +
+          '<div class="share-btns"><a class="btn btn-wa" target="_blank" rel="noopener" data-wa="' + esc(key) + '" href="' + esc(waLink(p)) + '">' + (waOpened()[key] ? '✓ WhatsApp (दोबारा)' : 'WhatsApp पर भेजें') + '</a>' +
+          (done ? '<span class="sent">✅ Telegram Sent</span>' : '<button class="btn" data-send="' + esc(key) + '">Send to Telegram</button>') + '</div>' +
           '</div>';
       }).join('');
       applyTgFilter();
