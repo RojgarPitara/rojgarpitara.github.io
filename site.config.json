@@ -1,9 +1,9 @@
 {
   "name": "RojgarPitara",
-  "domain": "rojgarpitara.in",
-  "url": "https://rojgarpitara.in",
-  "tagline": "Sarkari Naukri, Admit Card, Quiz & GK और Old Papers",
-  "description": "नई सरकारी भर्ती, Admit Card, Quiz & GK और पुराने प्रश्न पत्र PDF, आधिकारिक लिंक के साथ।",
+  "domain": "rojgarpitara.github.io",
+  "url": "https://rojgarpitara.github.io",
+  "tagline": "आपके सरकारी सपनों की शुरुआत यहीं से।",
+  "description": "छत्तीसगढ़ और पूरे भारत की सरकारी भर्तियाँ, Admit Card, Quiz & GK, Mock Tests और पुराने प्रश्न पत्र — उपयोगी जानकारी और आधिकारिक स्रोत लिंक के साथ।",
   "contactEmail": "rojgarpitara0@gmail.com",
   "telegramUrl": "https://t.me/rojgar_pitara",
   "whatsappUrl": "https://chat.whatsapp.com/GWNAdcrEj9SEXufyBM4orS",
@@ -20,6 +20,6 @@
     }
   },
   "gaId": "G-E8RVWR1DYV",
-  "footerSite": "rojgarpitara.in",
+  "footerSite": "rojgarpitara.github.io",
   "footerNote": ""
 }

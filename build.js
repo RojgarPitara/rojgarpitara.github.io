@@ -242,7 +242,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robot
 <link rel="icon" href="/assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/assets/style.css?v=${CSS_V}">
 ${ldJson}
 ${ADS ? `<script>var c='';try{c=localStorage.getItem('rp_consent')}catch(e){}(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=c==='yes'?0:1;</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(cfg.adsense.client)}" crossorigin="anonymous"></script>` : ''}
@@ -265,7 +265,7 @@ ${body}
 <footer class="site-foot">
   <div class="wrap">
     <a class="foot-logo" href="/"><img src="/assets/logo-light.png" alt="${esc(cfg.name)}"></a>
-    <p class="foot-tag">सरकारी नौकरी, सब एक जगह</p>
+    <p class="foot-tag">आपके सरकारी सपनों की शुरुआत यहीं से।</p>
     <div class="foot-cols">
       <div><h3>Categories</h3><ul>${NAV.map(([, dir, name]) => `<li><a href="/${dir}/">${esc(name)}</a></li>`).join('')}</ul></div>
       <div><h3>Quick Links</h3><ul><li><a href="/about/">About Us</a></li><li><a href="/contact/">Contact Us</a></li><li><a href="/privacy-policy/">Privacy Policy</a></li><li><a href="/disclaimer/">Disclaimer</a></li><li><a href="/terms/">Terms &amp; Conditions</a></li></ul></div>
@@ -602,8 +602,8 @@ function buildHome() {
 <section class="banner">
   <div class="banner-in">
     <span class="eyebrow">छत्तीसगढ़ और पूरे भारत की भर्ती</span>
-    <h1>सरकारी नौकरी की तैयारी, <em>सब एक जगह</em></h1>
-    <p>भर्ती, Admit Card, Quiz & GK और पुराने प्रश्न पत्र, आधिकारिक लिंक के साथ</p>
+    <h1>सरकारी सपनों की तैयारी, <em>सही जानकारी के साथ</em></h1>
+    <p>सरकारी भर्ती, Admit Card, Quiz & GK, Mock Tests और पुराने प्रश्न पत्र — सब एक ही जगह।</p>
     <form class="hero-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search: पटवारी, रेलवे, व्यापम" aria-label="Search"><button type="submit">Search</button></form>
   </div>
 </section>
