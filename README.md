@@ -42,7 +42,7 @@ supabase/             <- schema.sql + telegram-post function
 1. `site.config.json` kholo aur **contactEmail** me apni asli email daalo (Contact aur Privacy page me dikhegi).
 2. GitHub par repo me ye poora folder upload karo (branch: `main`). Naya repo ho ya purani `cg-rojgar-update.github.io` repo, neeche **"Purani repo me lagana"** dekho.
 3. Repo me **Settings → Pages → Source = "GitHub Actions"** chuno. Pehla deploy `Actions` tab me dikhega (1-2 minute).
-4. Site `https://rojgarpitara.github.io` par chalti hai. Settings → Pages → Custom domain me `rojgarpitara.in` rakho aur "Enforce HTTPS" tick karo.
+4. Site `https://rojgarpitara.in` par chalti hai. Settings → Pages → Custom domain me `rojgarpitara.in` rakho aur "Enforce HTTPS" tick karo.
 
 ### Purani repo (cg-rojgar-update.github.io) me hi lagana ho to
 1. Pehle purani repo ka backup lo (Code → Download ZIP) ya `old-site` naam ki branch bana lo.
@@ -89,7 +89,7 @@ Local me dekhna ho: `node build.js --drafts` phir `dist/` folder me `python3 -m 
    - `TELEGRAM_BOT_TOKEN` = BotFather ka token
    - `TELEGRAM_CHAT_ID` = `@channelusername` (public channel) ya `-100...` wali id
    - `ADMIN_EMAIL` = aapki admin email
-   - `SITE_URL` = `https://rojgarpitara.github.io`
+   - `SITE_URL` = `https://rojgarpitara.in`
 7. `site.config.json` me `supabase.url` aur `supabase.anonKey` bharo (Project Settings → API). **anon key chhupana nahi hota**, wo public hi rehti hai. **service_role key kabhi site me mat daalna.**
    Saath me `telegramUrl` me channel ka link daalo, to site par "Telegram join" button dikhega.
    Isi tarah `whatsappUrl` me WhatsApp Channel ka link daalo, to "WhatsApp Channel Join" button dikhega. Jis ka link khaali hoga, uska button chhup jayega.
@@ -99,7 +99,7 @@ Local me dekhna ho: `node build.js --drafts` phir `dist/` folder me `python3 -m 
    - `GITHUB_REPO` = `username/repo-naam` (jaise `cg-rojgar-update/cg-rojgar-update.github.io`)
    - `GITHUB_BRANCH` = `main`
 9. **Visitor counter**: `supabase/schema.sql` में unique index एक ही browser ID + page + दिन की duplicate entry रोकता है। Admin आँकड़े देखने के लिए अपने Supabase Auth user के Raw App Metadata में `{"role":"admin"}` होना चाहिए। यह approximate analytics है; random IDs/IP बदलकर आने वाले bots को पूरी तरह रोकने की गारंटी नहीं है। कोई नाम/IP/email store नहीं होता।
-10. Site dobara deploy karo. Fir `https://rojgarpitara.github.io/admin/` kholo, login karo, पोस्ट live होने के बाद Telegram tab में जाकर **"Telegram पर भेजो"** दबाओ। पोस्ट save करने से Telegram auto-send नहीं होगा।
+10. Site dobara deploy karo. Fir `https://rojgarpitara.in/admin/` kholo, login karo, पोस्ट live होने के बाद Telegram tab में जाकर **"Telegram पर भेजो"** दबाओ। पोस्ट save करने से Telegram auto-send नहीं होगा।
 
 Button ye sab khud karta hai: sirf aapko allow karta hai, check karta hai ki post website par live hai, **ek post dobara nahi jaati**, aur chhota message + sahi link bhejta hai.
 
@@ -109,7 +109,7 @@ Button ye sab khud karta hai: sirf aapko allow karta hai, check karta hai ki pos
 - [ ] About, Contact, Privacy, Disclaimer, Terms pages dikh rahe hain (ban chuke hain)
 - [ ] 25-30 original posts, har ek 500+ shabd, official link ke saath
 - [ ] Har section me kam se kam 8-10 posts (khali section mat chhodo)
-- [ ] Google Search Console me `https://rojgarpitara.github.io/sitemap.xml` jama karo
+- [ ] Google Search Console me `https://rojgarpitara.in/sitemap.xml` jama karo
 - [ ] Approval ke baad `site.config.json` me `adsense.client` (`ca-pub-...`) aur 3 ad slot daalo. `ads.txt` apne aap ban jayegi
 - [ ] Google Analytics chahiye to `gaId` bharo
 
@@ -128,8 +128,3 @@ Naya tool jodna ho to `content/tools/` me nayi `.html` file banao (upar ke 4 jai
 - [ ] GitHub repo me kabhi Supabase `service_role` key, Telegram bot token ya GitHub write token commit mat karo.
 - [ ] `GITHUB_REPO` secret naye RojgarPitara repo par point karna chahiye.
 - [ ] Sample posts (`draft: true`) hata do ya draft hi rehne do, aur sirf asli, verify ki hui posts daalo jinme official source link ho.
-
-
-## Deployment note (GitHub Pages)
-The configured public URL is `https://rojgarpitara.github.io` (GitHub Pages root site).
-Do not add a `static/CNAME` file or configure a custom domain unless the domain is purchased and its DNS is configured. If you later use `rojgarpitara.in`, update `site.config.json`, add the correct CNAME, and configure GitHub Pages custom domain together.
