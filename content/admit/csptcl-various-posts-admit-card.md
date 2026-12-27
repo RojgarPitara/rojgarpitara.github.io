@@ -7,6 +7,7 @@ link: https://cdn.digialm.com//EForms/configuredHtml/1258/102606/CA5JBy9lnHhL3sL
 source: https://cspc.co.in
 summary: छत्तीसगढ़ स्टेट पॉवर कंपनीज़ (CSPTCL, CSPDCL और CSPGCL) में क्लास-II, III और IV के विभिन्न पदों के लिए ऑनलाइन CBT परीक्षा का Admit Card जारी होने पर उम्मीदवार अपने रजिस्ट्रेशन नंबर और पासवर्ड से इसे डाउनलोड कर सकते हैं। प्रवेश पत्र उम्मीदवारों की रजिस्टर्ड ईमेल आईडी पर भी भेजा जाएगा।
 banner: /banners/csptcl-various-posts-admit-card-1798108683308.jpg
+draft: true
 ---
 
 छत्तीसगढ़ स्टेट पॉवर ट्रांसमिशन कंपनी लिमिटेड (CSPTCL) द्वारा CSPDCL, CSPTCL और CSPGCL में Assistant Engineer, Junior Engineer, Data Entry Operator, Stenographer, Attendant सहित विभिन्न पदों पर भर्ती के लिए ऑनलाइन कंप्यूटर आधारित परीक्षा (CBT) आयोजित की जाएगी। इस परीक्षा में शामिल होने के लिए उम्मीदवारों को अपना e-Admit Card डाउनलोड करके उसका प्रिंटआउट निकालना ज़रूरी है। परीक्षा की तारीख, समय और केंद्र से जुड़ी पूरी जानकारी आपके Admit Card पर दर्ज रहेगी।
