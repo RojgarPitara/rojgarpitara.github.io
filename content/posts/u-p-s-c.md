@@ -5,7 +5,6 @@ date: 2026-12-25
 updated: 2026-12-25
 source: https://www.upsc.gov.in/advertisements/?hl=hi-IN
 summary: UPSC ने विज्ञापन संख्या 16/2026 के तहत कनिष्ठ वैज्ञानिक अधिकारी और पशु चिकित्सा अधिकारी के कुल 17 पदों पर भर्ती निकाली है। ऑनलाइन आवेदन की last date 03 फरवरी 2027 शाम 6:00 बजे तक है।
-banner: /banners/u-p-s-c-1798141136454.jpg
 org: UPSC
 vacancies: 17
 lastdate: 2027-02-03
