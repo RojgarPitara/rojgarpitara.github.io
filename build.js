@@ -189,6 +189,7 @@ const countWords = (md) =>
 /* ---------- assets (cache-busting hash) ---------- */
 const hashFile = (p) => crypto.createHash('md5').update(fs.readFileSync(p)).digest('hex').slice(0, 8);
 const CSS_V = hashFile(path.join(ROOT, 'assets', 'style.css'));
+const SITE_CSS_V = hashFile(path.join(ROOT, 'assets', 'site.css'));
 const JS_V = hashFile(path.join(ROOT, 'assets', 'app.js'));
 const TOOLS_V = hashFile(path.join(ROOT, 'assets', 'tools.js'));
 const QUIZ_V = hashFile(path.join(ROOT, 'assets', 'quiz.js'));
@@ -218,7 +219,7 @@ function layout({ title, desc, p, body, type = 'website', ld = [], noindex = fal
   const canon = SITE + p;
   const fullTitle = title === cfg.name ? title : `${title} | ${cfg.name}`;
   const on = (id) => (active === id || (id === 'question-papers' && active === 'mock-test') || (id === 'jobs' && !!SEC[active]) ? ' class="on" aria-current="page"' : '');
-  const nav = NAV.map(([id, dir, name]) => `<a href="/${dir}/"${on(id)}>${esc(name)}</a>`).join('');
+  const nav = NAV.map(([id, dir, name]) => `<a href="/${dir}/"${on(id)}>${ic(DIR_ICON[dir] || 'tools')}${esc(name)}</a>`).join('');
   const ldJson = ld.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('');
   const tg = cfg.telegramUrl ? `<a class="foot-tg" href="${esc(cfg.telegramUrl)}" target="_blank" rel="noopener">Telegram Channel</a>` : '';
   return `<!doctype html>
@@ -230,7 +231,7 @@ function layout({ title, desc, p, body, type = 'website', ld = [], noindex = fal
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(canon)}">
 ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robots" content="index,follow,max-image-preview:large">'}
-<meta name="theme-color" content="#123B63">
+<meta name="theme-color" content="#101D35">
 <meta property="og:type" content="${type}">
 <meta property="og:site_name" content="${esc(cfg.name)}">
 <meta property="og:title" content="${esc(fullTitle)}">
@@ -242,8 +243,8 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robot
 <link rel="icon" href="/assets/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="/assets/style.css?v=${CSS_V}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/assets/site.css?v=${SITE_CSS_V}">
 ${ldJson}
 ${ADS ? `<script>var c='';try{c=localStorage.getItem('rp_consent')}catch(e){}(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=c==='yes'?0:1;</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(cfg.adsense.client)}" crossorigin="anonymous"></script>` : ''}
 ${cfg.gaId ? `<script>window.RP_GA=${JSON.stringify(cfg.gaId)};</script>` : ''}
@@ -257,7 +258,7 @@ ${extraHead}
     <form class="head-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search: भर्ती या पेपर" aria-label="Search"><button type="submit" aria-label="Search">${ic('search')}</button></form>
     <div class="bar-ic"><a class="ic-search" href="/search/" aria-label="Search">${ic('search')}</a><button id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainnav">${ic('menu')}${ic('close')}</button></div>
   </div>
-  <nav id="mainnav" class="navbar" aria-label="Main menu"><div class="wrap nav"><a href="/"${active === 'home' ? ' class="on"' : ''}>Home</a>${nav}</div></nav>
+  <nav id="mainnav" class="navbar" aria-label="Main menu"><div class="wrap nav"><a href="/"${active === 'home' ? ' class="on" aria-current="page"' : ''}>${ic('home')}Home</a>${nav}</div></nav>
 </header>
 <main id="main" class="wrap${active === 'home' ? ' home' : ''}">
 ${body}
@@ -265,7 +266,7 @@ ${body}
 <footer class="site-foot">
   <div class="wrap">
     <a class="foot-logo" href="/"><img src="/assets/logo-light.png" alt="${esc(cfg.name)}"></a>
-    <p class="foot-tag">सरकारी नौकरी, सब एक जगह</p>
+    <p class="foot-tag">नौकरी से परीक्षा तक, हर कदम पर RojgarPitara!</p>
     <div class="foot-cols">
       <div><h3>Categories</h3><ul>${NAV.map(([, dir, name]) => `<li><a href="/${dir}/">${esc(name)}</a></li>`).join('')}</ul></div>
       <div><h3>Quick Links</h3><ul><li><a href="/about/">About Us</a></li><li><a href="/contact/">Contact Us</a></li><li><a href="/privacy-policy/">Privacy Policy</a></li><li><a href="/disclaimer/">Disclaimer</a></li><li><a href="/terms/">Terms &amp; Conditions</a></li></ul></div>
@@ -296,6 +297,8 @@ const PATHS = {
   percent: 'M19 5L5 19M7 9a2 2 0 100-4 2 2 0 000 4zM17 19a2 2 0 100-4 2 2 0 000 4z',
   photo: 'M4 5h16v14H4zM8 11a1.5 1.5 0 100-3 1.5 1.5 0 000 3zM4 17l5-4 4 3 3-3 4 4',
   search: 'M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4',
+  send: 'M21 3L3 10.5l7 2.5 2.500 7zM10 13l11-10',
+  chat: 'M4 20l1.500-4.500A8 8 0 1112 20a8 8 0 01-3.500-.8z',
   menu: 'M4 7h16M4 12h16M4 17h16',
   close: 'M6 6l12 12M18 6L6 18',
 };
@@ -323,8 +326,7 @@ function hero({ meta, theme, label, title, dept, dateLabel, date, status }) {
   const dt = meta.important_date || date;
   const dl = meta.date_label || dateLabel || 'महत्वपूर्ण तिथि';
   return `<div class="hero-card th-${theme}">
-<div class="hero-top"><span class="hero-cat">${CAT_ICONS[theme]} ${esc(label)}</span>${st ? `<span class="hero-status">${esc(st)}</span>` : ''}<img class="hero-logo" src="/assets/logo-light.png" alt="RojgarPitara"></div>
-<span class="hero-sticker" aria-hidden="true">${CAT_ICONS[theme]}</span>
+<div class="hero-top"><span class="hero-cat">${esc(label)}</span>${st ? `<span class="hero-status">${esc(st)}</span>` : ''}</div>
 <h1>${esc(title)}</h1>
 ${dp ? `<p class="hero-dept">${esc(dp)}</p>` : ''}${dt ? `<p class="hero-date">📅 ${esc(dl)}: <strong>${esc(dt)}</strong></p>` : ''}
 </div>`;
@@ -427,11 +429,11 @@ const paperList = { paper: papers.filter((p) => p.type === 'paper'), mock: mocks
 const paperCard = (p, type) => `<a class="card" href="${p.url}">
 <h3>${esc(p.title)}</h3>
 <p class="card-sum">${esc(p.summary)}</p>
-<div class="card-meta">${p.exam ? `<span>${esc(p.exam)}</span>` : ''}${p.year ? `<span>${esc(p.year)}</span>` : ''}${p.questions.length ? `<span>${p.questions.length} सवाल</span>` : ''}${type === 'mock' && p.duration ? `<span>${p.duration} मिनट</span>` : ''}${type === 'paper' && p.pdf ? '<span>PDF</span>' : ''}${type === 'paper' && p.questions.length ? '<span>📝 Test भी दो</span>' : ''}</div>
+<div class="card-meta">${p.exam ? `<span>${esc(p.exam)}</span>` : ''}${p.year ? `<span>${esc(p.year)}</span>` : ''}${p.questions.length ? `<span>${p.questions.length} सवाल</span>` : ''}${type === 'mock' && p.duration ? `<span>${p.duration} मिनट</span>` : ''}${type === 'paper' && p.pdf ? '<span>PDF</span>' : ''}${type === 'paper' && p.questions.length ? '<span>Test भी दें</span>' : ''}</div>
 </a>`;
 const paperBlock = (type) => {
   const s = PSEC[type], l = papers.slice(0, 4);
-  return `<section class="block"><div class="block-head"><h2>${s.icon} ${s.name}</h2><a class="more" href="/${s.dir}/">View All →</a></div>${l.length ? `<div class="cards">${l.map((p) => paperCard(p, type)).join('')}</div>` : `<div class="empty">${s.name} जल्द आ रहे हैं।</div>`}</section>`;
+  return `<section class="block"><div class="block-head"><h2>${s.name}</h2><a class="more" href="/${s.dir}/">View All →</a></div>${l.length ? `<div class="cards">${l.map((p) => paperCard(p, type)).join('')}</div>` : `<div class="empty">${s.name} जल्द आ रहे हैं।</div>`}</section>`;
 };
 
 /* ---------- admit card + purane paper (PDF) ---------- */
@@ -468,7 +470,7 @@ const extraCard = (p, kind) => `<a class="card" href="${p.url}">
 </a>`;
 const extraBlock = (kind) => {
   const x = EXTRA[kind], l = extra[kind].slice(0, 4);
-  return l.length ? `<section class="block"><div class="block-head"><h2>${x.icon} ${x.name}</h2><a class="more" href="/${x.dir}/">View All →</a></div><div class="cards">${l.map((p) => extraCard(p, kind)).join('')}</div></section>` : '';
+  return `<section class="block"><div class="block-head"><h2>${x.name}</h2><a class="more" href="/${x.dir}/">View All →</a></div>${l.length ? `<div class="cards">${l.map((p) => extraCard(p, kind)).join('')}</div>` : '<div class="empty">पुराने प्रश्न पत्र जल्द जोड़े जाएँगे। तब तक Quiz & GK से अभ्यास करें।</div>'}</section>`;
 };
 
 /* ---------- load student tools ---------- */
@@ -484,12 +486,12 @@ const tools = [];
   }
 }
 const toolCard = (t) => `<a class="card" href="${t.url}">
-<div class="card-top"><span class="chip chip-tool">${t.icon} Tool</span></div>
+<div class="card-top"><span class="chip chip-tool">${iconFor(t.url)} Tool</span></div>
 <h3>${esc(t.title)}</h3>
 <p class="card-sum">${esc(t.blurb)}</p>
 </a>`;
 const toolsBlock = () => (tools.length
-  ? `<section class="block reveal tone-e"><div class="block-head"><h2><span class="h-ico">🛠️</span>Student Tools (Free)</h2><a class="more" href="/tools/">View All →</a></div><div class="cards">${tools.map(toolCard).join('')}</div></section>`
+  ? `<section class="block reveal tone-e"><div class="block-head"><h2>Student Tools (Free)</h2><a class="more" href="/tools/">View All →</a></div><div class="cards">${tools.map(toolCard).join('')}</div></section>`
   : '');
 
 /* ---------- components ---------- */
@@ -533,8 +535,8 @@ const tgButton = () =>
 // WhatsApp + Telegram join buttons. Jis ka link khaali hai wo button chhup jata hai.
 const WA_NAME = /chat\.whatsapp\.com/.test(cfg.whatsappUrl || '') ? 'WhatsApp Group' : 'WhatsApp Channel';
 const joinRow = (cls) => {
-  const wa = cfg.whatsappUrl ? `<a class="join-btn wa" href="${esc(cfg.whatsappUrl)}" target="_blank" rel="noopener">💬 ${WA_NAME} Join</a>` : '';
-  const tg = cfg.telegramUrl ? `<a class="join-btn tg" href="${esc(cfg.telegramUrl)}" target="_blank" rel="noopener">✈️ Telegram Channel Join</a>` : '';
+  const wa = cfg.whatsappUrl ? `<a class="join-btn wa" href="${esc(cfg.whatsappUrl)}" target="_blank" rel="noopener">${ic('chat')}${WA_NAME} Join</a>` : '';
+  const tg = cfg.telegramUrl ? `<a class="join-btn tg" href="${esc(cfg.telegramUrl)}" target="_blank" rel="noopener">${ic('send')}Telegram Channel Join</a>` : '';
   return wa || tg ? `<div class="join-row${cls ? ' ' + cls : ''}${wa && tg ? '' : ' one'}">${wa}${tg}</div>` : '';
 };
 
@@ -544,7 +546,7 @@ function tickerHtml(active) {
   const items = posts.slice().sort((a, b) => (b.updated || b.date).localeCompare(a.updated || a.date)).slice(0, 8);
   if (!items.length) return '';
   const one = items.map((p) => `<a href="${p.url}">${esc(p.title)}</a>`).join('<i aria-hidden="true">◆</i>');
-  return `<div class="ticker" role="region" aria-label="Flash News"><div class="wrap ticker-row"><b class="ticker-label">FLASH</b><div class="ticker-track"><div class="ticker-move">${one}<i aria-hidden="true">◆</i>${one}</div></div></div></div>`;
+  return `<div class="ticker" role="region" aria-label="Flash News"><div class="wrap ticker-row"><b class="ticker-label">FLASH</b><div class="ticker-track"><div class="ticker-move">${one}<i aria-hidden="true">◆</i><span aria-hidden="true">${one.replace(/<a /g, '<a tabindex="-1" ')}</span></div></div></div></div>`;
 }
 const MON = ['जन', 'फ़र', 'मार्च', 'अप्र', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'];
 function row(p) {
@@ -555,14 +557,7 @@ function row(p) {
 }
 function ptable(list, title, more) {
   if (!list.length) return '';
-  const body = list.map((p) => {
-    const s = SEC[p.section];
-    const ds = fmtDate(p.updated || p.date).split(' ');
-    const yr = ds.pop();
-    const meta = [p.org, p.vacancies ? p.vacancies + ' पद' : ''].filter(Boolean).map(esc).join(' · ');
-    return `<tr class="${isExpired(p) ? 'is-expired' : ''}"><td class="pt-date"><b>${esc(ds.join(' '))}</b>${esc(yr)}</td><td class="pt-title"><a href="${p.url}">${esc(p.title)}</a><small>${meta}</small>${lastBadge(p)}</td><td class="pt-link"><a class="pt-view" href="${p.url}">View</a></td></tr>`;
-  }).join('');
-  return `<section class="ptable"><div class="pt-head"><h2>${title}</h2>${more ? `<a href="${more}">View All →</a>` : ''}</div><div class="table-wrap"><table><thead><tr><th>Date</th><th>Post Name</th><th>Link</th></tr></thead><tbody>${body}</tbody></table></div></section>`;
+  return `<section class="block ptable"><div class="pt-head"><h2>${title}</h2>${more ? `<a href="${more}">View All →</a>` : ''}</div><div class="nlist">${list.map(row).join('')}</div></section>`;
 }
 const rows = (list) => (list.length ? `<div class="nlist">${list.map(row).join('')}</div>` : '');
 
@@ -592,19 +587,25 @@ function buildHome() {
   const qHtml = `<nav class="qgrid" aria-label="Quick links">${qs.map(([u, i, n]) => `<a href="${u}"><span class="qi">${iconFor(u)}</span><span class="qn">${esc(n)}</span></a>`).join('')}</nav>`;
   const soon = live.filter((p) => p.lastdate && dayDiff(TODAY, p.lastdate) <= 10).sort((a, b) => dayDiff(TODAY, a.lastdate) - dayDiff(TODAY, b.lastdate)).slice(0, 8);
   const soonHtml = soon.length
-    ? `<section class="block"><div class="block-head"><h2>⏰ जल्दी करो: Last Date पास है</h2></div><div class="hscroll">${soon.map((p) => {
+    ? `<section class="block"><div class="block-head"><h2>Last Date पास है</h2></div><div class="hscroll">${soon.map((p) => {
         const left = dayDiff(TODAY, p.lastdate);
         return `<a class="urgent" href="${p.url}"><span class="urgent-days">${left === 0 ? 'आज' : left + ' दिन'}</span><strong>${esc(p.title)}</strong><small>${esc(p.org || '')}</small></a>`;
       }).join('')}</div></section>`
     : '';
-  const tgBlock = (cfg.telegramUrl || cfg.whatsappUrl) ? `<section class="cta"><h2>📢 हमारे Channel से जुड़ें</h2><p>हर नई भर्ती, प्रश्न पत्र और टेस्ट का छोटा अपडेट और लिंक सबसे पहले पाएँ।</p>${joinRow()}</section>` : '';
+  const tgBlock = (cfg.telegramUrl || cfg.whatsappUrl) ? `<section class="cta"><h2>हमारे Channel से जुड़ें</h2><p>हर नई भर्ती, प्रश्न पत्र और टेस्ट का छोटा अपडेट और लिंक सबसे पहले पाएँ।</p>${joinRow()}</section>` : '';
+  const fresh = sorted.filter((p) => !isExpired(p)).slice(0, 3);
+  const panel = fresh.length ? `<aside class="hero-panel" aria-label="ताज़ा भर्ती"><h2>ताज़ा भर्ती</h2>${fresh.map((p) => `<a href="${p.url}">${esc(p.title)}<small>${p.lastdate ? 'अंतिम तिथि: ' + esc(fmtDate(p.lastdate)) : esc(p.org || '')}</small></a>`).join('')}</aside>` : '';
   const body = `
 <section class="banner">
-  <div class="banner-in">
-    <span class="eyebrow">छत्तीसगढ़ और पूरे भारत की भर्ती</span>
-    <h1>सरकारी नौकरी की तैयारी, <em>सब एक जगह</em></h1>
-    <p>भर्ती, Admit Card, Quiz & GK और पुराने प्रश्न पत्र, आधिकारिक लिंक के साथ</p>
-    <form class="hero-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search: पटवारी, रेलवे, व्यापम" aria-label="Search"><button type="submit">Search</button></form>
+  <div class="banner-in${panel ? '' : ' solo'}">
+    <div>
+      <span class="eyebrow">नौकरी से परीक्षा तक, हर कदम पर RojgarPitara!</span>
+      <h1>सरकारी भर्ती और परीक्षा की तैयारी, <em>एक ही जगह</em></h1>
+      <p>छत्तीसगढ़ और पूरे भारत की सरकारी भर्ती, Admit Card, Quiz & GK और पुराने प्रश्न पत्र, सरल हिंदी में।</p>
+      <form class="hero-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="पटवारी, रेलवे, व्यापम" aria-label="Search"><button type="submit">Search</button></form>
+      <div class="hero-cta"><a href="/jobs/">ताज़ा भर्ती देखें</a><a href="/question-papers/">Mock Test दें</a></div>
+    </div>
+    ${panel}
   </div>
 </section>
 ${tickerHtml('home')}
@@ -668,11 +669,12 @@ function buildPost(p) {
       status: isExpired(p) ? 'Closed' : dayDiff(p.date, TODAY) <= 7 ? 'New' : p.lastdate ? 'Active' : '',
     })}
     <p class="post-by">📅 Published: ${esc(fmtDate(p.date))}${p.updated !== p.date ? ' · Updated: ' + esc(fmtDate(p.updated)) : ''} · ${esc(cfg.name)} Team</p>
-    ${(cfg.telegramUrl || cfg.whatsappUrl) ? `<div class="follow-strip"><span>📢 नई भर्ती की सूचना सबसे पहले पाएँ</span>${joinRow('join-sm')}</div>` : ''}
+    ${(cfg.telegramUrl || cfg.whatsappUrl) ? `<div class="follow-strip"><span>नई भर्ती की सूचना सबसे पहले पाएँ</span>${joinRow('join-sm')}</div>` : ''}
     <p class="post-sum">${esc(p.summary)}</p>
   </header>
   ${bannerImg(p.banner, p.title)}
   ${quickHtml}
+  ${official ? `<p><a class="btn" href="${esc(p.source)}" target="_blank" rel="noopener nofollow">आधिकारिक वेबसाइट खोलें ↗</a></p>` : ''}
   ${adSlot('top')}
   ${tocHtml}
   <div class="content">
@@ -736,7 +738,7 @@ function buildTools() {
 <nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <span>Student Tools</span></nav>
 <header class="page-head"><h1>Student Tools: फ़ॉर्म भरने के फ़्री टूल</h1><p>फ़ोटो-सिग्नेचर का साइज़ बदलना, फ़ोटो से PDF बनाना, उम्र और प्रतिशत निकालना जैसे काम यहाँ मिनटों में होते हैं। सब कुछ आपके फ़ोन या कंप्यूटर के ब्राउज़र में चलता है, आपकी फ़ाइल कहीं अपलोड नहीं होती।</p></header>
 ${adSlot('top')}
-<div class="tool-hub">${tools.map((t) => `<a href="${t.url}"><i>${t.icon}</i><strong>${esc(t.short)}</strong><small>${esc(t.blurb)}</small><em>खोलें →</em></a>`).join('')}</div>
+<div class="tool-hub">${tools.map((t) => `<a href="${t.url}"><i>${iconFor(t.url)}</i><strong>${esc(t.short)}</strong><small>${esc(t.blurb)}</small><em>खोलें →</em></a>`).join('')}</div>
 ${adSlot('bottom')}`;
   writeOut('tools/index.html', layout({
     title: 'Student Tools', desc: 'फ़ोटो-सिग्नेचर रीसाइज़र, फ़ोटो से PDF, आयु कैलकुलेटर और प्रतिशत कैलकुलेटर: भर्ती फ़ॉर्म भरने के फ़्री टूल।',
@@ -752,12 +754,12 @@ ${adSlot('bottom')}`;
     const intro = appPart.slice(0, boxAt);
     const box = appPart.slice(boxAt);
     const folds = helpPart.split(/(?=<h2>)/).filter((x) => x.trim()).map((x) => x.replace(/^<h2>([\s\S]*?)<\/h2>([\s\S]*)$/, '<details class="fold"><summary>$1</summary><div>$2</div></details>')).join('');
-    const switcher = `<nav class="tool-switch" aria-label="Student Tools">${tools.map((x) => `<a href="${x.url}"${x.slug === t.slug ? ' class="on" aria-current="page"' : ''}><i>${x.icon}</i>${esc(x.short)}</a>`).join('')}</nav>`;
+    const switcher = `<nav class="tool-switch" aria-label="Student Tools">${tools.map((x) => `<a href="${x.url}"${x.slug === t.slug ? ' class="on" aria-current="page"' : ''}><i>${iconFor(x.url)}</i>${esc(x.short)}</a>`).join('')}</nav>`;
     const body = `
 <nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <a href="/tools/">Student Tools</a> › <span>${esc(t.title)}</span></nav>
 ${switcher}
 <div class="tool-app">
-  <header class="tool-hero"><span class="tool-ico">${t.icon}</span><div><h1>${esc(t.title)}</h1><p>${esc(t.blurb)}</p></div></header>
+  <header class="tool-hero"><span class="tool-ico">${iconFor(t.url)}</span><div><h1>${esc(t.title)}</h1><p>${esc(t.blurb)}</p></div></header>
   <p class="tool-safe">🔒 फ़्री • बिना लॉगिन • आपकी फ़ाइल कहीं अपलोड नहीं होती</p>
 ${box}
   ${adSlot('top')}

@@ -128,3 +128,8 @@ Naya tool jodna ho to `content/tools/` me nayi `.html` file banao (upar ke 4 jai
 - [ ] GitHub repo me kabhi Supabase `service_role` key, Telegram bot token ya GitHub write token commit mat karo.
 - [ ] `GITHUB_REPO` secret naye RojgarPitara repo par point karna chahiye.
 - [ ] Sample posts (`draft: true`) hata do ya draft hi rehne do, aur sirf asli, verify ki hui posts daalo jinme official source link ho.
+
+
+## Deployment note (GitHub Pages)
+The configured public URL is `https://rojgarpitara.in` (GitHub Pages root site).
+Do not add a `static/CNAME` file or configure a custom domain unless the domain is purchased and its DNS is configured. If you later use `rojgarpitara.in`, update `site.config.json`, add the correct CNAME, and configure GitHub Pages custom domain together.
