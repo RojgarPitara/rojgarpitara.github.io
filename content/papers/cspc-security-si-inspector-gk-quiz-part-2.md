@@ -10,7 +10,7 @@ pdf:
 source:
 duration: 0
 negative: 0
-banner: /banners/cspc-security-si-inspector-gk-quiz-part-2-1798382050079.jpg
+banner: /banners/cspc-security-si-inspector-gk-quiz-part-2-1798491473587.jpg
 ---
 
 यह RojgarPitara का अभ्यास क्विज़ है, जो सांकेतिक सिलेबस पर बनाया गया है। यह आधिकारिक प्रश्न पत्र नहीं है।
