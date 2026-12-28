@@ -10,7 +10,7 @@ pdf:
 source:
 duration: 0
 negative: 0
-banner: /banners/cspgcl-security-si-inspector-mock-test-2026-100-1798357983502.jpg
+banner: /banners/cspgcl-security-si-inspector-mock-test-2026-100-1798491486531.jpg
 ---
 
 यह RojgarPitara का अभ्यास क्विज़ है, जो सांकेतिक सिलेबस पर बनाया गया है। यह आधिकारिक प्रश्न पत्र नहीं है।
