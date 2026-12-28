@@ -49,6 +49,7 @@
         <button type="button" data-k="admit"><i>🎫</i><b>Admit Card</b><small>.md फ़ाइल या paste</small></button>
         <button type="button" data-k="paper"><i>🧠</i><b>Quiz / Mock Test</b><small>सवाल वाली .md</small></button>
         <button type="button" data-k="oldpaper"><i>📚</i><b>पुराना पेपर</b><small>PDF + .md</small></button>
+        <button type="button" data-k="update"><i>📰</i><b>Updates / Notes</b><small>Result, notes, कुछ भी</small></button>
       </div>
 
       <div id="panel-new" hidden>
@@ -104,7 +105,7 @@
             <input id="f-slug" type="text" placeholder="जैसे cg-vyapam-patwari-2026" autocapitalize="none" spellcheck="false">
             <p id="slug-hint" class="muted hint"></p>
             <label for="f-bn">Banner</label>
-            <select id="f-bn"><option value="auto">अपने-आप बनाओ</option><option value="file">अपनी फ़ोटो लगाओ</option><option value="none">बिना banner</option></select>
+            <select id="f-bn"><option value="auto">✨ Banner अपने-आप बनाएँ (HTML + Telegram/WhatsApp)</option><option value="file">🖼 Banner खुद से पोस्ट करें (अपनी फ़ोटो)</option><option value="none">🚫 बिना Banner</option><option value="keep" hidden disabled>📌 पुराना Banner ही रहने दो</option></select>
             <input id="f-bn-file" type="file" accept="image/*">
             <label class="chk-l"><input id="f-imp" type="checkbox"> "Important" badge लगाओ</label>
             <label class="chk-l"><input id="f-draft" type="checkbox"> ड्राफ़्ट रखो (साइट पर नहीं दिखेगी)</label>
@@ -130,14 +131,15 @@
         <form id="qpform" class="afrm" autocomplete="off">
           <div id="qp-edit" class="msg info" hidden></div>
           <section id="qp-first" class="tool-box fs" hidden>
-            <h2>📎 पेपर की PDF</h2>
+            <h2>📎 PDF फ़ाइल <small class="muted">(Updates में ज़रूरी नहीं)</small></h2>
             <select id="qp-type" hidden>
               <option value="paper">🧠 Quiz &amp; GK (option वाले सवाल)</option>
               <option value="admit">🎫 Admit Card</option>
               <option value="oldpaper">📚 पुराना प्रश्न पत्र (PDF)</option>
+              <option value="update">📰 Updates / Notes</option>
             </select>
             <div id="qp-pdf-row" hidden>
-              <label for="qp-pdf">असली पेपर की PDF <small class="muted">(8 MB तक)</small></label>
+              <label for="qp-pdf">PDF चुनो <small class="muted">(8 MB तक)</small></label>
               <input id="qp-pdf" type="file" accept="application/pdf,.pdf">
               <p class="muted hint">इससे बड़ी हो तो Google Drive का "Anyone with link" वाला लिंक नीचे <b>pdf:</b> में लिखो।</p>
             </div>
@@ -155,7 +157,7 @@
             <label for="qp-slug">फ़ाइल का नाम <small class="muted">(अंग्रेज़ी)</small></label>
             <input id="qp-slug" type="text" placeholder="जैसे cg-patwari-2024" autocapitalize="none" spellcheck="false">
             <label for="qp-bn">Banner</label>
-            <select id="qp-bn"><option value="auto">अपने-आप बनाओ</option><option value="file">अपनी फ़ोटो लगाओ</option><option value="none">बिना banner</option></select>
+            <select id="qp-bn"><option value="auto">✨ Banner अपने-आप बनाएँ (HTML + Telegram/WhatsApp)</option><option value="file">🖼 Banner खुद से पोस्ट करें (अपनी फ़ोटो)</option><option value="none">🚫 बिना Banner</option><option value="keep" hidden disabled>📌 पुराना Banner ही रहने दो</option></select>
             <input id="qp-bn-file" type="file" accept="image/*">
             <label class="chk-l"><input id="qp-over" type="checkbox"> पुरानी फ़ाइल बदलनी है (इसी नाम की)</label>
             <p class="muted hint">फ़ाइल सेव होने के बाद "सभी पोस्ट" टैब में जाकर अलग से Manual Publish करें।</p>
@@ -206,7 +208,7 @@
       <div id="panel-mg" hidden>
         <input id="mg-q" type="search" class="srch" placeholder="🔍 पोस्ट खोजो…" aria-label="पोस्ट खोजो">
         <div class="toolbar">
-          <select id="mg-type" aria-label="किस तरह की पोस्ट"><option value="">सभी तरह की</option><option value="post">Recruitment</option><option value="paper">Quiz &amp; GK</option><option value="admit">Admit Card</option><option value="oldpaper">Old Papers</option></select>
+          <select id="mg-type" aria-label="किस तरह की पोस्ट"><option value="">सभी तरह की</option><option value="post">Recruitment</option><option value="paper">Quiz &amp; GK</option><option value="admit">Admit Card</option><option value="oldpaper">Old Papers</option><option value="update">Updates</option></select>
           <button id="mg-refresh" class="btn btn-sm btn-ghost" type="button" aria-label="Refresh">🔄</button>
         </div>
         <div class="chips" id="mg-filter" role="group" aria-label="फ़िल्टर">
@@ -215,6 +217,7 @@
           <button type="button" class="chip-b" data-f="done">भेजी गई</button>
           <button type="button" class="chip-b" data-f="hidden">छुपी</button>
         </div>
+        <button id="bn-all" class="btn btn-sm btn-ghost" type="button">🎨 सारे पुराने Banner नए बनाओ</button>
         <div id="mglist"></div>
       </div>
     </section>

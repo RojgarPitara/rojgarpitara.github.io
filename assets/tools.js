@@ -272,10 +272,14 @@
     return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
   }
   function ymd(from, to) {
-    var y = to.getFullYear() - from.getFullYear(), m = to.getMonth() - from.getMonth(), d = to.getDate() - from.getDate();
-    if (d < 0) { m--; d += new Date(to.getFullYear(), to.getMonth(), 0).getDate(); }
-    if (m < 0) { y--; m += 12; }
-    return { y: y, m: m, d: d };
+    // n mahine baad wali tareekh; us mahine me wo din na ho (31 ya 29 Feb) to agle mahine ki 1
+    function after(n) {
+      var x = new Date(from.getFullYear(), from.getMonth() + n, from.getDate());
+      return x.getDate() === from.getDate() ? x : new Date(x.getFullYear(), x.getMonth(), 1);
+    }
+    var n = (to.getFullYear() - from.getFullYear()) * 12 + to.getMonth() - from.getMonth();
+    if (after(n) > to) n--;
+    return { y: Math.floor(n / 12), m: n % 12, d: Math.round((to - after(n)) / 86400000) };
   }
   function iso(d) {
     var p = function (n) { return (n < 10 ? '0' : '') + n; };

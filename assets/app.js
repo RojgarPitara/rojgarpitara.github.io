@@ -83,6 +83,20 @@
   });
 })();
 
+/* Updates page: category ke button */
+(function () {
+  var bar = document.getElementById('cat-chips');
+  if (!bar) return;
+  bar.hidden = false;
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var c = b.getAttribute('data-c');
+    Array.prototype.forEach.call(bar.children, function (x) { x.classList.toggle('on', x === b); });
+    Array.prototype.forEach.call(document.querySelectorAll('.card[data-cat]'), function (a) { a.style.display = !c || a.getAttribute('data-cat') === c ? '' : 'none'; });
+  });
+})();
+
 /* Question paper: sabhi uttar ek saath */
 (function () {
   var btn = document.getElementById('show-all');

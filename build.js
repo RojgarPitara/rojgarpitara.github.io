@@ -202,8 +202,9 @@ const PSEC = {
 const EXTRA = {
   admit: { dir: 'admit-card', content: 'admit', name: 'Admit Card', icon: '🎫', h1: 'Admit Card', intro: 'भर्ती और प्रवेश परीक्षाओं के Admit Card की जानकारी और आधिकारिक डाउनलोड लिंक।' },
   old: { dir: 'old-papers', content: 'oldpapers', name: 'Old Papers', icon: '📚', h1: 'Old Question Papers PDF', intro: 'पिछली परीक्षाओं के असली प्रश्न पत्र: साइट पर ही पढ़ो या PDF डाउनलोड करो।' },
+  update: { dir: 'updates', content: 'updates', name: 'Updates', icon: '📰', h1: 'Updates: Result, Notes और जानकारी', intro: 'Result, Notes, योजना और दूसरी काम की जानकारी एक जगह।' },
 };
-const NAV = [['jobs', 'jobs', 'Recruitment'], ['admit-card', 'admit-card', 'Admit Card'], ['question-papers', 'question-papers', 'Quiz & GK'], ['old-papers', 'old-papers', 'Old Papers'], ['tools', 'tools', 'Student Tools']];
+const NAV = [['jobs', 'jobs', 'Recruitment'], ['updates', 'updates', 'Updates'], ['admit-card', 'admit-card', 'Admit Card'], ['question-papers', 'question-papers', 'Quiz & GK'], ['old-papers', 'old-papers', 'Old Papers'], ['tools', 'tools', 'Student Tools']];
 
 /* ---------- ads / analytics ---------- */
 const ADS = cfg.adsense && cfg.adsense.client;
@@ -276,7 +277,7 @@ ${body}
     <p class="foot-copy">© ${new Date().getFullYear()} ${esc(cfg.name)} · ${esc(cfg.domain)}</p>
   </div>
 </footer>
-<nav class="bottom-nav" aria-label="Quick menu">${[['home', '', ic('home'), 'Home'], ['jobs', 'jobs/', ic('jobs'), 'Jobs'], ['admit-card', 'admit-card/', ic('admit'), 'Admit'], ['question-papers', 'question-papers/', ic('quiz'), 'Quiz'], ['old-papers', 'old-papers/', ic('papers'), 'Papers'], ['tools', 'tools/', ic('tools'), 'Tools']].map(([id, u, i, n]) => `<a href="/${u}"${on(id)}><i>${i}</i>${n}</a>`).join('')}</nav>
+<nav class="bottom-nav" aria-label="Quick menu">${[['home', '', ic('home'), 'Home'], ['jobs', 'jobs/', ic('jobs'), 'Jobs'], ['updates', 'updates/', ic('updates'), 'Updates'], ['admit-card', 'admit-card/', ic('admit'), 'Admit'], ['question-papers', 'question-papers/', ic('quiz'), 'Quiz'], ['old-papers', 'old-papers/', ic('papers'), 'Papers'], ['tools', 'tools/', ic('tools'), 'Tools']].map(([id, u, i, n]) => `<a href="/${u}"${on(id)}><i>${i}</i>${n}</a>`).join('')}</nav>
 ${cfg.supabase && cfg.supabase.url && cfg.supabase.anonKey ? `<script>window.RP_PUB=${JSON.stringify({ u: cfg.supabase.url, k: cfg.supabase.anonKey })};</script>` : ''}
 <script src="/assets/app.js?v=${JS_V}" defer></script>
 ${extraJs}
@@ -289,6 +290,7 @@ const PATHS = {
   home: 'M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10',
   jobs: 'M4 8h16v12H4zM9 8V5h6v3M4 13h16',
   admit: 'M3 7h18v4a2 2 0 000 4v3H3v-3a2 2 0 000-4zM14 7v11',
+  updates: 'M5 4h14v16H5zM8 8h8M8 12h8M8 16h5',
   quiz: 'M9 9a3 3 0 115 2c-1 1-2 1.5-2 3M12 18h.01M12 2a10 10 0 100 20 10 10 0 000-20z',
   papers: 'M5 4h5a2 2 0 012 2v14a2 2 0 00-2-2H5zM19 4h-5a2 2 0 00-2 2v14a2 2 0 012-2h5z',
   tools: 'M14 7a4 4 0 005 5l-8 8a2.8 2.8 0 01-4-4zM14 7a4 4 0 015-4l-2 3 2 2 3-2a4 4 0 01-3 4',
@@ -303,7 +305,7 @@ const PATHS = {
   close: 'M6 6l12 12M18 6L6 18',
 };
 const ic = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[n] || PATHS.tools}"/></svg>`;
-const DIR_ICON = { 'jobs': 'jobs', 'admit-card': 'admit', 'question-papers': 'quiz', 'old-papers': 'papers', 'age-calculator': 'age', 'image-to-pdf': 'pdf', 'percentage-calculator': 'percent', 'photo-resize': 'photo' };
+const DIR_ICON = { 'updates': 'updates', 'jobs': 'jobs', 'admit-card': 'admit', 'question-papers': 'quiz', 'old-papers': 'papers', 'age-calculator': 'age', 'image-to-pdf': 'pdf', 'percentage-calculator': 'percent', 'photo-resize': 'photo' };
 const iconFor = (url) => ic(DIR_ICON[url.split('/').filter(Boolean).pop()]);
 
 /* ---------- banner: static/banners/ me rakhi tasveer ---------- */
@@ -437,7 +439,7 @@ const paperBlock = (type) => {
 };
 
 /* ---------- admit card + purane paper (PDF) ---------- */
-const extra = { admit: [], old: [] };
+const extra = { admit: [], old: [], update: [] };
 const pdfOf = (v) => (/^\/pdfs\/[a-z0-9-]+\.pdf$/.test(v || '') || /^https:\/\/[^\s"<>]+$/.test(v || '') ? v : '');
 for (const [kind, x] of Object.entries(EXTRA)) {
   const dir = path.join(ROOT, 'content', x.content);
@@ -447,6 +449,8 @@ for (const [kind, x] of Object.entries(EXTRA)) {
     const { meta, body } = parseFM(fs.readFileSync(path.join(dir, file), 'utf8'));
     const draft = /^(true|yes|1)$/i.test(meta.draft || '');
     if (draft && !DRAFTS) continue;
+    // AI kabhi dusre naam likh deta hai, unhe bhi maan lo
+    for (const [alt, key] of [['apply_link', 'link'], ['official_website', 'source'], ['organization', 'org'], ['exam_date', 'examdate']]) if (!meta[key] && meta[alt]) meta[key] = meta[alt];
     const bad = [];
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) bad.push('फ़ाइल का नाम गलत है');
     if (!meta.title) bad.push('title नहीं है');
@@ -455,21 +459,24 @@ for (const [kind, x] of Object.entries(EXTRA)) {
     for (const k of ['link', 'source']) if (meta[k] && !/^https:\/\/\S+$/.test(meta[k])) bad.push(`${k} का लिंक https:// से शुरू हो`);
     if (kind === 'old' && !pdfOf(meta.pdf)) bad.push('pdf नहीं है');
     if (kind === 'old' && /^\/pdfs\//.test(meta.pdf || '') && !fs.existsSync(path.join(ROOT, 'static', meta.pdf))) bad.push(`PDF फ़ाइल static${meta.pdf} नहीं मिली`);
+    if (kind === 'update' && meta.pdf && !pdfOf(meta.pdf)) bad.push('pdf का लिंक गलत है');
+    if (kind === 'update' && /^\/pdfs\//.test(meta.pdf || '') && !fs.existsSync(path.join(ROOT, 'static', meta.pdf))) bad.push(`PDF फ़ाइल static${meta.pdf} नहीं मिली`);
     if (bad.length) { warnings.push(`[${x.content}/${file}] साइट पर नहीं जोड़ा: ${bad.join('; ')}`); continue; }
     extra[kind].push({ slug, draft, meta, title: meta.title, org: meta.org || '', exam: meta.exam || '', year: meta.year || '', date: meta.date, updated: isDate(meta.updated) ? meta.updated : meta.date,
-      examdate: meta.examdate || '', link: meta.link || '', source: meta.source || '', summary: meta.summary, pdf: pdfOf(meta.pdf), body, banner: bannerOf(meta.banner), url: `/${x.dir}/${slug}/` });
+      category: String(meta.category || '').trim(), examdate: meta.examdate || '', link: meta.link || '', source: meta.source || '', summary: meta.summary, pdf: pdfOf(meta.pdf), body, banner: bannerOf(meta.banner), url: `/${x.dir}/${slug}/` });
   }
   extra[kind].sort((a, b) => (b.year + b.date).localeCompare(a.year + a.date));
-  if (kind === 'admit') extra[kind].sort((a, b) => b.updated.localeCompare(a.updated));
+  if (kind !== 'old') extra[kind].sort((a, b) => b.updated.localeCompare(a.updated));
 }
 const examDay = (v) => (isDate(v) ? fmtDate(v) : v);
-const extraCard = (p, kind) => `<a class="card" href="${p.url}">
+const extraCard = (p, kind) => `<a class="card" data-cat="${esc(p.category)}" href="${p.url}">
 <h3>${esc(p.title)}</h3>
 <p class="card-sum">${esc(p.summary)}</p>
-<div class="card-meta">${[p.org, p.exam, p.year, kind === 'old' ? 'PDF' : p.examdate ? 'परीक्षा: ' + examDay(p.examdate) : ''].filter(Boolean).map((v) => `<span>${esc(v)}</span>`).join('')}<time datetime="${p.updated}">${esc(fmtDate(p.updated))}</time></div>
+<div class="card-meta">${[kind === 'update' ? p.category : '', p.org, p.exam, p.year, kind === 'old' ? 'PDF' : p.examdate ? 'परीक्षा: ' + examDay(p.examdate) : ''].filter(Boolean).map((v) => `<span>${esc(v)}</span>`).join('')}<time datetime="${p.updated}">${esc(fmtDate(p.updated))}</time></div>
 </a>`;
 const extraBlock = (kind) => {
   const x = EXTRA[kind], l = extra[kind].slice(0, 4);
+  if (kind === 'update' && !l.length) return '';
   return `<section class="block"><div class="block-head"><h2>${x.name}</h2><a class="more" href="/${x.dir}/">View All →</a></div>${l.length ? `<div class="cards">${l.map((p) => extraCard(p, kind)).join('')}</div>` : '<div class="empty">पुराने प्रश्न पत्र जल्द जोड़े जाएँगे। तब तक Quiz & GK से अभ्यास करें।</div>'}</section>`;
 };
 
@@ -583,7 +590,7 @@ ${adSlot('top')}${jobsBlock(0)}${adSlot('bottom')}`,
 function buildHome() {
   const live = posts.filter((p) => !isExpired(p));
   const sorted = posts.slice().sort((a, b) => (b.updated || b.date).localeCompare(a.updated || a.date));
-  const qs = [['/jobs/', '💼', 'Recruitment'], ['/admit-card/', '🎫', 'Admit Card'], ['/question-papers/', '🧠', 'Quiz & GK'], ['/old-papers/', '📚', 'Old Papers']].concat(tools.map((t) => [`/tools/${t.slug}/`, t.icon || '🛠️', (t.title || t.h1).replace(/\s*\(.*?\)/g, '')]));
+  const qs = [['/jobs/', '💼', 'Recruitment'], ['/updates/', '📰', 'Updates'], ['/admit-card/', '🎫', 'Admit Card'], ['/question-papers/', '🧠', 'Quiz & GK'], ['/old-papers/', '📚', 'Old Papers']].concat(tools.map((t) => [`/tools/${t.slug}/`, t.icon || '🛠️', (t.title || t.h1).replace(/\s*\(.*?\)/g, '')]));
   const qHtml = `<nav class="qgrid" aria-label="Quick links">${qs.map(([u, i, n]) => `<a href="${u}"><span class="qi">${iconFor(u)}</span><span class="qn">${esc(n)}</span></a>`).join('')}</nav>`;
   const soon = live.filter((p) => p.lastdate && dayDiff(TODAY, p.lastdate) <= 10).sort((a, b) => dayDiff(TODAY, a.lastdate) - dayDiff(TODAY, b.lastdate)).slice(0, 8);
   const soonHtml = soon.length
@@ -615,6 +622,7 @@ ${qHtml}
 ${adSlot('top')}
 ${soonHtml}
 ${jobsBlock(10)}
+${extraBlock('update')}
 ${tgBlock}
 ${extraBlock('admit')}
 ${paperBlock('paper')}
@@ -851,11 +859,13 @@ function buildExtra() {
   for (const [kind, x] of Object.entries(EXTRA)) {
     const l = extra[kind];
     const groups = `<section class="block">${l.length ? `<div class="cards">${l.map((p) => extraCard(p, kind)).join('')}</div>` : '<div class="empty">जल्द आ रहे हैं।</div>'}</section>`;
+    const cats = kind === 'update' ? [...new Set(l.map((p) => p.category).filter(Boolean))] : [];
+    const chips = cats.length > 1 ? `<div class="cat-chips" id="cat-chips" hidden><button type="button" class="on" data-c="">सभी</button>${cats.map((c) => `<button type="button" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>` : '';
     writeOut(`${x.dir}/index.html`, layout({
       title: x.h1, desc: x.intro, p: `/${x.dir}/`, active: x.dir,
       body: `<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <span>${x.name}</span></nav>
 <header class="page-head"><h1>${x.h1}</h1><p>${x.intro}</p></header>
-${adSlot('top')}${groups}${adSlot('bottom')}`,
+${adSlot('top')}${chips}${groups}${adSlot('bottom')}`,
     }));
     for (const p of extra[kind]) {
       const url = SITE + p.url;
@@ -863,14 +873,15 @@ ${adSlot('top')}${groups}${adSlot('bottom')}`,
       const facts = [['विभाग', p.org], ['परीक्षा', p.exam], ['साल', p.year], ['परीक्षा तिथि', examDay(p.examdate)]].filter((f) => f[1]);
       const dl = facts.length ? `<dl class="quick">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : '';
       const theme = themeOf(p.meta.category, kind === 'admit' ? 'admit-card' : 'default');
+      const upd = kind === 'update';
       const head = hero({
-        meta: p.meta, theme, label: CATS[theme] || 'Old Paper', title: p.title, dept: p.org || p.exam,
+        meta: p.meta, theme, label: upd ? p.category || 'Update' : CATS[theme] || 'Old Paper', title: p.title, dept: p.org || p.exam,
         dateLabel: 'परीक्षा तिथि', date: kind === 'admit' ? examDay(p.examdate) : '', status: kind === 'admit' && p.link ? 'Out Now' : '',
       });
-      const action = kind === 'old' ? pdfBox(p.pdf) : p.link ? `<p><a class="btn btn-official" href="${esc(p.link)}" target="_blank" rel="noopener nofollow">🎫 Admit Card Download करें ↗</a></p>` : '';
+      const action = upd ? `${p.link ? `<p><a class="btn btn-official" href="${esc(p.link)}" target="_blank" rel="noopener nofollow">${theme === 'result' ? '🏆 Result देखें' : '🔗 लिंक खोलें'} ↗</a></p>` : ''}${p.pdf ? pdfBox(p.pdf) : ''}` : kind === 'old' ? pdfBox(p.pdf) : p.link ? `<p><a class="btn btn-official" href="${esc(p.link)}" target="_blank" rel="noopener nofollow">🎫 Admit Card Download करें ↗</a></p>` : '';
       writeOut(`${x.dir}/${p.slug}/index.html`, layout({
         title: p.title, desc: p.summary, p: p.url, active: x.dir, type: 'article', image: p.banner, noindex: p.draft,
-        extraJs: kind === 'old' && p.pdf.startsWith('/pdfs/') ? `<script src="/assets/pdfview.js?v=${PDFV}" type="module"></script>` : '',
+        extraJs: kind !== 'admit' && p.pdf.startsWith('/pdfs/') ? `<script src="/assets/pdfview.js?v=${PDFV}" type="module"></script>` : '',
         body: `<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <a href="/${x.dir}/">${x.name}</a> › <span>${esc(p.title)}</span></nav>
 <article class="post">
 <header>${head}<p class="post-sum">${esc(p.summary)}</p></header>
@@ -970,12 +981,12 @@ function buildFeeds() {
     summary: p.summary || '',
     theme: p.theme,
     banner: p.banner
-  })).concat(paperFeed, Object.entries(EXTRA).flatMap(([kind, x]) => extra[kind].filter((p) => !p.draft).map((p) => ({ banner: p.banner, theme: themeOf(p.meta.category, kind === 'admit' ? 'admit-card' : 'default'), key: `${kind}:${p.slug}`, slug: p.slug, kind, title: p.title, sectionName: x.name, url: p.url, date: p.date, org: p.org, exam: p.exam, year: p.year, examdate: p.examdate }))))));
+  })).concat(paperFeed, Object.entries(EXTRA).flatMap(([kind, x]) => extra[kind].filter((p) => !p.draft).map((p) => ({ banner: p.banner, theme: themeOf(p.meta.category, kind === 'admit' ? 'admit-card' : kind === 'update' ? 'update' : 'default'), category: p.category, key: `${kind}:${p.slug}`, slug: p.slug, kind, title: p.title, sectionName: x.name, url: p.url, date: p.date, org: p.org, exam: p.exam, year: p.year, examdate: p.examdate, summary: p.summary }))))));
 }
 
 function buildAdmin() {
   copyDir(path.join(ROOT, 'admin'), path.join(OUT, 'admin'));
-  for (const t of ['question-paper', 'admit-card', 'old-paper']) fs.copyFileSync(path.join(ROOT, 'content', '_templates', `${t}-template.md`), path.join(OUT, 'admin', `${t}-template.md`));
+  for (const t of ['question-paper', 'admit-card', 'old-paper', 'update']) fs.copyFileSync(path.join(ROOT, 'content', '_templates', `${t}-template.md`), path.join(OUT, 'admin', `${t}-template.md`));
   // admin.js ka version, taaki update ke baad phone purana cache na chalaye
   const av = hashFile(path.join(ROOT, 'admin', 'admin.js'));
   const ah = path.join(OUT, 'admin', 'index.html');

@@ -78,7 +78,7 @@
   function waOpened() { try { return JSON.parse(localStorage.getItem(WA_KEY)) || {}; } catch (_) { return {}; } }
   function waLink(p) {
     var day = function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(v) ? v.split('-').reverse().join('-') : v; };
-    var icon = { mock: '📝', paper: '🧠', admit: '🎫', old: '📚' }[p.kind] || '📢';
+    var icon = { mock: '📝', paper: '🧠', admit: '🎫', old: '📚', update: '📰' }[p.kind] || '📢';
     var lines = [icon + ' *' + String(p.title).replace(/\*/g, '') + '*', ''];
     if (p.org) lines.push('🏢 विभाग: ' + p.org);
     if (p.exam) lines.push('🎯 परीक्षा: ' + p.exam);
@@ -195,13 +195,15 @@
     { type: 'post', kinds: ['job'], label: 'Recruitment' },
     { type: 'paper', kinds: ['paper', 'mock'], label: 'Quiz & GK' },
     { type: 'admit', kinds: ['admit'], label: 'Admit Card' },
-    { type: 'oldpaper', kinds: ['old'], label: 'Old Papers (PDF)' }
+    { type: 'oldpaper', kinds: ['old'], label: 'Old Papers (PDF)' },
+    { type: 'update', kinds: ['update'], label: 'Updates' }
   ];
   var OLD_V = 'Supabase में publish-post function का नया code Deploy करो, तभी Edit, Admit Card और Old Papers चलेंगे।';
-  var newFnOk = false;
+  var newFnOk = false, fnV = 0;
+  var UPD_V = 'Updates section के लिए Supabase में publish-post और telegram-post का नया code Deploy करो।';
   async function hasNewFn() {
     if (DEMO || newFnOk) return true;
-    try { newFnOk = (await callPublish({ action: 'ping' })).v >= 3; } catch (_) { newFnOk = false; }
+    try { fnV = (await callPublish({ action: 'ping' })).v; newFnOk = fnV >= 3; } catch (_) { newFnOk = false; }
     return newFnOk;
   }
   var mgFilter = 'all';
@@ -231,6 +233,8 @@
       for (var i = 0; i < GROUPS.length; i++) {
         var g = GROUPS[i];
         if (!fresh && g.type !== 'post' && g.type !== 'paper') continue;
+        // purana function "update" ko post samajh leta hai
+        if (!DEMO && g.type === 'update' && fnV < 4) { html += '<div class="msg err">' + esc(UPD_V) + '</div>'; continue; }
         var byslug = {};
         live.forEach(function (p) { if (g.kinds.indexOf(p.kind || 'job') !== -1 && !byslug[p.slug]) byslug[p.slug] = p; });
         var all = DEMO ? Object.keys(byslug) : (await callPublish({ action: 'list', type: g.type })).slugs;
@@ -306,6 +310,7 @@
   }
   async function startEdit(slug, type) {
     if (!(await hasNewFn())) return say(OLD_V, 'err');
+    if (!DEMO && type === 'update' && fnV < 4) return say(UPD_V, 'err');
     say('पोस्ट खोल रहा हूँ…', 'info');
     var md = DEMO ? demoMd(type) : (await callPublish({ action: 'get', slug: slug, type: type })).content;
     var r = parseMd(md);
@@ -324,6 +329,7 @@
       editing = { extra: Object.keys(m).filter(function (k) { return KNOWN.indexOf(k) === -1; }).map(function (k) { return k + ': ' + m[k]; }) };
       $('f-edit').textContent = '✏️ Edit हो रही है: ' + slug + ' — बदलकर Save दबाओ। (Clear दबाने से edit बंद होगा)';
       $('f-edit').hidden = false;
+      keepBanner('f-bn', m);
       tab('new'); goStep(0); refresh();
     } else {
       qpReset();
@@ -332,6 +338,7 @@
       $('qp-slug').value = slug; $('qp-slug').readOnly = true; $('qp-over').checked = true;
       $('qp-edit').textContent = '✏️ Edit हो रही है: ' + slug + ' — टेक्स्ट बदलकर Save दबाओ।' + (type === 'oldpaper' ? ' नई PDF तभी चुनो जब PDF बदलनी हो।' : '');
       $('qp-edit').hidden = false;
+      keepBanner('qp-bn', (parseMd(md) || {}).meta || {});
       tab('qp'); qpShow();
     }
   }
@@ -380,9 +387,11 @@
     result: ['Result', '#0F766E', '#134E4A', '#5EEAD4'],
     yojana: ['Yojana', '#256B35', '#14421F', '#A3D977'],
     'mock-test': ['Mock Test', '#5B3CC4', '#312E81', '#C4B5FD'],
-    default: ['Old Paper', '#475A85', '#2E3B5C', '#AFC0E8']
+    default: ['Old Paper', '#475A85', '#2E3B5C', '#AFC0E8'],
+    update: ['Update', '#0E6A8A', '#123B63', '#F59E0B']
   };
-  var ICONS = { 'latest-job': '💼', 'admit-card': '🎫', result: '🏆', yojana: '🌱', 'mock-test': '📝', default: '📚' };
+  var ICONS = { 'latest-job': '💼', 'admit-card': '🎫', result: '🏆', yojana: '🌱', 'mock-test': '📝', default: '📚', update: '📰' };
+  var STICKERS = { 'latest-job': '🔥 BIG VACANCY', 'admit-card': '⚡ OUT NOW', result: '🏆 RESULT OUT', yojana: '✅ 100% OFFICIAL', 'mock-test': '🎯 FREE TEST', default: '📚 PDF PAPER', update: '📌 NEW UPDATE' };
   function themeKey(category, fallback) {
     var k = String(category || '').trim().toLowerCase().replace(/\s+/g, '-');
     return THEMES[k] ? k : fallback;
@@ -398,7 +407,8 @@
   async function autoBanner(d) {
     var F = '"Plus Jakarta Sans","Mukta",sans-serif';
     try { await Promise.all([document.fonts.load('700 60px "Plus Jakarta Sans"'), document.fonts.load('700 60px Mukta', 'भर्ती'), document.fonts.load('500 36px Mukta', 'भर्ती')]); } catch (_) {}
-    var t = THEMES[d.theme] || THEMES['latest-job'];
+    var t = (THEMES[d.theme] || THEMES['latest-job']).slice();
+    if (d.theme === 'update' && d.category) t[0] = d.category;
     var cv = newCanvas(), x = cv.getContext('2d');
     var g = x.createLinearGradient(0, 0, BW, BH); g.addColorStop(0, t[1]); g.addColorStop(1, t[2]);
     x.fillStyle = g; x.fillRect(0, 0, BW, BH);
@@ -412,6 +422,17 @@
     x.font = '700 32px ' + F;
     x.strokeStyle = t[3]; x.lineWidth = 3; x.strokeRect(60, 48, x.measureText(t[0]).width + 44, 62);
     x.fillStyle = '#ffffff'; x.fillText(t[0], 82, 80);
+    // Die-cut sticker pill (matching HTML banner)
+    var stText = STICKERS[key] || STICKERS['latest-job'];
+    x.save();
+    x.font = '800 24px ' + F;
+    var sw = x.measureText(stText).width + 38;
+    var sx = 60 + x.measureText(t[0]).width + 72;
+    x.fillStyle = '#FACC15';
+    x.fillRect(sx, 56, sw, 46);
+    x.strokeStyle = '#ffffff'; x.lineWidth = 3; x.strokeRect(sx, 56, sw, 46);
+    x.fillStyle = '#111827'; x.fillText(stText, sx + 19, 80);
+    x.restore();
     var logo = await loadLogo();
     if (logo) {
       var k = Math.min(300 / logo.width, 118 / logo.height), lw = logo.width * k, lhh = logo.height * k;
@@ -444,16 +465,29 @@
     }
     return markAuto(toJpeg(cv));
   }
+  // edit karte waqt purana banner apne-aap na badle
+  function keepBanner(id, meta) {
+    var keep = $(id).querySelector('option[value="keep"]');
+    keep.hidden = keep.disabled = !meta.banner;
+    $(id).value = meta.banner ? 'keep' : meta.banner_mode === 'none' ? 'none' : 'auto';
+    $(id + '-file').hidden = true;
+  }
   async function pickBanner(id, data) {
     var mode = $(id).value, file = $(id + '-file').files[0];
-    if (mode === 'none') return '';
+    if (mode === 'none' || mode === 'keep') return '';
     if (mode === 'file') { if (!file) throw new Error('Banner के लिए फ़ोटो चुनो।'); return bannerFromFile(file); }
     return autoBanner(data);
   }
   ['f-bn', 'qp-bn'].forEach(function (id) {
     var sync = function () { $(id + '-file').hidden = $(id).value !== 'file'; };
     $(id).addEventListener('change', sync); sync();
-    $(id).form.addEventListener('reset', function () { setTimeout(sync, 0); });
+    $(id).form.addEventListener('reset', function () {
+      setTimeout(function () {
+        var keep = $(id).querySelector('option[value="keep"]');
+        if ($(id).value !== 'keep') keep.hidden = keep.disabled = true;
+        sync();
+      }, 0);
+    });
   });
 
   var bnCur = null, bnData = '';
@@ -482,6 +516,38 @@
   }
   $('bn-save').addEventListener('click', function () { if (!bnData) { $('bn-msg').textContent = 'पहले फ़ोटो चुनो या अपने-आप बनाओ।'; return; } bnSend(bnData); });
   $('bn-remove').addEventListener('click', function () { if (confirm('इस पोस्ट का banner हटाना है?')) bnSend(''); });
+
+  // ---------- सारे पुराने banner एक साथ नए ----------
+  var BN_TYPE = { job: 'post', paper: 'paper', mock: 'paper', admit: 'admit', old: 'oldpaper', update: 'update' };
+  async function isAutoImg(src) {
+    var r = await fetch(src, { cache: 'no-store' });
+    if (!r.ok) return false;
+    var head = new Uint8Array(await r.arrayBuffer()).subarray(0, 40);
+    return String.fromCharCode.apply(null, head).indexOf('rp-auto') !== -1;
+  }
+  $('bn-all').addEventListener('click', async function () {
+    var btn = this;
+    btn.disabled = true;
+    try {
+      var list = (await livePosts()).filter(function (p) { return p.banner; });
+      if (!list.length) return say('किसी पोस्ट पर पुराना banner नहीं है।', 'info');
+      var auto = [], photo = [];
+      for (var i = 0; i < list.length; i++) (await isAutoImg(list[i].banner) ? auto : photo).push(list[i]);
+      var todo = auto;
+      if (photo.length && confirm(photo.length + ' banner अपनी फ़ोटो वाले (या बहुत पुराने) लगते हैं:\n\n' + photo.map(function (p) { return '• ' + p.title; }).join('\n') + '\n\nइन्हें भी नया बनाना है? (Cancel = इन्हें मत छेड़ो)')) todo = auto.concat(photo);
+      if (!todo.length) return say('बदलने के लिए कोई banner नहीं।', 'info');
+      if (!confirm(todo.length + ' banner नए बनेंगे और पुराने हट जाएँगे। शुरू करें?')) return;
+      var failed = [];
+      for (var k = 0; k < todo.length; k++) {
+        var p = todo[k];
+        say('Banner बन रहा है ' + (k + 1) + ' / ' + todo.length + ' … पेज बंद मत करना।', 'info');
+        try { await callPublish({ action: 'banner', slug: p.slug, type: BN_TYPE[p.kind || 'job'], image: await autoBanner(p) }); }
+        catch (e) { failed.push(p.title + ': ' + e.message); }
+      }
+      say(failed.length ? (todo.length - failed.length) + ' बने, ' + failed.length + ' नहीं बने। पहली दिक्कत: ' + failed[0] : todo.length + ' banner नए बन गए ✅ 2-3 मिनट में साइट पर दिखेंगे।', failed.length ? 'err' : 'ok');
+    } catch (e) { say(e.message || 'Banner नहीं बन पाए।', 'err'); }
+    finally { btn.disabled = false; window.scrollTo(0, 0); }
+  });
 
   // ---------- Tabs ----------
   function tab(which) {
@@ -595,13 +661,14 @@
   var SAMPLES = {
     paper: '---\ntitle: GK Quiz - Set 1\ntype: paper\nexam: Vyapam\nyear: 2027\ndate: {D}\nsummary: GK के सवाल, उत्तर और व्याख्या के साथ।\nduration: 10\nnegative: 0\n---\n\nQ1. छत्तीसगढ़ राज्य कब बना?\nA) 1 नवंबर 2000\nB) 9 नवंबर 2000\nC) 15 नवंबर 2000\nD) 26 जनवरी 2001\nAnswer: A\nExplanation: 1 नवंबर 2000 को मध्य प्रदेश से अलग हुआ।\n',
     admit: '---\ntitle: [परीक्षा का नाम] Admit Card 2027\ndate: {D}\norg: [विभाग]\nexamdate: \nlink: \nsummary: [1-2 लाइन की जानकारी]\n---\n\n## Admit Card कैसे डाउनलोड करें\n\n1. ऊपर दिए बटन से आधिकारिक वेबसाइट खोलें।\n2. Registration number और जन्म तारीख भरें।\n3. डाउनलोड करके प्रिंट निकालें।\n',
+    update: '---\ntitle: [शीर्षक]\ncategory: Notes\ndate: {D}\nsummary: [1-2 लाइन की जानकारी]\nlink: \n---\n\n## पूरी जानकारी\n\nयहाँ लिखो।\n',
     oldpaper: '---\ntitle: [परीक्षा का नाम] Question Paper 2025\nexam: [परीक्षा का नाम]\nyear: 2025\ndate: {D}\nsummary: [किस परीक्षा का असली प्रश्न पत्र है]\npdf: \n---\n'
   };
-  var TPL = { paper: 'question-paper', admit: 'admit-card', oldpaper: 'old-paper' };
+  var TPL = { paper: 'question-paper', admit: 'admit-card', oldpaper: 'old-paper', update: 'update' };
   var PREFIX = { admit: 'admit:', oldpaper: 'old:' };
   function qpType() {
     var t = $('qp-type').value;
-    $('qp-pdf-row').hidden = $('qp-first').hidden = t !== 'oldpaper';
+    $('qp-pdf-row').hidden = $('qp-first').hidden = t !== 'oldpaper' && t !== 'update';
     $('qp-dl').href = '/admin/' + TPL[t] + '-template.md';
     qpShow();
   }
@@ -624,6 +691,10 @@
       if (type === 'mock' && !q.questions.length) errs.push('कोई सवाल नहीं मिला। हर सवाल "Q1." से शुरू करो।');
       if (type === 'paper' && !q.questions.length && !m.pdf) errs.push('कोई सवाल नहीं मिला। हर सवाल "Q1." से शुरू करो।');
     }
+    if (kind === 'update') {
+      if (file && file.size > 8 * 1024 * 1024) errs.push('PDF 8 MB से बड़ी है। Google Drive लिंक pdf: में लिखो।');
+      if (m.pdf && !/^(\/pdfs\/[a-z0-9-]+\.pdf|https:\/\/\S+)$/.test(m.pdf)) errs.push('pdf का लिंक https:// से शुरू हो।');
+    }
     if (kind === 'oldpaper') {
       if (file && file.size > 8 * 1024 * 1024) errs.push('PDF 8 MB से बड़ी है। Google Drive लिंक pdf: में लिखो।');
       if (!file && !/^(\/pdfs\/[a-z0-9-]+\.pdf|https:\/\/\S+)$/.test(m.pdf || '')) errs.push('PDF फ़ाइल चुनो (या pdf: में लिंक लिखो)।');
@@ -636,7 +707,7 @@
     var r = qpCheck();
     $('qp-chk').innerHTML = r.errs.length
       ? r.errs.map(function (x) { return '<span class="no">⚠️ ' + esc(x) + '</span>'; }).join('')
-      : '<span class="ok">✅ ' + (r.kind === 'paper' ? 'Quiz · ' + r.n + ' सवाल' : r.kind === 'admit' ? 'Admit Card' : 'पुराना प्रश्न पत्र') + ' · सब ठीक</span>';
+      : '<span class="ok">✅ ' + (r.kind === 'paper' ? 'Quiz · ' + r.n + ' सवाल' : r.kind === 'admit' ? 'Admit Card' : r.kind === 'update' ? 'Update' : 'पुराना प्रश्न पत्र') + ' · सब ठीक</span>';
   }
   function qpReset() {
     var t = $('qp-type').value;
@@ -690,14 +761,16 @@
       if (DEMO) { await sleep(500); say('Save हो गई ✅ (डेमो)', 'ok'); }
       else {
         if (r.kind !== 'paper' && !(await hasNewFn())) throw new Error(OLD_V);
+        if (r.kind === 'update' && fnV < 4) throw new Error(UPD_V);
         var content = $('qp-md').value;
         // edit par "updated" aaj ki tareekh
         if (over && r.kind !== 'paper') content = content.replace(/\r\n/g, '\n').replace(/\nupdated:[^\n]*/, '').replace(/\n---/, '\nupdated: ' + today() + '\n---');
         var file = $('qp-pdf').files[0];
         var d = await callPublish({ action: 'save', type: r.kind, slug: slug, content: content, overwrite: over,
-          pdf: r.kind === 'oldpaper' && file ? await readAsDataUrl(file) : '',
-          image: over && $('qp-bn').value === 'auto' ? '' : await pickBanner('qp-bn', { title: r.title, questions: r.n, org: r.meta.org, exam: r.meta.exam, examdate: r.meta.examdate,
-            theme: themeKey(r.meta.category, r.kind === 'admit' ? 'admit-card' : r.kind === 'oldpaper' ? 'default' : 'mock-test') }) });
+          bannerMode: $('qp-bn').value,
+          pdf: (r.kind === 'oldpaper' || r.kind === 'update') && file ? await readAsDataUrl(file) : '',
+          image: await pickBanner('qp-bn', { title: r.title, questions: r.n, org: r.meta.org, exam: r.meta.exam, examdate: r.meta.examdate, category: r.meta.category,
+            theme: themeKey(r.meta.category, r.kind === 'admit' ? 'admit-card' : r.kind === 'oldpaper' ? 'default' : r.kind === 'update' ? 'update' : 'mock-test') }) });
         say(d.message, 'ok');
       }
       qpReset();
@@ -747,6 +820,7 @@
   var MON = ['जन', 'फ़र', 'मार्च', 'अप्र', 'मई', 'जून', 'जुला', 'अग', 'सित', 'अक्टू', 'नव', 'दिस'];
   function refresh() {
     updWc();
+    $('row-ben').hidden = $('f-cat').value !== 'yojana' && !$('f-ben').value;
     var t = oneLine($('f-title').value), sm = oneLine($('f-summary').value);
     $('tc').textContent = t ? '— ' + t.length + ' अक्षर' + (t.length > 75 ? ' (थोड़ा छोटा रखो, 60-70 अच्छा)' : '') : '';
     $('sc').textContent = sm ? '— ' + sm.length + ' अक्षर' + (sm.length > 200 ? ' (थोड़ा छोटा रखो)' : '') : '';
@@ -854,8 +928,8 @@
           headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, apikey: C.supabaseAnonKey },
           body: JSON.stringify({
             slug: r.slug, content: r.content, overwrite: $('f-over').checked,
-            // purani post badalte waqt "auto" purana banner nahi badalta
-            image: $('f-over').checked && $('f-bn').value === 'auto' ? '' : await pickBanner('f-bn', {
+            bannerMode: $('f-bn').value,
+            image: await pickBanner('f-bn', {
               title: oneLine($('f-title').value), org: oneLine($('f-org').value),
               vacancies: oneLine($('f-vac').value), lastdate: $('f-lastdate').value, theme: $('f-cat').value
             })
