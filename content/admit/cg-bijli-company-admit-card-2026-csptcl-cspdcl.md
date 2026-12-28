@@ -9,7 +9,7 @@ total_posts: 1501
 exam_date: "28 दिसंबर 2026 से 15 जनवरी 2027"
 apply_link: "https://cdn.digialm.com//EForms/configuredHtml/1258/102606/CA5JBy9lnHhL3sLrGu/login.html"
 official_website: "https://www.cspc.co.in"
-banner: /banners/cg-bijli-company-admit-card-2026-csptcl-cspdcl-1798351956582.jpg
+banner: /banners/cg-bijli-company-admit-card-2026-csptcl-cspdcl-1798491508024.jpg
 ---
 
 # CG State Power Company Admit Card 2026: ऑनलाइन परीक्षा का प्रवेश पत्र डाउनलोड करें
