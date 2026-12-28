@@ -9,7 +9,7 @@ updated: 2026-12-28
 summary: राष्ट्रीय और अंतरराष्ट्रीय करेंट अफेयर्स 2026 के 50 महत्वपूर्ण प्रश्न उत्तर और व्याख्या सहित।
 duration: 0
 negative: 0
-banner: /banners/national-international-current-affairs-2026-set-1-1798441133367.jpg
+banner: /banners/national-international-current-affairs-2026-set-1-1798491460770.jpg
 ---
 
 # राष्ट्रीय और अंतरराष्ट्रीय करेंट अफेयर्स 2026 - Set 1 (50 प्रश्न)
