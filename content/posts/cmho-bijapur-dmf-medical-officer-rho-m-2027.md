@@ -2,9 +2,8 @@
 title: CMHO Bijapur DMF Medical Officer व RHO-M भर्ती 2027
 section: jobs
 date: 2026-12-26
-updated: 2026-12-26
+updated: 2026-12-28
 org: कार्यालय मुख्य चिकित्सा एवं स्वास्थ्य अधिकारी, जिला बीजापुर (छ.ग.)
-category: Admit Card
 vacancies: 16
 lastdate: 2027-01-06
 source: https://bijapur.gov.in/
