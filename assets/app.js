@@ -10,7 +10,7 @@
   if (seen.indexOf('|' + path + '|') !== -1) return; // ek session me ek page ek hi baar
   var vid = '';
   try {
-    if (localStorage.getItem('rp_consent') === 'no') throw 0; // cookies mana: koi stored id nahi
+    if (localStorage.getItem('rp_consent') !== 'yes') throw 0; // cookies mana: koi stored id nahi
     vid = localStorage.getItem('rp_vid') || '';
     if (!vid) { vid = (Math.random().toString(36).slice(2) + Date.now().toString(36) + '00000000').slice(0, 24); localStorage.setItem('rp_vid', vid); }
   } catch (e) {}
