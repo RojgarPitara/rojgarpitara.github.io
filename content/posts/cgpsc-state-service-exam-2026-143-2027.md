@@ -6,7 +6,7 @@ updated: 2026-12-29
 org: छत्तीसगढ़ लोक सेवा आयोग (CGPSC)
 vacancies: 143
 lastdate: 2027-02-02
-source: https://www.psc.cg.gov.in/PDFs/advertisement/STATE_SERVICE_EXAMINATION-2026_ADVERTISEMENT%20(29-12-2026).pdf
+source: https://www.psc.cg.gov.in/
 summary: छत्तीसगढ़ लोक सेवा आयोग (CGPSC) द्वारा राज्य सेवा परीक्षा-2026 के तहत 143 पदों पर भर्ती निकाली गई है। ऑनलाइन आवेदन की अंतिम तिथि 02/02/2027 है।
 banner: /banners/cgpsc-state-service-exam-2026-143-2027-1798538577881.jpg
 banner_mode: auto
