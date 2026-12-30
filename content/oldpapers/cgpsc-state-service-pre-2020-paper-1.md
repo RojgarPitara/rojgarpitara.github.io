@@ -8,6 +8,7 @@ pdf: https://psc.cg.gov.in/PDFs/QPs/SSE/PRE/PAPER1/PAPER1_2020.PDF
 source: https://psc.cg.gov.in/
 banner: /banners/cgpsc-state-service-pre-2020-paper-1-1798664673385.jpg
 banner_mode: auto
+draft: true
 ---
 
 यह छत्तीसगढ़ राज्य सेवा प्रारंभिक परीक्षा (State Service Pre Exam) 2020 के प्रश्न-पत्र I (सामान्य अध्ययन / General Studies) का सेट-A प्रश्न पत्र है। इस पेपर में भारत के सामान्य अध्ययन और छत्तीसगढ़ के सामान्य ज्ञान को बराबर हिस्सा दिया गया है।
