@@ -244,7 +244,7 @@ Deno.serve(async (req) => {
       const ad = cfg.adsense ?? {}, slots = ad.slots ?? {};
       if (action === "get-settings") {
         return reply(200, true, "ok", {
-          contactEmail: cfg.contactEmail ?? "", telegramUrl: cfg.telegramUrl ?? "", whatsappUrl: cfg.whatsappUrl ?? "",
+          contactEmail: cfg.contactEmail ?? "", telegramUrl: cfg.telegramUrl ?? "", whatsappUrl: cfg.whatsappUrl ?? "", floatingButtons: cfg.floatingButtons !== false, oneSignalAppId: cfg.oneSignalAppId ?? "",
           footerSite: cfg.footerSite ?? "", footerNote: cfg.footerNote ?? "",
           adClient: ad.client ?? "", adTop: slots.top ?? "", adMid: slots.mid ?? "", adBottom: slots.bottom ?? "",
         });
@@ -261,7 +261,9 @@ Deno.serve(async (req) => {
       if (client && !/^ca-pub-\d{10,20}$/.test(client)) return reply(400, false, "AdSense Publisher ID ca-pub-… (अंक) जैसा होना चाहिए।");
       if (Object.values(sl).some((x) => x && !/^\d{6,20}$/.test(x))) return reply(400, false, "Ad slot ID में सिर्फ़ अंक होते हैं।");
       if (site.length > 80 || note.length > 500) return reply(400, false, "Footer का टेक्स्ट बहुत लंबा है।");
-      Object.assign(cfg, { contactEmail: email, telegramUrl: tg, whatsappUrl: wa, footerSite: site, footerNote: note, adsense: { ...ad, client, slots: { ...slots, ...sl } } });
+      const osId = val("oneSignalAppId", cfg.oneSignalAppId);
+      const floatBtn = typeof settings.floatingButtons === "boolean" ? settings.floatingButtons : cfg.floatingButtons !== false;
+      Object.assign(cfg, { contactEmail: email, telegramUrl: tg, whatsappUrl: wa, floatingButtons: floatBtn, oneSignalAppId: osId, footerSite: site, footerNote: note, adsense: { ...ad, client, slots: { ...slots, ...sl } } });
       const p = await fetch(contentsUrl("site.config.json"), {
         method: "PUT", headers: jsonHeaders,
         body: JSON.stringify({ message: "Update site settings", content: toBase64(JSON.stringify(cfg, null, 2) + "\n"), sha: file.sha, branch: GH_BRANCH }),
@@ -302,6 +304,23 @@ Deno.serve(async (req) => {
       if (!r.ok) return reply(502, false, `GitHub से सूची नहीं मिली (${r.status})।`);
       const files = (await r.json()) as { name: string }[];
       return reply(200, true, "ok", { slugs: files.filter((f) => f.name.endsWith(".md")).map((f) => f.name.slice(0, -3)) });
+    } catch {
+      return reply(502, false, "GitHub तक पहुँच नहीं हो पाई।");
+    }
+  }
+  if (action === "bump") {
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return reply(400, false, "slug सही नहीं है।");
+    try {
+      const file = await readFile(`${dir}/${slug}.md`);
+      if (!file) return reply(404, false, "यह पोस्ट GitHub में नहीं मिली।");
+      const todayIst = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+      const nextMd = setLine(fromBase64(String(file.content)), "updated", todayIst);
+      const p = await fetch(contentsUrl(`${dir}/${slug}.md`), {
+        method: "PUT", headers: jsonHeaders,
+        body: JSON.stringify({ message: `Bump updated date: ${slug}`, content: toBase64(nextMd), sha: file.sha, branch: GH_BRANCH }),
+      });
+      if (!p.ok) return reply(502, false, `Bump save नहीं हुआ (${p.status})।`);
+      return reply(200, true, `Updated date आज (${todayIst}) कर दी गई ✅`);
     } catch {
       return reply(502, false, "GitHub तक पहुँच नहीं हो पाई।");
     }

@@ -290,7 +290,8 @@ function layout({ title, desc, p, body, type = 'website', ld = [], noindex = fal
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<script>document.documentElement.classList.add('js-nav')</script>
+<script>document.documentElement.classList.add('js-nav');try{if(localStorage.getItem('rp_theme')==='dark')document.documentElement.classList.add('dark');}catch(e){}</script>
+<link rel="manifest" href="/manifest.json">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${esc(canon)}">
@@ -317,6 +318,7 @@ ${noindex ? '<meta name="robots" content="noindex,follow">' : '<meta name="robot
 ${ldJson}
 ${ADS ? `<script>var c='';try{c=localStorage.getItem('rp_consent')}catch(e){}(window.adsbygoogle=window.adsbygoogle||[]).requestNonPersonalizedAds=c==='yes'?0:1;</script><script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${esc(cfg.adsense.client)}" crossorigin="anonymous"></script>` : ''}
 ${cfg.gaId ? `<script>window.RP_GA=${JSON.stringify(cfg.gaId)};</script>` : ''}
+${cfg.oneSignalAppId ? `<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script><script>window.OneSignalDeferred=window.OneSignalDeferred||[];OneSignalDeferred.push(async function(OneSignal){await OneSignal.init({appId:${JSON.stringify(cfg.oneSignalAppId)}});});</script>` : ''}
 ${extraHead}
 </head>
 <body>
@@ -325,7 +327,7 @@ ${extraHead}
   <div class="wrap topbar">
     <a class="brand" href="/" aria-label="${esc(cfg.name)} Home"><img class="brand-logo" src="/assets/logo-wide.png" alt="${esc(cfg.name)}" decoding="async"></a>
     <form class="head-search" action="/search/" method="get" role="search"><input type="search" name="q" placeholder="Search: भर्ती या पेपर" aria-label="Search"><button type="submit" aria-label="Search">${ic('search')}</button></form>
-    <div class="bar-ic"><a class="ic-search" href="/search/" aria-label="Search">${ic('search')}</a><button id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainnav">${ic('menu')}${ic('close')}</button></div>
+    <button id="theme-btn" class="theme-btn" type="button" aria-label="Dark Mode" title="Dark Mode">🌙</button><div class="bar-ic"><a class="ic-search" href="/search/" aria-label="Search">${ic('search')}</a><button id="menu-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mainnav">${ic('menu')}${ic('close')}</button></div>
   </div>
   <nav id="mainnav" class="navbar" aria-label="Main menu"><div class="wrap nav"><a href="/"${active === 'home' ? ' class="on" aria-current="page"' : ''}>${ic('home')}Home</a>${nav}</div></nav>
 </header>
@@ -343,7 +345,7 @@ ${body}
     </div>
     <div class="foot-cols">
       <div><h3>Categories</h3><ul>${NAV.map(([, dir, name]) => `<li><a href="/${dir}/">${esc(name)}</a></li>`).join('')}</ul></div>
-      <div><h3>Quick Links</h3><ul><li><a href="/about/">About Us</a></li><li><a href="/contact/">Contact Us</a></li><li><a href="/privacy-policy/">Privacy Policy</a></li><li><a href="/disclaimer/">Disclaimer</a></li><li><a href="/terms/">Terms &amp; Conditions</a></li></ul></div>
+      <div><h3>Quick Links</h3><ul><li><a href="/saved/">⭐ Saved Posts</a></li><li><a href="/about/">About Us</a></li><li><a href="/contact/">Contact Us</a></li><li><a href="/privacy-policy/">Privacy Policy</a></li><li><a href="/disclaimer/">Disclaimer</a></li><li><a href="/terms/">Terms &amp; Conditions</a></li></ul></div>
       <div class="foot-contact"><h3>Contact</h3><ul>${cfg.contactEmail ? `<li><a class="foot-mail" href="mailto:${esc(cfg.contactEmail)}">${esc(cfg.contactEmail)}</a></li>` : ''}<li><span class="foot-dom">${esc(cfg.footerSite || cfg.domain)}</span></li><li><a href="/contact/">Send Feedback / Report Error →</a></li></ul></div>
     </div>
     <div class="foot-disc" lang="en">
@@ -750,7 +752,7 @@ function buildPost(p) {
       dateLabel: 'अंतिम तिथि', date: p.lastdate ? fmtDate(p.lastdate) : '',
       status: isExpired(p) ? 'Closed' : dayDiff(p.date, TODAY) <= 7 ? 'New' : p.lastdate ? 'Active' : '',
     })}
-    <p class="post-by">📅 Published: ${esc(fmtDate(p.date))}${p.updated !== p.date ? ' · Updated: ' + esc(fmtDate(p.updated)) : ''} · ${esc(cfg.name)} Team</p>
+    <div class="post-actions-bar"><p class="post-by" style="margin:0">📅 Published: ${esc(fmtDate(p.date))}${p.updated !== p.date ? ' · Updated: ' + esc(fmtDate(p.updated)) : ''} · ${esc(cfg.name)} Team</p>${bmBtn(p.url, p.title, CATS[p.theme] || s.name)}</div>
     <p class="post-sum">${esc(p.summary)}</p>
   </header>
   ${bannerImg(p.banner, p.title)}
@@ -932,7 +934,7 @@ ${p.pdf || p.questions.length ? `<div class="pdf-btns">${p.pdf ? `<a class="btn 
         extraJs: (type === 'mock' ? `<script src="/assets/quiz.js?v=${QUIZ_V}" defer></script>` : '') + (hasMath ? katexJs : ''),
         body: `<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <a href="/${s.dir}/">${s.name}</a> › <span>${esc(p.title)}</span></nav>
 <article class="post">
-<header>${hero({ meta: p.meta, theme: themeOf(p.meta.category, 'mock-test'), label: CATS[themeOf(p.meta.category, 'mock-test')], title: p.title, dept: p.exam })}<p class="post-sum">${esc(p.summary)}</p></header>
+<header>${hero({ meta: p.meta, theme: themeOf(p.meta.category, 'mock-test'), label: CATS[themeOf(p.meta.category, 'mock-test')], title: p.title, dept: p.exam })}<div class="post-actions-bar"><p class="post-sum" style="margin:0">${esc(p.summary)}</p>${bmBtn(p.url, p.title, s.name)}</div></header>
 ${bannerImg(p.banner, p.title)}
 ${adSlot('top')}
 ${main}
@@ -1006,7 +1008,7 @@ ${adSlot('top')}${chips}${groups}${adSlot('bottom')}`,
         extraJs: kind !== 'admit' && p.pdf.startsWith('/pdfs/') ? `<script src="/assets/pdfview.js?v=${PDFV}" type="module"></script>` : '',
         body: `<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <a href="/${x.dir}/">${x.name}</a> › <span>${esc(p.title)}</span></nav>
 <article class="post">
-<header>${head}<p class="post-sum">${esc(p.summary)}</p></header>
+<header>${head}<div class="post-actions-bar"><p class="post-sum" style="margin:0">${esc(p.summary)}</p>${bmBtn(p.url, p.title, x.name)}</div></header>
 ${bannerImg(p.banner, p.title)}
 ${adSlot('top')}
 ${dl}
@@ -1039,6 +1041,14 @@ function buildStaticPages() {
 <article class="post page"><h1>${esc(meta.title)}</h1><div class="content">${parts.map((x) => x.html).join('\n')}</div></article>`;
     writeOut(`${slug}/index.html`, layout({ title: meta.title, desc: meta.desc || meta.title, p, body: html, lang: meta.lang === 'en' ? 'en' : 'hi' }));
   }
+}
+
+function buildSaved() {
+  const body = `
+<nav class="crumbs" aria-label="breadcrumb"><a href="/">Home</a> › <span>Saved Posts</span></nav>
+<header class="page-head"><h1>⭐ Saved Posts</h1><p>आपकी सेव की गई भर्तियाँ, एडमिट कार्ड और मॉक टेस्ट यहाँ दिखेंगे (इसी डिवाइस में सेव रहते हैं)।</p></header>
+<div id="saved-list" class="cards"></div>`;
+  writeOut('saved/index.html', layout({ title: 'Saved Posts', desc: 'आपकी सेव की गई पोस्ट', p: '/saved/', body, noindex: true }));
 }
 
 function buildSearch() {
@@ -1114,6 +1124,8 @@ function buildAdmin() {
   conf.telegramUrl = cfg.telegramUrl || '';
   conf.whatsappUrl = cfg.whatsappUrl || '';
   conf.floatingButtons = cfg.floatingButtons !== false;
+  conf.oneSignalAppId = cfg.oneSignalAppId || '';
+  conf.floatingButtons = cfg.floatingButtons !== false;
   conf.contactEmail = cfg.contactEmail || '';
   conf.footerSite = cfg.footerSite || '';
   conf.footerNote = cfg.footerNote || '';
@@ -1139,6 +1151,7 @@ if (!errors.length) {
   buildTools();
   buildStaticPages();
   buildSearch();
+  buildSaved();
   build404();
   buildFeeds();
   buildAdmin();

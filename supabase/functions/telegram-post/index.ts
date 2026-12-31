@@ -86,10 +86,11 @@ Deno.serve(async (req) => {
   }
 
   // slug
-  let slug = "";
+  let slug = "", customText = "";
   try {
     const body = await req.json();
     slug = String(body?.slug ?? "");
+    customText = String(body?.customText ?? "").trim();
   } catch { /* neeche handle */ }
   if (!/^((paper|mock|admit|old|update):)?[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return reply(400, false, "पोस्ट का नाम (slug) सही नहीं है।");
 
@@ -162,7 +163,7 @@ Deno.serve(async (req) => {
   lines.push(`👉 <b>${cta}:</b>`);
   lines.push(escHtml(fullUrl));
 
-  const text = lines.join("\n");
+  const text = customText || lines.join("\n");
 
   try {
     const tg = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`, {

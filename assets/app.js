@@ -148,3 +148,85 @@
   if (get() === 'yes') loadGA();
   else if (get() !== 'no') show();
 })();
+
+/* PWA Service Worker */
+if ('serviceWorker' in navigator && location.pathname.indexOf('/admin') !== 0) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('/sw.js').catch(function () {});
+  });
+}
+
+/* Dark Mode Toggle */
+(function () {
+  var btn = document.getElementById('theme-btn');
+  if (!btn) return;
+  function sync() {
+    var dark = document.documentElement.classList.contains('dark');
+    btn.textContent = dark ? '☀️' : '🌙';
+    btn.setAttribute('aria-label', dark ? 'Light Mode' : 'Dark Mode');
+  }
+  sync();
+  btn.addEventListener('click', function () {
+    var dark = document.documentElement.classList.toggle('dark');
+    try { localStorage.setItem('rp_theme', dark ? 'dark' : 'light'); } catch (e) {}
+    sync();
+  });
+})();
+
+/* Save / Bookmark Posts (localStorage) */
+(function () {
+  var KEY = 'rp_saved_posts';
+  function getSaved() { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } }
+  function setSaved(arr) { try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch (e) {} }
+  function esc(s) { return String(s || '').replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  var btn = document.getElementById('bm-btn');
+  if (btn) {
+    var item = {
+      url: btn.getAttribute('data-url') || location.pathname,
+      title: btn.getAttribute('data-title') || document.title,
+      cat: btn.getAttribute('data-cat') || 'Post'
+    };
+    function syncBm() {
+      var list = getSaved();
+      var on = list.some(function (x) { return x.url === item.url; });
+      btn.classList.toggle('saved', on);
+      btn.textContent = on ? '★ Saved' : '☆ Save Post';
+    }
+    syncBm();
+    btn.addEventListener('click', function () {
+      var list = getSaved();
+      var idx = list.findIndex(function (x) { return x.url === item.url; });
+      if (idx >= 0) list.splice(idx, 1);
+      else list.unshift({ url: item.url, title: item.title, cat: item.cat, at: new Date().toLocaleDateString('en-IN') });
+      setSaved(list.slice(0, 100));
+      syncBm();
+    });
+  }
+
+  var box = document.getElementById('saved-list');
+  if (box) {
+    function renderSaved() {
+      var list = getSaved();
+      if (!list.length) {
+        box.innerHTML = '<div class="empty">अभी कोई पोस्ट सेव नहीं है। किसी भी भर्ती, एडमिट कार्ड या मॉक टेस्ट पर जाकर <b>☆ Save Post</b> दबाएँ।</div>';
+        return;
+      }
+      box.innerHTML = list.map(function (x, i) {
+        return '<div class="card"><div class="card-top"><span class="chip">' + esc(x.cat) + '</span></div>' +
+          '<h3><a href="' + esc(x.url) + '">' + esc(x.title) + '</a></h3>' +
+          '<div class="card-meta"><span>Saved: ' + esc(x.at || '') + '</span>' +
+          '<button type="button" class="btn btn-sm btn-ghost" data-rm="' + i + '" style="margin-left:auto">🗑 हटाएँ</button></div></div>';
+      }).join('');
+    }
+    renderSaved();
+    box.addEventListener('click', function (e) {
+      var rm = e.target.closest('button[data-rm]');
+      if (!rm) return;
+      var list = getSaved();
+      list.splice(+rm.getAttribute('data-rm'), 1);
+      setSaved(list);
+      renderSaved();
+    });
+  }
+})();

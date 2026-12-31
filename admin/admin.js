@@ -127,31 +127,54 @@
     if (!token) throw new Error('लॉगिन की अवधि खत्म हो गई, दोबारा लॉगिन करो।');
     return token;
   }
-  async function callTelegram(key) {
+  async function callTelegram(key, customText) {
     var res = await fetch(C.supabaseUrl + '/functions/v1/telegram-post', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (await getToken()), apikey: C.supabaseAnonKey },
-      body: JSON.stringify({ slug: key })
+      body: JSON.stringify({ slug: key, customText: customText || '' })
     });
     var data = await res.json().catch(function () { return {}; });
     return { ok: res.ok && !!data.ok, status: res.status, message: data.message || ('गड़बड़ी (' + res.status + ')') };
   }
+  var tgPending = null;
+  function buildTgPreview(p) {
+    var icon = { mock: '📝', paper: '🧠', admit: '🎫', old: '📚', update: '📰' }[p.kind] || '📢';
+    var lines = [icon + ' <b>' + esc(p.title) + '</b>', ''];
+    if (p.org) lines.push('🏢 विभाग: ' + esc(p.org));
+    if (p.vacancies) lines.push('🔢 कुल पद: ' + esc(p.vacancies));
+    if (p.lastdate) lines.push('📅 अंतिम तिथि: ' + esc(p.lastdate));
+    if (p.examdate) lines.push('📅 परीक्षा तिथि: ' + esc(p.examdate));
+    if (lines[lines.length - 1] !== '') lines.push('');
+    lines.push('👉 <b>पूरी जानकारी देखें:</b>');
+    lines.push(new URL(p.url, location.href).href);
+    return lines.join('\n');
+  }
   async function sendPost(key, btn) {
-    if (!DEMO && !confirm('यह पोस्ट Telegram चैनल पर भेजें?\n\n' + key)) return;
-    btn.disabled = true;
-    btn.textContent = 'Checking…';
+    var list = await livePosts().catch(function () { return []; });
+    var p = list.find(function (x) { return (x.key || x.slug) === key; });
+    tgPending = { key: key, btn: btn };
+    $('tg-txt').value = p ? buildTgPreview(p) : key;
+    $('tg-mod').hidden = false;
+  }
+  $('tg-cancel').addEventListener('click', function () { $('tg-mod').hidden = true; tgPending = null; });
+  $('tg-go').addEventListener('click', async function () {
+    if (!tgPending) return;
+    var key = tgPending.key, btn = tgPending.btn, customText = $('tg-txt').value.trim();
+    $('tg-mod').hidden = true;
+    btn.disabled = true; btn.textContent = 'Sending…';
     say('वेबसाइट पर पोस्ट लाइव है या नहीं, जाँच रहा हूँ…', 'info');
     try {
       if (DEMO) { await sleep(500); demoSent[key] = 'sent'; say('Telegram पर भेज दिया ✅ (डेमो)', 'ok'); }
       else {
-        var r = await callTelegram(key);
+        var r = await callTelegram(key, customText);
         say(r.message, r.ok ? 'ok' : r.status === 409 ? 'info' : 'err');
       }
     } catch (e) {
       say(e.message || 'नेटवर्क की दिक्कत। दोबारा कोशिश करो।', 'err');
     }
+    tgPending = null;
     refreshViews();
-  }
+  });
 
   // ---------- आँकड़े ----------
   var statsCache = null;
@@ -286,7 +309,7 @@
     var q = ($('mg-q').value || '').trim().toLowerCase(), type = $('mg-type').value, shown = 0;
     Array.prototype.forEach.call(document.querySelectorAll('#mglist .mg-row'), function (r) {
       var ok = (!q || r.querySelector('.t').textContent.toLowerCase().indexOf(q) !== -1) &&
-        (!type || r.getAttribute('data-kind') === type) && (mgFilter === 'all' || r.getAttribute('data-state') === mgFilter);
+        (!type || r.getAttribute('data-kind') === type) && (mgFilter === 'all' || (mgFilter === 'expired' ? r.getAttribute('data-exp') === '1' : r.getAttribute('data-state') === mgFilter));
       r.hidden = !ok; if (ok) shown++;
     });
     // Hide empty date group headers
@@ -296,6 +319,11 @@
         if (next.classList.contains('mg-row') && !next.hidden) { hasVis = true; break; }
         next = next.nextElementSibling;
       }
+      g.hidden = !hasVis;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#mglist .mg-grp'), function (g) {
+      var next = g.nextElementSibling, hasVis = false;
+      while (next && !next.classList.contains('mg-grp')) { if (next.classList.contains('mg-row') && !next.hidden) { hasVis = true; break; } next = next.nextElementSibling; }
       g.hidden = !hasVis;
     });
     var empty = $('mg-empty'); if (empty) empty.hidden = !!shown;
@@ -333,7 +361,7 @@
         say('हो गया ✅ (डेमो)', 'ok');
       } else {
         var type = b.getAttribute('data-type');
-        var r = await callPublish(act === 'delete' ? { action: 'delete', slug: slug, type: type } : { action: 'hide', slug: slug, type: type, hide: act === 'hide' });
+        var r = await callPublish(act === 'delete' ? { action: 'delete', slug: slug, type: type } : act === 'bump' ? { action: 'bump', slug: slug, type: type } : { action: 'hide', slug: slug, type: type, hide: act === 'hide' });
         say(r.message, 'ok');
       }
     } catch (err) { say(err.message, 'err'); }
@@ -358,7 +386,7 @@
     if (type === 'post') {
       var m = r.meta;
       editing = null; $('newpost').reset();
-      $('f-title').value = m.title || ''; $('f-date').value = m.date || today(); $('f-lastdate').value = m.lastdate || '';
+      $('f-title').value = m.title || ''; $('f-date').value = m.date || today(); $('f-lastdate').value = m.lastdate || ''; $('f-sched').value = m.publish_at || '';
       $('f-sched').value = m.publish_at || '';
       $('f-source').value = m.source || ''; $('f-summary').value = m.summary || ''; $('f-org').value = m.org || '';
       $('f-vac').value = m.vacancies || ''; $('f-ben').value = m.benefit || '';
@@ -626,11 +654,11 @@
 
   // ---------- Site settings ----------
   var linksLoaded = false;
-  var SET = { contactEmail: 'ln-email', telegramUrl: 'ln-tg', whatsappUrl: 'ln-wa', footerSite: 'ln-site', footerNote: 'ln-note', adClient: 'ln-ad', adTop: 'ln-ad-top', adMid: 'ln-ad-mid', adBottom: 'ln-ad-bot' };
+  var SET = { contactEmail: 'ln-email', telegramUrl: 'ln-tg', whatsappUrl: 'ln-wa', oneSignalAppId: 'ln-os', footerSite: 'ln-site', footerNote: 'ln-note', adClient: 'ln-ad', adTop: 'ln-ad-top', adMid: 'ln-ad-mid', adBottom: 'ln-ad-bot' };
   var OLD_FN = 'Supabase में publish-post function का नया code Deploy करो, तभी footer, ads और pages save होंगे।';
   function demoSettings() {
     var a = C.adsense || {}, sl = a.slots || {};
-    return { contactEmail: C.contactEmail, telegramUrl: C.telegramUrl, whatsappUrl: C.whatsappUrl, floatingButtons: C.floatingButtons !== false, footerSite: C.footerSite, footerNote: C.footerNote, adClient: a.client, adTop: sl.top, adMid: sl.mid, adBottom: sl.bottom };
+    return { contactEmail: C.contactEmail, telegramUrl: C.telegramUrl, whatsappUrl: C.whatsappUrl, floatingButtons: C.floatingButtons !== false, oneSignalAppId: C.oneSignalAppId || '', floatingButtons: C.floatingButtons !== false, footerSite: C.footerSite, footerNote: C.footerNote, adClient: a.client, adTop: sl.top, adMid: sl.mid, adBottom: sl.bottom };
   }
   async function loadLinks() {
     linksLoaded = false;
@@ -639,6 +667,7 @@
       var r = DEMO ? demoSettings() : await callPublish({ action: 'get-settings' });
       if (!DEMO && r.contactEmail === undefined) return say(OLD_FN, 'err');
       Object.keys(SET).forEach(function (k) { $(SET[k]).value = r[k] || ''; });
+      $('ln-float').checked = r.floatingButtons !== false;
       $('ln-float').checked = r.floatingButtons !== false;
       linksLoaded = true; $('ln-save').disabled = false;
       await loadPage();
@@ -887,7 +916,7 @@
     var m = r.meta;
     $('f-title').value = m.title || '';
     if (m.date) $('f-date').value = m.date;
-    $('f-lastdate').value = m.lastdate || '';
+    $('f-lastdate').value = m.lastdate || ''; $('f-sched').value = m.publish_at || '';
     $('f-sched').value = m.publish_at || '';
     $('f-source').value = m.source || '';
     $('f-summary').value = m.summary || '';
@@ -931,6 +960,8 @@
     var v = oneLine($('f-vac').value); if (v) fm.push('vacancies: ' + v);
     { var b = oneLine($('f-ben').value); if (b) fm.push('benefit: ' + b); }
     if (last) fm.push('lastdate: ' + last);
+    var sched = $('f-sched').value;
+    if (sched) fm.push('publish_at: ' + sched);
     if (sched) fm.push('publish_at: ' + sched);
     fm.push('source: ' + src, 'summary: ' + sum);
     if (draft) fm.push('draft: true');

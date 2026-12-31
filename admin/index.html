@@ -224,6 +224,7 @@
           <button type="button" class="chip-b on" data-f="all">सभी</button>
           <button type="button" class="chip-b" data-f="todo">भेजना बाकी</button>
           <button type="button" class="chip-b" data-f="done">भेजी गई</button>
+          <button type="button" class="chip-b" data-f="expired">Expired</button>
           <button type="button" class="chip-b" data-f="hidden">छुपी</button>
         </div>
         <button id="bn-all" class="btn btn-sm btn-ghost" type="button">🎨 सारे पुराने Banner नए बनाओ</button>
@@ -245,6 +246,17 @@
       <button id="bn-save" class="btn btn-sm" type="button">💾 Save</button>
       <button id="bn-remove" class="btn btn-sm btn-danger" type="button">🗑 Banner हटाओ</button>
       <button id="bn-close" class="btn btn-sm btn-ghost" type="button">✕ बंद करो</button>
+    </div>
+  </div>
+</div>
+<div id="tg-mod" hidden role="dialog" aria-modal="true" aria-label="Telegram Message Preview">
+  <div class="tool-box">
+    <h2>✈️ Telegram Message Preview</h2>
+    <p class="muted">भेजने से पहले मैसेज जाँच लें या चाहें तो बदल लें:</p>
+    <textarea id="tg-txt" rows="10" style="width:100%;font-size:14px"></textarea>
+    <div class="bn-btns" style="margin-top:12px">
+      <button id="tg-go" class="btn btn-sm" type="button">✈️ अभी भेजें</button>
+      <button id="tg-cancel" class="btn btn-sm btn-ghost" type="button">✕ बंद करें</button>
     </div>
   </div>
 </div>

@@ -1,0 +1,23 @@
+{
+  "name": "RojgarPitara - सरकारी नौकरी और परीक्षा तैयारी",
+  "short_name": "RojgarPitara",
+  "description": "छत्तीसगढ़ और पूरे भारत की सरकारी भर्तियाँ, Admit Card, Quiz & GK, Mock Tests और पुराने प्रश्न पत्र — उपयोगी जानकारी और आधिकारिक स्रोत लिंक के साथ।",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#101D35",
+  "theme_color": "#101D35",
+  "lang": "hi",
+  "icons": [
+    {
+      "src": "/assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/logo-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
