@@ -14,6 +14,8 @@
 .btn-copy{background:#f1f5f9;color:#1e293b;border:1px solid #cbd5e1}
 .btn-copy:hover{background:#e2e8f0}
 .mg-meta{display:block;font-size:12px;color:#64748b;margin-top:2px}
+#tg-mod{position:fixed;inset:0;background:rgba(15,23,42,.65);z-index:999;display:grid;place-items:center;padding:16px}
+#tg-mod .tool-box{width:100%;max-width:520px;margin:0}
 </style>
 </head>
 <body class="admin-page">
@@ -176,7 +178,7 @@
 
       <div id="panel-ln" hidden>
         <h1 class="ah">⚙️ Site Settings</h1>
-        <p class="muted ap">Footer का Contact हिस्सा, Floating Join बटन और Google Ads यहीं से बदलो। बदलाव 1-2 मिनट में दिखता है।</p>
+        <p class="muted ap">Footer का Contact हिस्सा, Floating Join बटन, Web Push और Google Ads यहीं से बदलो। बदलाव 1-2 मिनट में दिखता है।</p>
         <form id="lnform" class="tool-box">
           <h2>Footer / Contact &amp; Floating Icons</h2>
           <label for="ln-email">Contact ईमेल</label>
@@ -186,6 +188,8 @@
           <label for="ln-tg">Telegram Channel लिंक</label>
           <input id="ln-tg" type="url" placeholder="https://t.me/rojgar_pitara">
           <label class="chk-l" style="margin:12px 0"><input id="ln-float" type="checkbox" checked> वेबसाइट पर Floating Telegram &amp; WhatsApp बटन दिखाओ</label>
+          <label for="ln-os">🔔 OneSignal Web Push App ID <small class="muted">(वैकल्पिक — Push Notifications के लिए)</small></label>
+          <input id="ln-os" type="text" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx">
           <label for="ln-site">Website का नाम (🌐 के आगे)</label>
           <input id="ln-site" type="text" maxlength="80" placeholder="rojgarpitara.in">
           <label for="ln-note">Footer का disclaimer (English)</label>
