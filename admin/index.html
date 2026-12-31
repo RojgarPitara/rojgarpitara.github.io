@@ -9,6 +9,12 @@
 <link rel="icon" href="/assets/favicon.png" type="image/png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="/assets/style.css">
+<style>
+.mg-grp{font-size:13px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.4px;margin:18px 0 8px;padding-bottom:4px;border-bottom:1px solid #e2e8f0}
+.btn-copy{background:#f1f5f9;color:#1e293b;border:1px solid #cbd5e1}
+.btn-copy:hover{background:#e2e8f0}
+.mg-meta{display:block;font-size:12px;color:#64748b;margin-top:2px}
+</style>
 </head>
 <body class="admin-page">
 <header class="site-head2 admin-head"><div class="wrap topbar"><a class="brand" href="/" aria-label="वेबसाइट पर जाएँ"><img class="brand-logo" src="/assets/logo-wide.png" alt="RojgarPitara"><small class="adm-tag">Admin</small></a><div class="bar-ic"><a class="adm-site" href="/" target="_blank" rel="noopener">🌐 Site</a><button id="logout" class="adm-out" type="button" hidden>Logout</button></div></div></header>
@@ -44,7 +50,6 @@
       </div>
 
       <div id="pick" hidden class="pick" role="group" aria-label="क्या डालना है?">
-        
         <button type="button" data-k="job" class="on"><i>💼</i><b>नौकरी / Result / योजना</b><small>खाने भरकर लिखो</small></button>
         <button type="button" data-k="admit"><i>🎫</i><b>Admit Card</b><small>.md फ़ाइल या paste</small></button>
         <button type="button" data-k="paper"><i>🧠</i><b>Quiz / Mock Test</b><small>सवाल वाली .md</small></button>
@@ -87,6 +92,9 @@
               <div><label for="f-date">पोस्ट की तारीख</label><input id="f-date" type="date" required></div>
               <div><label for="f-lastdate">आखिरी तारीख <small class="muted">(नहीं है तो खाली)</small></label><input id="f-lastdate" type="date"></div>
             </div>
+            <label for="f-sched">⏰ Schedule Publish Time <small class="muted">(खाली छोड़ो = तुरंत Publish)</small></label>
+            <input id="f-sched" type="datetime-local">
+
             <label for="f-source">आधिकारिक लिंक (https://…)</label>
             <input id="f-source" type="url" required placeholder="https://" inputmode="url">
 
@@ -168,15 +176,16 @@
 
       <div id="panel-ln" hidden>
         <h1 class="ah">⚙️ Site Settings</h1>
-        <p class="muted ap">Footer का Contact हिस्सा, Join बटन और Google Ads यहीं से बदलो। खाली छोड़ोगे तो वो चीज़ छुप जाएगी (या पहले वाला default दिखेगा)। बदलाव 1-2 मिनट में दिखता है।</p>
+        <p class="muted ap">Footer का Contact हिस्सा, Floating Join बटन और Google Ads यहीं से बदलो। बदलाव 1-2 मिनट में दिखता है।</p>
         <form id="lnform" class="tool-box">
-          <h2>Footer / Contact</h2>
+          <h2>Footer / Contact &amp; Floating Icons</h2>
           <label for="ln-email">Contact ईमेल</label>
           <input id="ln-email" type="email" required>
           <label for="ln-wa">WhatsApp Channel / Group लिंक</label>
           <input id="ln-wa" type="url" placeholder="https://chat.whatsapp.com/...">
           <label for="ln-tg">Telegram Channel लिंक</label>
           <input id="ln-tg" type="url" placeholder="https://t.me/rojgar_pitara">
+          <label class="chk-l" style="margin:12px 0"><input id="ln-float" type="checkbox" checked> वेबसाइट पर Floating Telegram &amp; WhatsApp बटन दिखाओ</label>
           <label for="ln-site">Website का नाम (🌐 के आगे)</label>
           <input id="ln-site" type="text" maxlength="80" placeholder="rojgarpitara.in">
           <label for="ln-note">Footer का disclaimer (English)</label>
