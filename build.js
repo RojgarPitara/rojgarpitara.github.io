@@ -3,7 +3,7 @@
  * RojgarPitara static site builder (SEO, Schema & UI Redesign v2).
  * Zero dependencies: only Node.js (v18+).
  *
- *   node build.js            -> builds to ./dist (drafts skipped)
+ *   node build.js            -> builds to ./dist (drafts & scheduled skipped)
  *   node build.js --drafts   -> includes posts with "draft: true" (local preview only)
  *   node build.js --out=x    -> output folder
  */
@@ -55,6 +55,8 @@ const fmtDate = (iso) => {
   return `${d} ${MONTHS[m - 1]} ${y}`;
 };
 const TODAY = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' });
+const NOW_IST = new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Kolkata' }).replace(' ', 'T').slice(0, 16);
+const isScheduled = (m) => !!(m.publish_at && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(m.publish_at) && m.publish_at.slice(0, 16) > NOW_IST);
 const dayDiff = (a, b) => Math.round((Date.parse(b) - Date.parse(a)) / 86400000);
 
 const writeOut = (rel, content) => {
@@ -250,6 +252,28 @@ function adSlot(name) {
   return `<div class="ad-slot" aria-label="Advertisement"><ins class="adsbygoogle" style="display:block" data-ad-client="${esc(cfg.adsense.client)}" data-ad-slot="${esc(slot)}" data-ad-format="auto" data-full-width-responsive="true"></ins><script>(adsbygoogle=window.adsbygoogle||[]).push({});</script></div>`;
 }
 
+/* ---------- Original Glow Floating Telegram & WhatsApp Icons ---------- */
+function floatingIcons() {
+  if (cfg.floatingButtons === false) return '';
+  if (!cfg.telegramUrl && !cfg.whatsappUrl) return '';
+  const tgSvg = '<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0zm5.894 8.221-1.97 9.28c-.145.658-.537.818-1.084.508l-3-2.21-1.446 1.394c-.14.18-.357.295-.6.295-.002 0-.003 0-.005 0l.213-3.054 5.56-5.022c.24-.213-.054-.334-.373-.121l-6.869 4.326-2.96-.924c-.64-.203-.658-.64.135-.954l11.566-4.458c.538-.196 1.006.128.832.941z"/></svg>';
+  const waSvg = '<svg viewBox="0 0 24 24" width="26" height="26" fill="#fff"><path d="M12.031 0C5.385 0 0 5.385 0 12.031c0 2.126.556 4.199 1.613 6.028L.056 23.75l5.826-1.528a11.97 11.97 0 0 0 6.149 1.693h.005c6.645 0 12.031-5.386 12.031-12.031A11.96 11.96 0 0 0 20.54 3.52 11.96 11.96 0 0 0 12.031 0zm6.736 17.063c-.283.797-1.648 1.522-2.288 1.619-.583.088-1.341.125-2.164-.137-.501-.159-1.145-.372-1.973-.729-3.475-1.501-5.744-5.004-5.918-5.236-.173-.232-1.413-1.879-1.413-3.585 0-1.706.893-2.544 1.21-2.891.318-.347.694-.434.925-.434.231 0 .462.002.665.012.213.011.5-.081.782.598.289.694.983 2.4.983 2.574.087.173.145.376.029.607-.116.231-.173.376-.347.578-.173.202-.365.452-.521.607-.173.173-.354.361-.152.708.202.347.898 1.482 1.928 2.4 1.326 1.182 2.444 1.549 2.791 1.722.347.173.549.145.752-.087.202-.231.867-1.012 1.098-1.359.231-.347.462-.289.78-.173.318.116 2.023.954 2.37 1.127.347.173.578.26.665.405.087.145.087.839-.196 1.636z"/></svg>';
+  return `<style>
+.rp-float{position:fixed;right:16px;bottom:76px;z-index:999;display:flex;flex-direction:column;gap:12px}
+.rp-fab{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.28);transition:transform .2s;position:relative}
+.rp-fab:hover{transform:scale(1.08)}
+.rp-fab.tg{background:#229ED9;animation:rp-glow-tg 2.2s infinite}
+.rp-fab.wa{background:#25D366;animation:rp-glow-wa 2.2s infinite}
+@keyframes rp-glow-tg{0%,100%{box-shadow:0 0 0 0 rgba(34,158,217,.65)}70%{box-shadow:0 0 0 13px rgba(34,158,217,0)}}
+@keyframes rp-glow-wa{0%,100%{box-shadow:0 0 0 0 rgba(37,211,102,.65)}70%{box-shadow:0 0 0 13px rgba(37,211,102,0)}}
+@media(min-width:768px){.rp-float{bottom:24px;right:24px}}
+</style>
+<div class="rp-float" aria-label="Join Channels">
+  ${cfg.telegramUrl ? `<a class="rp-fab tg" href="${esc(cfg.telegramUrl)}" target="_blank" rel="noopener" aria-label="Join Telegram" title="Telegram Channel">${tgSvg}</a>` : ''}
+  ${cfg.whatsappUrl ? `<a class="rp-fab wa" href="${esc(cfg.whatsappUrl)}" target="_blank" rel="noopener" aria-label="Join WhatsApp" title="${WA_NAME}">${waSvg}</a>` : ''}
+</div>`;
+}
+
 /* ---------- layout ---------- */
 function layout({ title, desc, p, body, type = 'website', ld = [], noindex = false, active = '', extraHead = '', extraJs = '', image = '', lang = 'hi' }) {
   const canon = SITE + p;
@@ -335,6 +359,7 @@ ${body}
 ${cfg.supabase && cfg.supabase.url && cfg.supabase.anonKey ? `<script>window.RP_PUB=${JSON.stringify({ u: cfg.supabase.url, k: cfg.supabase.anonKey })};</script>` : ''}
 <script src="/assets/app.js?v=${JS_V}" defer onerror="document.documentElement.classList.remove('js-nav')"></script>
 ${extraJs}
+${floatingIcons()}
 </body>
 </html>`;
 }
@@ -395,7 +420,7 @@ for (const file of fs.existsSync(postsDir) ? fs.readdirSync(postsDir).sort() : [
   const slug = file.replace(/\.md$/, '');
   const { meta, body } = parseFM(fs.readFileSync(path.join(postsDir, file), 'utf8'));
   const isDraft = /^(true|yes|1)$/i.test(meta.draft || '');
-  if (isDraft && !DRAFTS) continue;
+  if ((isDraft || isScheduled(meta)) && !DRAFTS) continue;
 
   const bad = [];
   const err = (m) => bad.push(m);
@@ -454,7 +479,7 @@ const papers = [];
     const slug = file.replace(/\.md$/, '');
     const { meta, body } = parseFM(fs.readFileSync(path.join(dir, file), 'utf8'));
     const draft = /^(true|yes|1)$/i.test(meta.draft || '');
-    if (draft && !DRAFTS) continue;
+    if ((draft || isScheduled(meta)) && !DRAFTS) continue;
     const q = RPQuiz.parse(body);
     const type = meta.type || 'paper';
     const bad = [];
@@ -500,7 +525,7 @@ for (const [kind, x] of Object.entries(EXTRA)) {
     const slug = file.replace(/\.md$/, '');
     const { meta, body } = parseFM(fs.readFileSync(path.join(dir, file), 'utf8'));
     const draft = /^(true|yes|1)$/i.test(meta.draft || '');
-    if (draft && !DRAFTS) continue;
+    if ((draft || isScheduled(meta)) && !DRAFTS) continue;
     for (const [alt, key] of [['apply_link', 'link'], ['official_website', 'source'], ['organization', 'org'], ['exam_date', 'examdate']]) if (!meta[key] && meta[alt]) meta[key] = meta[alt];
     const bad = [];
     if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) bad.push('फ़ाइल का नाम गलत है');
@@ -631,7 +656,6 @@ ${adSlot('top')}${jobsBlock(0)}${adSlot('bottom')}`,
 }
 
 /* ---------- pages ---------- */
-// Home (Rearranged for better mobile UX: Banner -> Ticker -> Quick Grid -> Urgent -> Jobs -> Admit Card -> Updates -> CTA -> Quiz -> Tools)
 function buildHome() {
   const live = posts.filter((p) => !isExpired(p));
   const sorted = posts.slice().sort((a, b) => (b.updated || b.date).localeCompare(a.updated || a.date));
@@ -663,7 +687,6 @@ function buildHome() {
 ${tickerHtml('home')}
 <div class="wrap-in">
 ${qHtml}
-${joinRow('join-top')}
 ${adSlot('top')}
 ${soonHtml}
 ${jobsBlock(10)}
@@ -728,7 +751,6 @@ function buildPost(p) {
       status: isExpired(p) ? 'Closed' : dayDiff(p.date, TODAY) <= 7 ? 'New' : p.lastdate ? 'Active' : '',
     })}
     <p class="post-by">📅 Published: ${esc(fmtDate(p.date))}${p.updated !== p.date ? ' · Updated: ' + esc(fmtDate(p.updated)) : ''} · ${esc(cfg.name)} Team</p>
-    ${(cfg.telegramUrl || cfg.whatsappUrl) ? `<div class="follow-strip"><span>नई भर्ती की सूचना सबसे पहले पाएँ</span>${joinRow('join-sm')}</div>` : ''}
     <p class="post-sum">${esc(p.summary)}</p>
   </header>
   ${bannerImg(p.banner, p.title)}
@@ -912,7 +934,6 @@ ${p.pdf || p.questions.length ? `<div class="pdf-btns">${p.pdf ? `<a class="btn 
 <article class="post">
 <header>${hero({ meta: p.meta, theme: themeOf(p.meta.category, 'mock-test'), label: CATS[themeOf(p.meta.category, 'mock-test')], title: p.title, dept: p.exam })}<p class="post-sum">${esc(p.summary)}</p></header>
 ${bannerImg(p.banner, p.title)}
-${joinRow()}
 ${adSlot('top')}
 ${main}
 ${official ? `<p><a href="${esc(p.source)}" target="_blank" rel="noopener nofollow">आधिकारिक स्रोत ↗</a></p>` : ''}
@@ -987,7 +1008,6 @@ ${adSlot('top')}${chips}${groups}${adSlot('bottom')}`,
 <article class="post">
 <header>${head}<p class="post-sum">${esc(p.summary)}</p></header>
 ${bannerImg(p.banner, p.title)}
-${joinRow()}
 ${adSlot('top')}
 ${dl}
 ${content}
@@ -1062,7 +1082,7 @@ function buildFeeds() {
   ]));
   const paperFeed = [...paperList.paper, ...paperList.mock].filter((p) => !p.draft && !p.fromPaper).map((p) => {
     const kind = p.url.startsWith('/mock-test/') ? 'mock' : 'paper';
-    return { banner: p.banner, theme: themeOf(p.meta.category, 'mock-test'), key: `${kind}:${p.slug}`, slug: p.slug, kind, title: p.title, sectionName: PSEC[kind].name, url: p.url, date: p.date, exam: p.exam, year: p.year, questions: p.questions.length, duration: p.duration, hasMock: kind === 'paper' && p.questions.length > 0 };
+    return { banner: p.banner, theme: themeOf(p.meta.category, 'mock-test'), key: `${kind}:${p.slug}`, slug: p.slug, kind, title: p.title, sectionName: PSEC[kind].name, url: p.url, date: p.date, updated: p.date, exam: p.exam, year: p.year, questions: p.questions.length, duration: p.duration, hasMock: kind === 'paper' && p.questions.length > 0 };
   });
   writeOut('posts.json', JSON.stringify(pub.map((p) => ({
     key: p.slug,
@@ -1073,6 +1093,7 @@ function buildFeeds() {
     sectionName: SEC[p.section].name,
     url: p.url,
     date: p.date,
+    updated: p.updated,
     lastdate: p.lastdate || null,
     org: p.org || '',
     vacancies: p.vacancies || '',
@@ -1080,7 +1101,7 @@ function buildFeeds() {
     summary: p.summary || '',
     theme: p.theme,
     banner: p.banner
-  })).concat(paperFeed, Object.entries(EXTRA).flatMap(([kind, x]) => extra[kind].filter((p) => !p.draft).map((p) => ({ banner: p.banner, theme: themeOf(p.meta.category, kind === 'admit' ? 'admit-card' : kind === 'update' ? 'update' : 'default'), category: p.category, key: `${kind}:${p.slug}`, slug: p.slug, kind, title: p.title, sectionName: x.name, url: p.url, date: p.date, org: p.org, exam: p.exam, year: p.year, examdate: p.examdate, summary: p.summary }))))));
+  })).concat(paperFeed, Object.entries(EXTRA).flatMap(([kind, x]) => extra[kind].filter((p) => !p.draft).map((p) => ({ banner: p.banner, theme: themeOf(p.meta.category, kind === 'admit' ? 'admit-card' : kind === 'update' ? 'update' : 'default'), category: p.category, key: `${kind}:${p.slug}`, slug: p.slug, kind, title: p.title, sectionName: x.name, url: p.url, date: p.date, updated: p.updated, org: p.org, exam: p.exam, year: p.year, examdate: p.examdate, summary: p.summary }))))));
 }
 
 function buildAdmin() {
@@ -1092,6 +1113,7 @@ function buildAdmin() {
   const conf = { supabaseUrl: cfg.supabase.url, supabaseAnonKey: cfg.supabase.anonKey, siteUrl: SITE };
   conf.telegramUrl = cfg.telegramUrl || '';
   conf.whatsappUrl = cfg.whatsappUrl || '';
+  conf.floatingButtons = cfg.floatingButtons !== false;
   conf.contactEmail = cfg.contactEmail || '';
   conf.footerSite = cfg.footerSite || '';
   conf.footerNote = cfg.footerNote || '';
