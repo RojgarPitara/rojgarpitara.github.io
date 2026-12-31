@@ -7,6 +7,7 @@
   "contactEmail": "rojgarpitara0@gmail.com",
   "telegramUrl": "https://t.me/rojgar_pitara",
   "whatsappUrl": "https://chat.whatsapp.com/GWNAdcrEj9SEXufyBM4orS",
+  "floatingButtons": true,
   "supabase": {
     "url": "https://vyqdxgflrsdzenssuasp.supabase.co",
     "anonKey": "sb_publishable_hAuNQD1NhxoPmJ1BS7Pang_XSA1aJPg"
