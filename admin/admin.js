@@ -387,7 +387,6 @@
       var m = r.meta;
       editing = null; $('newpost').reset();
       $('f-title').value = m.title || ''; $('f-date').value = m.date || today(); $('f-lastdate').value = m.lastdate || ''; $('f-sched').value = m.publish_at || '';
-      $('f-sched').value = m.publish_at || '';
       $('f-source').value = m.source || ''; $('f-summary').value = m.summary || ''; $('f-org').value = m.org || '';
       $('f-vac').value = m.vacancies || ''; $('f-ben').value = m.benefit || '';
       $('f-cat').value = themeKey(m.category, 'latest-job');
@@ -658,7 +657,7 @@
   var OLD_FN = 'Supabase में publish-post function का नया code Deploy करो, तभी footer, ads और pages save होंगे।';
   function demoSettings() {
     var a = C.adsense || {}, sl = a.slots || {};
-    return { contactEmail: C.contactEmail, telegramUrl: C.telegramUrl, whatsappUrl: C.whatsappUrl, floatingButtons: C.floatingButtons !== false, oneSignalAppId: C.oneSignalAppId || '', floatingButtons: C.floatingButtons !== false, footerSite: C.footerSite, footerNote: C.footerNote, adClient: a.client, adTop: sl.top, adMid: sl.mid, adBottom: sl.bottom };
+    return { contactEmail: C.contactEmail, telegramUrl: C.telegramUrl, whatsappUrl: C.whatsappUrl, floatingButtons: C.floatingButtons !== false, oneSignalAppId: C.oneSignalAppId || '', footerSite: C.footerSite, footerNote: C.footerNote, adClient: a.client, adTop: sl.top, adMid: sl.mid, adBottom: sl.bottom };
   }
   async function loadLinks() {
     linksLoaded = false;
@@ -667,7 +666,6 @@
       var r = DEMO ? demoSettings() : await callPublish({ action: 'get-settings' });
       if (!DEMO && r.contactEmail === undefined) return say(OLD_FN, 'err');
       Object.keys(SET).forEach(function (k) { $(SET[k]).value = r[k] || ''; });
-      $('ln-float').checked = r.floatingButtons !== false;
       $('ln-float').checked = r.floatingButtons !== false;
       linksLoaded = true; $('ln-save').disabled = false;
       await loadPage();
@@ -917,7 +915,6 @@
     $('f-title').value = m.title || '';
     if (m.date) $('f-date').value = m.date;
     $('f-lastdate').value = m.lastdate || ''; $('f-sched').value = m.publish_at || '';
-    $('f-sched').value = m.publish_at || '';
     $('f-source').value = m.source || '';
     $('f-summary').value = m.summary || '';
     $('f-org').value = m.org || '';
@@ -960,8 +957,6 @@
     var v = oneLine($('f-vac').value); if (v) fm.push('vacancies: ' + v);
     { var b = oneLine($('f-ben').value); if (b) fm.push('benefit: ' + b); }
     if (last) fm.push('lastdate: ' + last);
-    var sched = $('f-sched').value;
-    if (sched) fm.push('publish_at: ' + sched);
     if (sched) fm.push('publish_at: ' + sched);
     fm.push('source: ' + src, 'summary: ' + sum);
     if (draft) fm.push('draft: true');

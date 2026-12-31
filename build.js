@@ -274,6 +274,8 @@ function floatingIcons() {
 </div>`;
 }
 
+const bmBtn = (url, title, cat) => `<button type="button" id="bm-btn" class="bm-btn" data-url="${esc(url)}" data-title="${esc(title)}" data-cat="${esc(cat)}">☆ Save Post</button>`;
+
 /* ---------- layout ---------- */
 function layout({ title, desc, p, body, type = 'website', ld = [], noindex = false, active = '', extraHead = '', extraJs = '', image = '', lang = 'hi' }) {
   const canon = SITE + p;
@@ -1125,7 +1127,6 @@ function buildAdmin() {
   conf.whatsappUrl = cfg.whatsappUrl || '';
   conf.floatingButtons = cfg.floatingButtons !== false;
   conf.oneSignalAppId = cfg.oneSignalAppId || '';
-  conf.floatingButtons = cfg.floatingButtons !== false;
   conf.contactEmail = cfg.contactEmail || '';
   conf.footerSite = cfg.footerSite || '';
   conf.footerNote = cfg.footerNote || '';
