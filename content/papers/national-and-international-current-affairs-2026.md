@@ -9,8 +9,8 @@ pdf:
 source: https://pib.gov.in/
 duration: 120
 negative: 0
-banner: /banners/national-and-international-current-affairs-2026-1798866723059.jpg
 banner_mode: custom
+banner: /banners/national-and-international-current-affairs-2026-1798867577616.jpg
 ---
 
 इस National & International Current Affairs 2026 प्रश्न बैंक में 1 जनवरी से 31 दिसंबर 2026 तक की प्रमाणित घटनाओं पर आधारित कुल 200 प्रश्न (कुल अंक 200, प्रति प्रश्न 1 अंक) शामिल हैं। निर्धारित समय 120 मिनट और नकारात्मक अंकन 0 है।
